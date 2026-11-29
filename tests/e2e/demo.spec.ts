@@ -1,5 +1,11 @@
 import { DEMO_HOST } from "@/lib/demo";
-import { expect, registerHost, seriousViolations, test } from "./fixtures";
+import {
+  expect,
+  HEADLINE,
+  registerHost,
+  seriousViolations,
+  test,
+} from "./fixtures";
 
 const DEV_URL = process.env.E2E_DEV_URL!;
 const BAND =
@@ -150,7 +156,7 @@ test("FR-31: without DEMO_MODE, / and /logg-inn show no demo login and Host page
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator("h1")).toHaveText("Toppsvar");
+  await expect(page.locator("h1")).toHaveText(HEADLINE);
   await expect(page.getByText(DEMO_HOST.email)).toHaveCount(0);
   await page.goto("/logg-inn");
   await expect(page.locator("h1")).toHaveText("Logg inn");

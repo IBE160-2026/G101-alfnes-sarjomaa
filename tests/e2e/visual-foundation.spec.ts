@@ -1,6 +1,13 @@
-import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, FOCUS_RING, registerHost, tabThrough, test } from "./fixtures";
+import {
+  expect,
+  FOCUS_RING,
+  HEADLINE,
+  registerHost,
+  seriousViolations,
+  tabThrough,
+  test,
+} from "./fixtures";
 
 const UNKNOWN = "/finnes-ikke";
 // Visible elements with their own text whose computed size is below 14 px.
@@ -32,17 +39,21 @@ test("UX-DR1: the landing page uses the self-hosted font, the system UI stack an
     true,
   );
 
+  // Preloaded through next/font under the family "bricolage", so the headline does not re-wrap.
+  await expect(
+    page.locator('link[rel="preload"][as="font"][href$=".woff2"]'),
+  ).toHaveCount(1);
   const fonts = await page.evaluate(() => ({
-    check: document.fonts.check('700 32px "Bricolage Grotesque Variable"'),
+    check: document.fonts.check("700 32px bricolage"),
     loaded: [...document.fonts].some(
-      (f) => f.family.includes("Bricolage") && f.status === "loaded",
+      (f) => f.family === "bricolage" && f.status === "loaded",
     ),
     h1: getComputedStyle(document.querySelector("h1")!).fontFamily,
     body: getComputedStyle(document.body).fontFamily,
   }));
   expect(fonts.check).toBe(true);
   expect(fonts.loaded).toBe(true);
-  expect(fonts.h1).toMatch(/^"Bricolage Grotesque Variable"/);
+  expect(fonts.h1).toMatch(/^bricolage, "Bricolage Grotesque Variable"/);
   expect(fonts.body).toMatch(/^system-ui/);
 
   expect(await textBelow14px(page)).toEqual([]);
@@ -55,21 +66,14 @@ test("UX-DR1: nothing in the Host chrome renders below 14 px", async ({
   expect(await textBelow14px(page)).toEqual([]);
 });
 
-test("UX-DR28, NFR-7: the landing page has one <h1>, one sentence and links to log in and register", async ({
+// The headline and the links: landing.spec.ts.
+test("NFR-7, Story 9.1: the landing page has one <h1>, one header, and no nav or skip link", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator("h1")).toHaveText("Toppsvar");
-  await expect(page.locator("main p")).toHaveCount(1);
-  await expect(page.getByRole("link", { name: "Logg inn" })).toHaveAttribute(
-    "href",
-    "/logg-inn",
-  );
-  await expect(
-    page.getByRole("link", { name: "Opprett konto" }),
-  ).toHaveAttribute("href", "/registrer");
-  await expect(page.locator("header, nav")).toHaveCount(0);
+  await expect(page.locator("header")).toHaveCount(1);
+  await expect(page.locator("nav")).toHaveCount(0);
   await expect(page.getByText("Hopp til innhold")).toHaveCount(0);
 });
 
@@ -126,7 +130,7 @@ test('UX-DR15: a signed-in Host sees "Mine spill" and "Logg ut" on the 404 page'
 });
 
 for (const [path, controls] of [
-  ["/", "main a"],
+  ["/", "main a, main button"],
   [UNKNOWN, "header a, header button"],
 ]) {
   test(`UX-DR15: every control on ${path} is at least 44 px high`, async ({
@@ -145,7 +149,7 @@ test('UX-DR15: "Logg ut" submits its form and lands on /', async ({ page }) => {
   await page.goto(UNKNOWN);
   await page.getByRole("button", { name: "Logg ut" }).click();
   await expect(page).toHaveURL("/");
-  await expect(page.locator("h1")).toHaveText("Toppsvar");
+  await expect(page.locator("h1")).toHaveText(HEADLINE);
 });
 
 test("UX-DR15: after a client route change, focus moves to the page <h1>", async ({
@@ -174,18 +178,18 @@ for (const path of ["/", UNKNOWN]) {
     page,
   }) => {
     await page.goto(path);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(
-      violations
-        .filter((v) => v.impact === "serious" || v.impact === "critical")
-        .map((v) => v.id),
-    ).toEqual([]);
+    expect(await seriousViolations(page)).toEqual([]);
   });
 
   test(`NFR-6: every interactive element on ${path} shows the focus ring`, async ({
     page,
   }) => {
     await page.goto(path);
+    // The pause button on / shows once the page script has run.
+    if (path === "/")
+      await expect(
+        page.getByRole("button", { name: "Stopp animasjonen" }),
+      ).toBeVisible();
     const stops = await tabThrough(page);
     const interactive = await page
       .locator("a[href], button, input:not([type=hidden]), select, textarea")

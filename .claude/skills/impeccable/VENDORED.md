@@ -1,8 +1,10 @@
 # Vendret kopi — impeccable
 
-- Kilde: https://github.com/pbakaus/impeccable, commit `b49177d` (2026-11-18), mappa `.claude/skills/impeccable/`
+- Kilde: https://github.com/pbakaus/impeccable, commit `89dd7ea` (2026-11-28), mappa `.claude/skills/impeccable/`
 - Lisens: Apache 2.0 (`LICENSE`, `NOTICE.md`)
-- Vendret inn 2026-11-21 av G101.
+- Vendret inn 2026-11-21 av G101 (fra `b49177d`). Oppdatert 2026-11-29 til `89dd7ea`
+  (versjon 4.10.0 → 4.12.0). Endringene er bare tekst i SKILL.md og sju referansefiler, om
+  hvordan rapporter lagres og om ventetid i `live`-modus. Utelatelsene under gjelder fortsatt.
 
 **Bevisst utelatt:** `scripts/` (en launcher som laster ned og kjører en ferdigkompilert
 binær fra GitHub ved første bruk) og repoets `.claude/settings.json`-hooks, som kjører den

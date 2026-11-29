@@ -139,7 +139,7 @@ From `DESIGN.md` (tokens, components) and `EXPERIENCE.md` (behaviour). Copy stri
 - UX-DR25: Voice and term map. Bokmål "du" form, no exclamation marks or emoji on Host and Participant pages, errors say what happened then what to do; Glossary terms mapped to the EXPERIENCE.md UI words with no synonyms.
 - UX-DR26: Manual checklist A1–A10 from EXPERIENCE.md, committed in `tests/manual/checklist.md`.
 - UX-DR27: Anonymity in the interface, rules 1–8 of EXPERIENCE.md (no identity on Participant pages, no per-link state, links shown once, no Answer text before close, alphabetical Group-only display, unknown and revoked identical, no nudging, drafts on device).
-- UX-DR28: Landing and account pages. `/` with one sentence and "Logg inn" / "Opprett konto" (demo login Notice in Demo mode); `/registrer` with "Registreringskode" only when required, "Minst 10 tegn." helper, real autocomplete values; the exact error strings; expired-session redirect notice.
+- UX-DR28: Landing and account pages. `/` with one sentence and "Logg inn" / "Opprett konto" (demo login Notice in Demo mode; superseded for `/` by Story 9.1 on 2026-11-29); `/registrer` with "Registreringskode" only when required, "Minst 10 tegn." helper, real autocomplete values; the exact error strings; expired-session redirect notice.
 
 ### FR Coverage Map
 
@@ -216,6 +216,10 @@ The examiner clones the repository, runs three commands, logs in as the demo Hos
 ### Epic 8: Stage 2 - only after SM-1 passes
 Do not start any story here until SM-1 passes in full on `main` (PRD §6.5). FR-33 comes first. Stories carry acceptance criteria only; design detail is decided when Stage 2 starts, inside AD-4, AD-13, AD-15 and AD-16. *Amended 2026-11-24:* Story 8.5 started before SM-1 passed, by the group's decision after the pilot test. *Amended 2026-11-25:* so did Story 8.6, by the group's decision after testing Story 8.5. *Amended 2026-11-29:* Stories 8.7 to 8.11 come from the Host's own test of the pilot.
 **FRs covered:** FR-33, FR-22, FR-28, FR-29, and (Story 8.5) a second surface for FR-23 to FR-27, which (Story 8.6) becomes the only one; (Stories 8.7 to 8.11, 2026-11-29) amendments to FR-5 to FR-9, FR-19 to FR-21, FR-23 to FR-25 and FR-33.
+
+### Epic 9: The landing page
+*Added 2026-11-29 at the group's request.* A visitor understands what Toppsvar is and how an evening with it goes from the landing page, and a signed-in Host goes straight on to their Games. Increment: the landing page as a marketing surface; the app screens are unchanged.
+**FRs covered:** none new; it describes the existing flow (Questions, Invite links, anonymous Answers, Grouping, Review, play) without claiming more. **Also:** NFR-1, NFR-3, NFR-6; UX-DR1, UX-DR15, UX-DR28 (superseded for `/`).
 
 ## Story Conventions
 
@@ -1778,6 +1782,36 @@ So that the Game can be played the way the group prefers.
 **AC5 (FR-13, FR-21 · integration)**
 **Given** a locked Board
 **Then** each slot holds its Question's respondent count, one number per Question
+
+## Epic 9: The landing page
+
+A launch-style landing page in the app's own tokens, built with the vendored Stageshow, Taste, Hallmark and Impeccable skills. It replaces the one-sentence page of Story 1.2.
+
+### Story 9.1: Launch-style landing page
+
+As a visitor (a possible Host),
+I want a landing page that shows what Toppsvar does and how an evening with it goes,
+So that I understand it within seconds and know where to start; and as a signed-in Host, I want the page to take me to my Games instead of asking me to log in.
+
+*Added 2026-11-29.* Two requests from the group on the same day: a real landing page made with Stageshow (faux product UI and a short cursor demo), Impeccable, Taste and Hallmark, and a bug on the pilot, where `/` showed "Logg inn" and "Opprett konto" to a signed-in Host. The spec is `.docs/implementation-artifacts/spec-9-1-landing-page.md`. It supersedes UX-DR28 and the `/` row of EXPERIENCE.md for the landing page only.
+
+**Acceptance Criteria:** *the spec's eight, numbered the same in `tests/TRACE.md`.*
+
+**AC1 (e2e)** **Given** a visitor without a session **When** they open `/` **Then** they see the headline, the four section headings, "Logg inn" in the header and "Opprett konto" in the hero and the close, and no "Gå til mine spill"
+
+**AC2 (bug fix · e2e)** **Given** a signed-in Host **When** they open `/` **Then** the header, the hero and the close show "Gå til mine spill" (to `/spill`), and neither "Logg inn" nor "Opprett konto" is on the page
+
+**AC3 (NFR-6 · e2e)** **Given** `prefers-reduced-motion: reduce` **When** `/` loads **Then** every stage is a still poster that tells the whole story, nothing animates, and no pause button shows
+
+**AC4 (WCAG 2.2.2 · e2e)** **Given** the moving demo **When** the visitor presses "Stopp animasjonen" **Then** it stops on the poster, and "Spill av animasjonen" starts it again
+
+**AC5 (NFR-6 · e2e)** axe finds no serious or critical violations at 1280 and 375 px, signed out and signed in; focus ring, 44 px targets and no text below 14 px hold
+
+**AC6 (e2e)** No horizontal scroll at 320, 375, 1440 and 1920 px
+
+**AC7 (e2e)** The demo and stills are `aria-hidden` with nothing focusable inside, and the page never names the TV show (PRD §6.3)
+
+**AC8 (process)** `sloplint` and an impeccable critique and audit are run on the page files, with the results in the spec
 
 ## FR Coverage by Story
 
