@@ -166,3 +166,39 @@ test("Story 8.8 (AC1, AC2, AC3): choosing a set fills an empty title with its na
   await page.getByRole("button", { name: "Lag spill" }).click();
   await expect(page.locator("h1")).toHaveText(first.name);
 });
+
+test("Story 8.9 (AC1, AC2, AC3), NFR-6: the set page lists every set with all its Questions and the credit but no Group label, and its button makes a Game named after the set", async ({
+  page,
+}) => {
+  await registerHost(page);
+  await page.getByRole("link", { name: "Les spørsmålene i settene" }).click();
+  await expect(page).toHaveURL("/spill/sett");
+  await expect(page).toHaveTitle(/^Ferdige sett/);
+  await expect(page.locator("h1")).toHaveText("Ferdige sett");
+  await expect(page.getByText(CREDIT, { exact: true })).toBeVisible();
+  // Exactly the Questions, so no Group label or Count (the Board) is listed. A plain text
+  // scan cannot prove it, since a set name ("Mat og drikke") is also a label.
+  for (const set of QUESTION_SETS) {
+    const section = page.getByRole("region", { name: set.name });
+    await expect(section.getByRole("listitem")).toHaveText(
+      set.questions.map((q) => q.text),
+    );
+    await expect(section).not.toContainText(
+      String(set.questions[0].groups[0].count),
+    );
+  }
+  expect(await seriousViolations(page)).toEqual([]);
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({
+      path: test.info().outputPath(`question-set-page-${width}.png`),
+    });
+  }
+
+  await page
+    .getByRole("button", { name: `Lag spill med «${home.name}»` })
+    .click();
+  await expect(page.locator("h1")).toHaveText(home.name);
+  await expect(page.getByText("Klar", { exact: true })).toBeVisible();
+  await expect(page.getByText("5 spørsmål er klare.")).toBeVisible();
+});

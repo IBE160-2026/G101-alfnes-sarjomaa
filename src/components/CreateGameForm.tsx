@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/Button";
 import { Notice } from "@/components/Notice";
@@ -110,6 +111,13 @@ export function CreateGameForm({
               {fieldErrors.questionSet}
             </p>
           )}
+          {/* Story 8.9: the sets' Questions, readable before choosing. */}
+          <Link
+            href="/spill/sett"
+            className="inline-flex min-h-11 items-center text-body-sm text-primary underline"
+          >
+            Les spørsmålene i settene
+          </Link>
         </div>
         {/* sm:mt-6 lines the button up with the input under its label. */}
         <Button
