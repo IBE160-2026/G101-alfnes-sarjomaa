@@ -176,6 +176,7 @@ function BomPanel({ miss }: { miss: number }) {
 }
 
 // The TV page's list: no controls, only F.
+// shortcut: labels and Questions carry the page's lang, not their own (WCAG 3.1.2), since a Host's language is unknown; give a Question set Game's containers its set's lang (setLocaleOf) if screen-reader users report the wrong voice.
 export function TvBoard({
   gameId,
   board,

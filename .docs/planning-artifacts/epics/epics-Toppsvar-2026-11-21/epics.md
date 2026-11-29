@@ -1849,19 +1849,21 @@ So that I can make, answer and play a Game in English.
 
 **Acceptance Criteria:**
 
-**AC1 (unit)** Every dictionary key exists in `nb` and `en`, with the same placeholders, prefixed by its area, and one Norwegian text has one English text
+*Aligned with the spec on 2026-11-30, after the Epic 10 review, so an AC number means the same here, in the spec and in `tests/TRACE.md`.*
 
-**AC2 (e2e)** **Given** the landing page in Norwegian **When** the visitor presses "English" **Then** the header and hero are in English, `<html lang="en">`, and the choice holds on the next page
+**AC1 (unit)** Every dictionary key exists in `nb` and `en`, non-empty, with the same placeholders, prefixed by its area; no key is shared by two areas; one Norwegian text has one English text. `parseLocale` and `localize` behave as the spec says.
 
-**AC3 (e2e)** **Given** a browser with `Accept-Language: en` and no cookie **When** it opens `/` **Then** the page is in English
+**AC2 (e2e)** On the landing page, "English" turns the header and hero English with `<html lang="en">`, the choice holds on the next page, and "Norsk" switches back.
 
-**AC4 (e2e)** In English, a Host registers, creates a Game, writes Questions and makes a shared link; on another device in English the answer form submits; the Host closes, reviews, starts play and reveals on the TV page, all in English
+**AC3 (e2e)** `Accept-Language: en` without a cookie gives English.
 
-**AC5 (NFR-6 · e2e)** axe finds no serious or critical violations on English pages, and the switch is a keyboard-reachable button of at least 44 px with its own `lang`; key English pages have no horizontal scroll at 320 px
+**AC4 (e2e)** In English, a Host registers, creates a Game, writes a Question and makes a shared link; three English devices answer; the Host closes, reviews, locks, sets up Teams, and a reveal on the Host view shows on the TV page, which is English.
 
-**AC6 (integration)** Norwegian output is unchanged: every existing test passes without edits beyond Story 9.2's; a Game created from a Question set in English stores the English texts
+**AC5 (NFR-6 · e2e)** axe finds no serious or critical violations on the English landing page, Game page, answer form, Review and TV page; the switch is 44 px with its `lang`; `/spill` and the answer form have no horizontal scroll at 320 px.
 
-**AC7 (process)** Server and validation messages, page titles, aria labels, live regions, dialogs and the demo notice are translated; codes, routes, Host content, Answers and the Judge are not
+**AC6 (integration)** Norwegian is unchanged (the whole suite passes without edits beyond Story 9.2), and a Game created from a Question set in English stores the English texts.
+
+**AC7 (process)** Leftover Norwegian is searched for in every changed file; anything left untranslated is listed in the spec.
 
 ## FR Coverage by Story
 

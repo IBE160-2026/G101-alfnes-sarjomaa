@@ -71,3 +71,16 @@ The footer gets the non-affiliation line under the course credit, in the footer'
 ## Spec Change Log
 
 - 2026-11-29: created and implemented on `epic-10-to-sprak`, together with Story 10.1.
+- 2026-11-30: Review fixes added.
+
+## Review fixes
+
+The Epic 10 reviews (`.docs/implementation-artifacts/reviews/epic-10-*.md`, committed in `eb38440`) also covered this story. The full table is in `spec-10-1-english-and-norwegian.md`; these rows touch Story 9.2:
+
+| Finding | Outcome | Commit |
+|---|---|---|
+| bmad 6: the English landing page's "exactly twice" is not pinned | Done: `tests/e2e/i18n.spec.ts` counts two mentions of Family Feud on the English page | `b5c0b5f` |
+| impeccable S2: the English headline takes five lines, and the review heading is a comma splice | Done: "The party game about your friends" and "The AI groups similar answers, and you have the final say". The Norwegian headline and headings, which AC2 pins, are unchanged; the English ones were new in Epic 10 | `f717421` |
+| impeccable S9: landing lines that read as translated | Done in English only | `f717421` |
+
+The comparison and the non-affiliation line were found correct by all three reviews: the name appears twice, as plain text, and in no title, heading or meta description.
