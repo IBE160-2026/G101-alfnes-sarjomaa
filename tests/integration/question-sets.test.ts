@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { prerenderToNodeStream } from "react-dom/static";
 import { asc, eq, inArray } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -11,7 +12,9 @@ import {
   saveQuestion,
   startPlay,
 } from "@/app/spill/[id]/actions";
+import TvPage from "@/app/spill/[id]/tv/page";
 import { createGame } from "@/app/spill/actions";
+import { en, nb } from "@/lib/i18n/messages";
 import { DomainError } from "@/lib/errors";
 import { QUESTION_SETS, QUESTION_SETS_BY_LOCALE } from "@/lib/question-sets";
 import { boardCut, rankGroups } from "@/lib/ranking";
@@ -120,6 +123,33 @@ describe("createGame with a Question set", () => {
     expect(slots.map((s) => s.count).sort()).toEqual(
       home.questions.flatMap((q) => q.groups.map((g) => g.count)).sort(),
     );
+  });
+
+  it("FR-33, NFR-7 (Story 10.1): the TV credit follows the Game's language: a Norwegian set says translated, also to an English viewer, and an English set does not, also to a Norwegian one", async () => {
+    const tvText = async (gameId: string) => {
+      const { prelude } = await prerenderToNodeStream(
+        await TvPage({
+          params: Promise.resolve({ id: gameId }),
+          searchParams: Promise.resolve({}),
+        }),
+      );
+      let html = "";
+      for await (const chunk of prelude) html += chunk;
+      return html;
+    };
+    const norwegian = await createFromSet();
+    await startPlay({ gameId: norwegian, teams: ["Lag 1", "Lag 2"] });
+    cookieJar.store.set("locale", "en");
+    expect(await tvText(norwegian)).toContain(en["games.setCredit"]);
+
+    const { redirect } = (await run(createGame, {
+      title: "Friday",
+      questionSet: "hjemme",
+    })) as { redirect: string };
+    const english = redirect.slice("/spill/".length);
+    await startPlay({ gameId: english, teams: ["A", "B"] });
+    cookieJar.store.delete("locale");
+    expect(await tvText(english)).toContain(nb["games.setCreditEn"]);
   });
 
   it("FR-33 (AC2), AD-15: review.getBoard returns each Question's slots as the data's Groups in rankGroups order, with Counts unchanged and no group_id", async () => {

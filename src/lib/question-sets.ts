@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { createGameSchema } from "@/lib/game";
-import type { Locale } from "@/lib/i18n";
+import type { Locale, MessageKey } from "@/lib/i18n";
 import { nb } from "@/lib/i18n/messages";
 // eslint-disable-next-line no-restricted-imports -- data/ sits outside src, so @/ cannot reach it.
 import en from "../../data/question-sets/protoqa-en.json" with { type: "json" };
@@ -18,7 +18,19 @@ export const QUESTION_SETS_BY_LOCALE: Record<Locale, typeof QUESTION_SETS> = {
   en: en.sets,
 };
 
-export const QUESTION_SET_CREDIT = nb["games.setCredit"];
+// FR-33's credit for the sets of one language, worded in the viewer's: the Norwegian sets
+// are translated and adapted, the English ones only adapted.
+export const SET_CREDIT: Record<Locale, MessageKey> = {
+  nb: "games.setCredit",
+  en: "games.setCreditEn",
+};
+
+// The language a Game was made from a set in, read from one of its Questions.
+// shortcut: inferred from a Question's text, since the Game stores only the set's id; store the set's locale on the Game if a text ever reads the same in both files.
+export function setLocaleOf(setId: string, questionText: string): Locale {
+  const english = QUESTION_SETS_BY_LOCALE.en.find((set) => set.id === setId);
+  return english?.questions.some((q) => q.text === questionText) ? "en" : "nb";
+}
 
 export const createFromSetSchema = createGameSchema.extend({
   questionSet: z

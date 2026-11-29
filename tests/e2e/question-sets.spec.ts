@@ -1,8 +1,6 @@
 import type { Locator } from "@playwright/test";
-import {
-  QUESTION_SET_CREDIT as CREDIT,
-  QUESTION_SETS,
-} from "@/lib/question-sets";
+import { nb } from "@/lib/i18n/messages";
+import { QUESTION_SETS } from "@/lib/question-sets";
 import {
   expect,
   hydrated,
@@ -14,6 +12,7 @@ import {
 
 const [home] = QUESTION_SETS;
 const NBSP = "\u00a0";
+const CREDIT = nb["games.setCredit"];
 
 test("FR-33 (AC1, AC2, AC3), NFR-6: a Game from a Question set lands in Klar, plays its Board from the data and credits ProtoQA under the Question count, clear of the Question and the Teams on the TV page at 1920×1080 and 1280×720, while the Host view plays it", async ({
   page,

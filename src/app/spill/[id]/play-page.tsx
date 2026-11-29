@@ -19,6 +19,7 @@ import * as auth from "@/server/auth";
 import * as games from "@/server/games";
 import { getLocale, getT } from "@/server/locale";
 import * as play from "@/server/play";
+import { SET_CREDIT, setLocaleOf } from "@/lib/question-sets";
 
 // lag: Team setup; tv: the room's Board only; vert: the Host view with the answer key
 // and the controls.
@@ -122,7 +123,7 @@ export async function playPage(params: Promise<{ id: string }>, view: View) {
         t={t}
         hostId={game.hostId}
         gameId={game.id}
-        credit={game.questionSet ? t("games.setCredit") : undefined}
+        questionSet={game.questionSet}
         path={path}
       />
     </Suspense>
@@ -172,28 +173,26 @@ function LagBreadcrumb({
   );
 }
 
-// credit: the FR-33 source credit, for a Game made from a Question set only.
+// The FR-33 source credit, for a Game made from a Question set only; it says "translated"
+// only when the Game's Questions are the Norwegian translation.
 async function PlayStage({
   t,
   hostId,
   gameId,
-  credit,
+  questionSet,
   path,
 }: {
   t: T;
   hostId: string;
   gameId: string;
-  credit?: string;
+  questionSet: string | null;
   path: string;
 }) {
-  return (
-    <PlayView
-      t={t}
-      gameId={gameId}
-      credit={credit}
-      {...await orReread(play.load(hostId, gameId), path)}
-    />
-  );
+  const view = await orReread(play.load(hostId, gameId), path);
+  const credit = questionSet
+    ? t(SET_CREDIT[setLocaleOf(questionSet, view.question.text)])
+    : undefined;
+  return <PlayView t={t} gameId={gameId} credit={credit} {...view} />;
 }
 
 // FR-27: the Host view's final standing, highest Score first, on the light Host page.

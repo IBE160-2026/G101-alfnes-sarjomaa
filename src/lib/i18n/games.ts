@@ -7,6 +7,7 @@ export const games = dict({
   nb: {
     "games.setCredit":
       "Spørsmål fra ProtoQA (CC BY 4.0), oversatt og tilpasset",
+    "games.setCreditEn": "Spørsmål fra ProtoQA (CC BY 4.0), tilpasset",
     "games.pickSet": "Velg et sett fra lista.",
     "games.titleLength": `Navnet må ha 1–${GAME_TITLE_MAX} tegn.`,
 
@@ -89,7 +90,9 @@ export const games = dict({
     "games.reportFilename": "toppsvar-bruksrapport.json",
   },
   en: {
-    "games.setCredit": "Questions adapted from ProtoQA (CC BY 4.0)",
+    "games.setCredit":
+      "Questions from ProtoQA (CC BY 4.0), translated and adapted",
+    "games.setCreditEn": "Questions adapted from ProtoQA (CC BY 4.0)",
     "games.pickSet": "Pick a set from the list.",
     "games.titleLength": `The name must be 1–${GAME_TITLE_MAX} characters.`,
 

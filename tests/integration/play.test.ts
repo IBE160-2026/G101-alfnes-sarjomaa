@@ -26,7 +26,6 @@ import { DomainError } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
 import type { GameState } from "@/lib/game-state";
 import { RETENTION_PLAYED_MS } from "@/lib/limits";
-import { QUESTION_SET_CREDIT } from "@/lib/question-sets";
 import * as auth from "@/server/auth";
 import { getDb } from "@/server/db/client";
 import {
@@ -1022,7 +1021,7 @@ describe("/spill/[id]/tv", () => {
     );
     expect(html).not.toContain("<button");
     // FR-33: a Host-written Game never shows the Question-set credit.
-    expect(html).not.toContain(QUESTION_SET_CREDIT);
+    expect(html).not.toContain("ProtoQA");
     for (const control of [
       "Avslør plass",
       "Bom",

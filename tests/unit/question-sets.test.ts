@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BOARD_SIZE, LABEL_MAX, QUESTION_TEXT_MAX } from "@/lib/limits";
-import { QUESTION_SETS } from "@/lib/question-sets";
+import {
+  QUESTION_SETS,
+  QUESTION_SETS_BY_LOCALE,
+  setLocaleOf,
+} from "@/lib/question-sets";
 // eslint-disable-next-line no-restricted-imports -- data/ sits outside src, so @/ cannot reach it.
 import en from "../../data/question-sets/protoqa-en.json" with { type: "json" };
 
@@ -99,4 +103,12 @@ describe("the English ProtoQA Question sets", () => {
       }
     });
   });
+});
+
+it("FR-33, NFR-7 (Story 10.1): a set Game's language is read from its Question text", () => {
+  const id = QUESTION_SETS[0].id;
+  expect(setLocaleOf(id, QUESTION_SETS[0].questions[2].text)).toBe("nb");
+  expect(setLocaleOf(id, QUESTION_SETS_BY_LOCALE.en[0].questions[2].text)).toBe(
+    "en",
+  );
 });

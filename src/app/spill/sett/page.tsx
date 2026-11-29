@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createGame } from "@/app/spill/actions";
 import { CreateFromSet } from "@/components/CreateFromSet";
 import { makeT } from "@/lib/i18n";
-import { QUESTION_SETS_BY_LOCALE } from "@/lib/question-sets";
+import { QUESTION_SETS_BY_LOCALE, SET_CREDIT } from "@/lib/question-sets";
 import * as auth from "@/server/auth";
 import { getLocale, getT } from "@/server/locale";
 
@@ -40,7 +40,9 @@ export default async function QuestionSetsPage() {
       </nav>
       <h1 className="text-display">{t("games.setsHeading")}</h1>
       <p className="mt-2 max-w-prose">{t("games.setsIntro")}</p>
-      <p className="mt-2 text-body-sm text-ink-muted">{t("games.setCredit")}</p>
+      <p className="mt-2 text-body-sm text-ink-muted">
+        {t(SET_CREDIT[locale])}
+      </p>
       {QUESTION_SETS_BY_LOCALE[locale].map((set) => (
         <section
           key={set.id}
