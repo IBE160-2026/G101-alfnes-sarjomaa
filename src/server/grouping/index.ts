@@ -508,7 +508,8 @@ export function usage(gameId: string) {
   });
 }
 
-// A Group's Count: distinct Contributor keys, in SQL only (AD-11).
+// Distinct Contributor keys per Group, in SQL only (AD-11). Ignores the Host's extra
+// (Story 8.10), so it is not the effective Count that ranks the Board.
 export async function countsOf(
   questionId: string,
 ): Promise<{ groupId: string; count: number }[]> {

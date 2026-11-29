@@ -28,23 +28,24 @@ import { focusHeading } from "@/components/RouteFocus";
 import { TextField } from "@/components/TextField";
 import { callAction } from "@/components/useFormAction";
 import type { ActionResult } from "@/lib/errors";
-import { groupCount, groups } from "@/lib/format";
+import { groupCount, groups, people, place } from "@/lib/format";
 import { BOARD_SIZE, LABEL_MAX } from "@/lib/limits";
 import type { MergeResult, ReviewGroup } from "@/server/review";
 
 const RETRY = "Endringen ble ikke lagret. Prøv igjen.";
 
 type Failure = "locked" | "retry";
-// What a finished operation announces, and the element (a CSS selector) that takes focus.
-type Done = { text?: string; focus: string };
+// What a finished operation announces, and the element (a CSS selector) that takes focus;
+// a field error is only announced, since focus is already in the field.
+type Done = { text?: string; focus?: string };
 type Renaming = {
   groupId: string;
   label: string;
   value: string;
   error?: string;
 };
-// "Endre antall" (Story 8.10): the Group and the field's text.
-type Counting = { groupId: string; value: string; error?: string };
+// "Endre antall" (Story 8.10): the Group, the Count the field opened with, and its text.
+type Counting = { groupId: string; was: number; value: string; error?: string };
 // A rename, discard or restore failure, shown at the top of that Group's card.
 type CardFailure = { groupId: string; failure: Failure };
 type Op = "merge" | "move" | "new" | "discard" | "restore";
@@ -110,9 +111,13 @@ export function ReviewGroups({
   // A rename, count or add save: the field stays while it runs.
   const [renamePending, startRename] = useTransition();
 
+  // Field errors through the polite region: a changed description under the focused field
+  // is not read again (WCAG 4.1.3). Cleared before each save, so a repeat is announced.
+  const announce = (text?: string) => setDone(text ? { text } : undefined);
+
   // After the refreshed list has committed: focus moves to the affected Group.
   useEffect(() => {
-    if (!done) return;
+    if (!done?.focus) return;
     const el = document.querySelector(done.focus);
     if (el instanceof HTMLInputElement) el.focus();
     else focusHeading(el);
@@ -240,7 +245,7 @@ export function ReviewGroups({
       () => mergeGroups({ gameId, groupIds: selected }),
       (m) =>
         setDone({
-          text: `Slått sammen til «${m.label}», nå ${groupCount(m.count, m.adjusted)}, plass ${m.position}.`,
+          text: `Slått sammen til «${m.label}», nå ${groupCount(m.count, m.adjusted)}, ${place(m.position)}.`,
           focus: `#gruppe-${m.groupId}`,
         }),
     );
@@ -264,7 +269,7 @@ export function ReviewGroups({
       (m) => {
         if (movingGroup)
           return setDone({
-            text: `«${movingGroup.label}» er flyttet til «${m.label}», nå ${groupCount(m.count, m.adjusted)}.`,
+            text: `«${movingGroup.label}» er flyttet til «${m.label}», nå ${groupCount(m.count, m.adjusted)}, ${place(m.position)}.`,
             focus: `#gruppe-${m.groupId}`,
           });
         if (!m.created)
@@ -318,7 +323,7 @@ export function ReviewGroups({
     if (pending || renamePending) return;
     setCardFailure(undefined);
     setRenaming(undefined);
-    setCounting({ groupId: g.id, value: String(g.count) });
+    setCounting({ groupId: g.id, was: g.count, value: String(g.count) });
     setDone({ focus: "[data-count-field]" });
   }
 
@@ -328,19 +333,22 @@ export function ReviewGroups({
     setDone({ text, focus: `#gruppe-${groupId}` });
   }
 
-  function onCountKey(event: ReactKeyboardEvent<HTMLInputElement>) {
-    if (!counting) return;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      if (!renamePending) closeCount();
-      return;
-    }
-    if (event.key !== "Enter") return;
+  // Esc on the field or its buttons cancels; it never reaches the selection's listener.
+  function onCountKey(event: ReactKeyboardEvent) {
+    if (event.key !== "Escape") return;
     event.preventDefault();
-    if (renamePending) return;
+    event.stopPropagation();
+    if (!renamePending) closeCount();
+  }
+
+  // "Lagre" or Enter in the field.
+  function saveCount(event: FormEvent) {
+    event.preventDefault();
+    if (!counting || renamePending) return;
     const { groupId, value } = counting;
-    setCounting({ groupId, value, error: undefined });
+    // Unchanged, as for rename: no edit is counted and the reviewed mark stays.
+    if (Number(value) === counting.was) return closeCount();
+    setCounting({ ...counting, error: undefined });
     setCardFailure(undefined);
     setDone(undefined);
     startRename(async () => {
@@ -350,13 +358,18 @@ export function ReviewGroups({
       startRename(() => {
         if (result?.ok)
           closeCount(
-            `Antallet er ${result.data.count}, plass ${result.data.position}.`,
+            `Antallet er ${result.data.count}, ${place(result.data.position)}.`,
             groupId,
           );
         else if (result?.code === "NOT_FOUND") stale();
-        else if (result?.code === "INVALID_INPUT" && result.fieldErrors?.count)
-          setCounting((c) => c && { ...c, error: result.fieldErrors!.count });
-        else
+        else if (
+          result?.code === "INVALID_INPUT" &&
+          result.fieldErrors?.count
+        ) {
+          const error = result.fieldErrors.count;
+          setCounting((c) => c && { ...c, error });
+          announce(error);
+        } else
           setCardFailure({
             groupId,
             failure: result?.code === "WRONG_STATE" ? "locked" : "retry",
@@ -397,9 +410,14 @@ export function ReviewGroups({
       startRename(() => {
         if (result?.ok) closeRename("Navnet er endret.");
         else if (result?.code === "NOT_FOUND") stale();
-        else if (result?.code === "INVALID_INPUT" && result.fieldErrors?.label)
-          setRenaming((r) => r && { ...r, error: result.fieldErrors!.label });
-        else
+        else if (
+          result?.code === "INVALID_INPUT" &&
+          result.fieldErrors?.label
+        ) {
+          const error = result.fieldErrors.label;
+          setRenaming((r) => r && { ...r, error });
+          announce(error);
+        } else
           setCardFailure({
             groupId: renaming.groupId,
             failure: result?.code === "WRONG_STATE" ? "locked" : "retry",
@@ -449,21 +467,48 @@ export function ReviewGroups({
         }
         countEdit={
           countingThis && (
-            <TextField
-              name="count"
-              label="Antall"
-              data-count-field=""
-              inputMode="numeric"
-              value={countingThis.value}
-              autoComplete="off"
-              error={countingThis.error}
-              onChange={(e) =>
-                setCounting({ ...countingThis, value: e.target.value })
-              }
-              onFocus={(e) => e.currentTarget.select()}
+            // Buttons as well as Enter: a phone's number pad has no Return key.
+            <form
+              noValidate
+              onSubmit={saveCount}
               onKeyDown={onCountKey}
-              className="w-28 whitespace-normal"
-            />
+              className="w-56 whitespace-normal"
+            >
+              <TextField
+                name="count"
+                label="Antall"
+                aria-label={`Antall for «${g.label}»`}
+                data-count-field=""
+                inputMode="numeric"
+                value={countingThis.value}
+                autoComplete="off"
+                error={countingThis.error}
+                helper={
+                  g.people > 0 ? `Svarene gir ${people(g.people)}.` : undefined
+                }
+                onChange={(e) =>
+                  setCounting({ ...countingThis, value: e.target.value })
+                }
+                onFocus={(e) => e.currentTarget.select()}
+              />
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  pending={renamePending}
+                  pendingLabel={"Lagrer\u00a0…"}
+                >
+                  Lagre
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => !renamePending && closeCount()}
+                >
+                  Avbryt
+                </Button>
+              </div>
+            </form>
           )
         }
         rename={
@@ -525,10 +570,11 @@ export function ReviewGroups({
         busy={pending || renamePending}
         onAdded={(m) =>
           setDone({
-            text: `«${m.label}» er lagt til med ${m.count}, plass ${m.position}.`,
+            text: `«${m.label}» er lagt til med ${m.count}, ${place(m.position)}.`,
             focus: `#gruppe-${m.groupId}`,
           })
         }
+        announce={announce}
         onStale={stale}
       />
 
@@ -603,7 +649,10 @@ export function ReviewGroups({
               {n > 0 ? groups(n) : `${answers.length} svar`} valgt
             </p>
             <div className="ml-auto flex flex-wrap items-center gap-3">
-              {n === 1 && <p>Velg minst to grupper for å slå sammen.</p>}
+              {/* With a move list, the hint names nothing the Host can do here. */}
+              {n === 1 && !targetId && (
+                <p>Velg minst to grupper for å slå sammen.</p>
+              )}
               {n > 1 && (
                 <Button
                   type="button"
@@ -678,12 +727,14 @@ function AddGroup({
   busy,
   onAdded,
   onStale,
+  announce,
 }: {
   gameId: string;
   questionId: string;
   busy: boolean;
   onAdded: (m: MergeResult) => void;
   onStale: () => void;
+  announce: (text?: string) => void;
 }) {
   const [adding, setAdding] = useState<Adding>();
   const [failure, setFailure] = useState<Failure>();
@@ -723,6 +774,7 @@ function AddGroup({
     event.preventDefault();
     if (!adding || pending) return;
     setFailure(undefined);
+    announce();
     startTransition(async () => {
       const result = await callAction(() =>
         addGroup({
@@ -740,8 +792,11 @@ function AddGroup({
           setAdding(undefined);
           onStale();
         } else if (result?.code === "INVALID_INPUT" && result.fieldErrors) {
+          const errors = result.fieldErrors;
+          // Focus goes to the first invalid field, which is a no-op when it is already there.
           focusAfter.current = "field";
-          setAdding((a) => a && { ...a, errors: result.fieldErrors! });
+          setAdding((a) => a && { ...a, errors });
+          announce(errors.label || errors.count);
         } else setFailure(result?.code === "WRONG_STATE" ? "locked" : "retry");
       });
     });
@@ -805,6 +860,8 @@ function AddGroup({
           inputMode="numeric"
           value={adding.count}
           autoComplete="off"
+          // A line like the label's counter, so the two errors line up.
+          helper="Fra 1 til 999"
           error={adding.errors.count}
           onChange={(e) =>
             setAdding({

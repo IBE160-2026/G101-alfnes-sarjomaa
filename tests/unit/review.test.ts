@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { groupCount, place } from "@/lib/format";
 import { ANSWERS_PER_QUESTION_MAX, INVITE_LINKS_MAX } from "@/lib/limits";
 import {
   collapseChips,
@@ -190,4 +191,11 @@ describe("renameGroupSchema", () => {
       "Navnet kan ha maks 40 tegn.",
     );
   });
+});
+
+it("Story 8.10, FR-20: a Host-adjusted Count reads «justert av deg», and a place below the Board says it is not in the game", () => {
+  expect(groupCount(1)).toBe("1 person");
+  expect(groupCount(7, true)).toBe("7 (justert av deg)");
+  expect(place(8)).toBe("plass 8");
+  expect(place(9)).toBe("plass 9, under streken, vises ikke i spillet");
 });

@@ -46,6 +46,9 @@ export type ReviewGroup = {
   // The effective Count; adjusted when the Host set it or added the Group (Story 8.10).
   count: number;
   adjusted: boolean;
+  // Distinct Contributor keys, for "Svarene gir N personer." under "Endre antall": the
+  // number an unadjusted Group already shows, so it reveals nothing new.
+  people: number;
   // ids: the chip's Answer IDs (random v4, no order signal), for moving them (FR-20).
   chips: { text: string; n: number; ids: string[] }[];
 };
@@ -133,6 +136,7 @@ async function groupsOf(questionId: string) {
     label: g.label,
     count: g.count,
     adjusted: g.extra !== 0,
+    people: g.count - g.extra,
     chips: collapseChips(answers.filter((a) => a.groupId === g.groupId)),
   });
   const { board, below, discarded } = boardCut(ranked);
