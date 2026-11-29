@@ -150,6 +150,7 @@ describe("the Host's view during Collection", () => {
     expect(before.progress).toEqual({
       active: 5,
       issued: 5,
+      shared: false,
       submissions: FEWER_THAN_3,
     });
 

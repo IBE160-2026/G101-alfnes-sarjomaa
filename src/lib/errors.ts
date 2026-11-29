@@ -1,5 +1,10 @@
 import type { z } from "zod";
-import { INVITE_LINKS_MAX, QUESTIONS_MAX, SUBMISSIONS_MIN } from "@/lib/limits";
+import {
+  ANSWER_SETS_MAX,
+  INVITE_LINKS_MAX,
+  QUESTIONS_MAX,
+  SUBMISSIONS_MIN,
+} from "@/lib/limits";
 
 export type ErrorCode =
   | "INVALID_INPUT"
@@ -12,6 +17,7 @@ export type ErrorCode =
   | "QUESTIONS_REQUIRED"
   | "LINK_CAP_REACHED"
   | "LINK_UNKNOWN"
+  | "ANSWER_SET_CAP_REACHED"
   | "COLLECTION_CLOSED"
   | "TOO_FEW_ANSWER_SETS"
   | "NO_GROUPS_ON_BOARD"
@@ -32,6 +38,7 @@ export const MESSAGES: Record<ErrorCode, string> = {
   QUESTIONS_REQUIRED: "Skriv minst ett spørsmål først.",
   LINK_CAP_REACHED: `Spillet har nådd maks ${INVITE_LINKS_MAX} lenker.`,
   LINK_UNKNOWN: "Vi finner ikke denne lenken.",
+  ANSWER_SET_CAP_REACHED: `Spillet har allerede fått ${ANSWER_SETS_MAX} svar, som er maks. Svaret ditt ble ikke sendt.`,
   COLLECTION_CLOSED: "Innsamlingen er stengt.",
   // Says "minst 3", never the exact count below it (FR-8).
   TOO_FEW_ANSWER_SETS: `Du trenger minst ${SUBMISSIONS_MIN} innsendte svar før du kan stenge. Det beskytter anonymiteten. Lag flere lenker, vent litt, eller slett spillet.`,

@@ -114,6 +114,7 @@ export default async function GamePage({ params }: PageProps<"/spill/[id]">) {
             </h2>
             <ProgressCount
               active={progress.active}
+              shared={progress.shared}
               submissions={progress.submissions}
             />
             <CloseCollection

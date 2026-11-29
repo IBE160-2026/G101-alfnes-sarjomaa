@@ -13,9 +13,11 @@ const asked = new WeakSet<Event>();
 // component's props and are never re-fetched or stored.
 export function OnceLinkList({
   links,
+  shared = false,
   onDone,
 }: {
   links: string[];
+  shared?: boolean;
   onDone: () => void;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -111,7 +113,10 @@ export function OnceLinkList({
       </h3>
       <Notice tone="warning" className="mt-3">
         Av hensyn til anonymiteten lagrer vi ikke lenkene, så de kan ikke vises
-        igjen. Send én lenke til hver deltaker.
+        igjen.{" "}
+        {shared
+          ? "Del lenken bare med gruppa, for alle som har den, kan svare."
+          : "Send én lenke til hver deltaker."}
       </Notice>
       {links.length > 1 && (
         <Button

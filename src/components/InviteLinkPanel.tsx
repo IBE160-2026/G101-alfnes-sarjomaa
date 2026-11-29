@@ -12,6 +12,8 @@ import { callAction, NETWORK } from "@/components/useFormAction";
 import { MESSAGES } from "@/lib/errors";
 import { INVITE_LINKS_MAX } from "@/lib/limits";
 
+type Kind = "shared" | "personal";
+
 const REFRESH_ON = new Set([
   "WRONG_STATE",
   "NOT_FOUND",
@@ -37,8 +39,13 @@ export function InviteLinkPanel({
   const capRef = useRef<HTMLParagraphElement>(null);
   const [count, setCount] = useState("1");
   const [fieldError, setFieldError] = useState<string>();
-  const [failure, setFailure] = useState<string>();
-  const [links, setLinks] = useState<string[] | null>(null);
+  // Each failure belongs to the button that caused it, since both dialogs stay mounted.
+  const [failure, setFailure] = useState<{ kind: Kind; message: string }>();
+  const [links, setLinks] = useState<{
+    links: string[];
+    shared: boolean;
+  } | null>(null);
+  const [busy, setBusy] = useState<Kind>("shared");
   const [pending, startTransition] = useTransition();
   // Where focus goes once the DOM shows the change.
   const focusNext = useRef<"field" | "notice" | null>(null);
@@ -65,16 +72,22 @@ export function InviteLinkPanel({
     return false;
   }
 
-  function create() {
-    if (!checkCount()) return;
+  function create(kind: Kind) {
+    const shared = kind === "shared";
+    if (!shared && !checkCount()) return;
     setFailure(undefined);
+    setBusy(kind);
     startTransition(async () => {
       const result = await callAction(() =>
-        createInviteLinks({ gameId, count: Number(count) }),
+        createInviteLinks({
+          gameId,
+          count: shared ? 1 : Number(count),
+          shared,
+        }),
       );
       if (result?.ok) {
         setFieldError(undefined);
-        setLinks(result.data.links);
+        setLinks({ links: result.data.links, shared });
         return;
       }
       // A rejected call may still have committed on the server.
@@ -85,78 +98,85 @@ export function InviteLinkPanel({
         // Inside the dialog the field is out of reach, so the notice says it too.
         if (!confirmFirst) return;
       }
-      setFailure(result ? result.message : NETWORK);
+      setFailure({ kind, message: result ? result.message : NETWORK });
       focusNext.current = "notice";
     });
   }
 
-  const notice = failure && (
-    <Notice tone="danger" ref={noticeRef} tabIndex={-1}>
-      {failure}
-    </Notice>
-  );
+  const noticeFor = (kind: Kind) =>
+    failure?.kind === kind && (
+      <Notice tone="danger" ref={noticeRef} tabIndex={-1}>
+        {failure.message}
+      </Notice>
+    );
 
-  let action;
-  if (blocked)
-    action = (
+  // The shared link is the primary choice: one link for the whole group chat (Story 8.7).
+  function action(kind: Kind) {
+    const shared = kind === "shared";
+    const label = shared ? "Lag felles lenke" : "Lag lenker";
+    const variant = shared ? "primary" : "secondary";
+    if (blocked)
+      return (
+        <Button
+          type="button"
+          variant={variant}
+          aria-disabled="true"
+          aria-describedby={reasonId}
+        >
+          {label}
+        </Button>
+      );
+    if (confirmFirst)
+      return (
+        <ConfirmDialog
+          triggerLabel={label}
+          triggerVariant={variant}
+          title="Åpne innsamlingen?"
+          beforeOpen={() => {
+            setFailure(undefined);
+            return shared || checkCount();
+          }}
+          busy={pending}
+          confirm={
+            <Button
+              type="button"
+              variant="primary"
+              pending={pending}
+              pendingLabel={"Åpner\u00a0…"}
+              onClick={() => create(kind)}
+            >
+              Åpne innsamlingen
+            </Button>
+          }
+        >
+          <p>Du har lagret {questionCount} spørsmål.</p>
+          <p>
+            Spørsmålene låses når du lager{" "}
+            {shared ? "lenken" : "de første lenkene"}, og kan ikke endres
+            etterpå.
+          </p>
+          {noticeFor(kind)}
+        </ConfirmDialog>
+      );
+    return (
       <Button
         type="button"
-        variant="primary"
-        aria-disabled="true"
-        aria-describedby={reasonId}
+        variant={variant}
+        pending={pending && busy === kind}
+        pendingLabel={shared ? "Lager lenke\u00a0…" : "Lager lenker\u00a0…"}
+        onClick={() => create(kind)}
       >
-        Lag lenker
+        {label}
       </Button>
     );
-  else if (confirmFirst)
-    action = (
-      <ConfirmDialog
-        triggerLabel="Lag lenker"
-        triggerVariant="primary"
-        title="Åpne innsamlingen?"
-        beforeOpen={() => {
-          setFailure(undefined);
-          return checkCount();
-        }}
-        busy={pending}
-        confirm={
-          <Button
-            type="button"
-            variant="primary"
-            pending={pending}
-            pendingLabel={"Åpner\u00a0…"}
-            onClick={create}
-          >
-            Åpne innsamlingen
-          </Button>
-        }
-      >
-        <p>Du har lagret {questionCount} spørsmål.</p>
-        <p>
-          Spørsmålene låses når du lager de første lenkene, og kan ikke endres
-          etterpå.
-        </p>
-        {notice}
-      </ConfirmDialog>
-    );
-  else
-    action = (
-      <Button
-        type="button"
-        variant="primary"
-        pending={pending}
-        pendingLabel={"Lager lenker\u00a0…"}
-        onClick={create}
-      >
-        Lag lenker
-      </Button>
-    );
+  }
 
   return (
     <div ref={rootRef}>
       {links ? (
         <OnceLinkList
-          links={links}
+          links={links.links}
+          shared={links.shared}
           onDone={() => {
             setLinks(null);
             focusNext.current = "field";
@@ -168,7 +188,15 @@ export function InviteLinkPanel({
         </p>
       ) : (
         <>
-          <div className="mt-4 flex flex-wrap items-start gap-x-4">
+          <p className="mt-4 max-w-prose">
+            En felles lenke deler du i gruppechatten, og alle svarer via den.
+            Personlige lenker sender du til én og én.
+          </p>
+          <div className="mt-4">{action("shared")}</div>
+          {!confirmFirst && failure?.kind === "shared" && (
+            <div className="mt-4">{noticeFor("shared")}</div>
+          )}
+          <div className="mt-6 flex flex-wrap items-start gap-x-4">
             <TextField
               name="count"
               label="Antall lenker"
@@ -185,14 +213,18 @@ export function InviteLinkPanel({
               className="w-28"
             />
             {/* Below the label, centred on the 48 px field. */}
-            <div className="mt-6 flex min-h-12 items-center">{action}</div>
+            <div className="mt-6 flex min-h-12 items-center">
+              {action("personal")}
+            </div>
           </div>
           {blocked && (
             <p id={reasonId} className="mt-2 text-body-sm">
               {MESSAGES.QUESTIONS_REQUIRED}
             </p>
           )}
-          {!confirmFirst && notice && <div className="mt-4">{notice}</div>}
+          {!confirmFirst && failure?.kind === "personal" && (
+            <div className="mt-4">{noticeFor("personal")}</div>
+          )}
         </>
       )}
       <p className="mt-4 text-body-sm text-ink-muted">

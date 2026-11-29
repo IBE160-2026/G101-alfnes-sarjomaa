@@ -83,7 +83,7 @@ export async function createInviteLinks(
 
 export async function revokeInviteLink(
   input: unknown,
-): Promise<ActionResult<{ link: string }>> {
+): Promise<ActionResult<{ link: string; shared: boolean }>> {
   return hostAction(collection.revokeInviteLink, input);
 }
 

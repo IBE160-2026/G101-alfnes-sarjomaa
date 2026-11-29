@@ -11,6 +11,8 @@ export const createInviteLinksSchema = z.object({
     .int(COUNT)
     .min(1, COUNT)
     .max(INVITE_LINKS_MAX, COUNT),
+  // A shared link takes any number of Answer sets, one per device (Story 8.7).
+  shared: z.boolean().default(false),
 });
 
 // The Host copy for a pasted link that is not an active link of this Game (FR-9). It rides

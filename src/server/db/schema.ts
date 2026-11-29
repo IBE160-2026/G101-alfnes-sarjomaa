@@ -96,23 +96,37 @@ export const question = pgTable(
   (t) => [uniqueIndex("question_game_position_key").on(t.gameId, t.position)],
 );
 
-// Only the hash: no ordinal, label or timestamp, so no link is told apart (FR-12).
+// Only the hash and its kind: no ordinal, label or timestamp, so no link is told apart
+// from another of its kind (FR-12). `shared` takes one Answer set per device (Story 8.7).
 export const inviteLink = pgTable("invite_link", {
   tokenHash: text("token_hash").primaryKey(),
   gameId: uuid("game_id")
     .notNull()
     .references(() => game.id, { onDelete: "cascade" }),
+  shared: boolean("shared").notNull().default(false),
 });
 
-// One Answer set per link, gone with it. No timestamp, ordinal or other column, so
-// nothing tells when or in which order a set arrived (FR-12, AD-8).
-export const submission = pgTable("submission", {
-  tokenHash: text("token_hash")
-    .primaryKey()
-    .references(() => inviteLink.tokenHash, { onDelete: "cascade" }),
-  answers: jsonb("answers").$type<Record<string, string[]>>().notNull(),
-  editSecretHash: text("edit_secret_hash").notNull(),
-});
+// Answer sets, gone with their link: at most one per personal link (collection.submit keeps
+// that under the Game lock), one per device on a shared link. A random id and no timestamp,
+// ordinal or other column, so nothing tells when or in which order a set arrived (FR-12, AD-8).
+export const submission = pgTable(
+  "submission",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tokenHash: text("token_hash")
+      .notNull()
+      .references(() => inviteLink.tokenHash, { onDelete: "cascade" }),
+    answers: jsonb("answers").$type<Record<string, string[]>>().notNull(),
+    editSecretHash: text("edit_secret_hash").notNull(),
+  },
+  // Serves the device lookup, the delete cascade from invite_link and the joins by link.
+  (t) => [
+    uniqueIndex("submission_token_hash_edit_secret_hash_key").on(
+      t.tokenHash,
+      t.editSecretHash,
+    ),
+  ],
+);
 
 export const groupOrigin = pgEnum("group_origin", [
   "judge",

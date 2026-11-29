@@ -105,7 +105,7 @@ describe("createInviteLinks", () => {
     expect(after.hashes).toEqual(links.map((l) => sha256(tokenOf(l))).sort());
     expect(after.updatedAt.getTime()).toBeGreaterThan(T0.getTime());
 
-    // The table has exactly the two columns.
+    // The table has exactly the three columns: the hash, the Game and the kind (Story 8.7).
     const result = await (
       await getDb()
     ).execute(
@@ -113,6 +113,7 @@ describe("createInviteLinks", () => {
     );
     expect(sqlRows<{ name: string }>(result).map((r) => r.name)).toEqual([
       "game_id",
+      "shared",
       "token_hash",
     ]);
   });
