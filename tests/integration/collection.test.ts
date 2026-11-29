@@ -1804,13 +1804,14 @@ describe("shared Invite link (Story 8.7)", () => {
     expect(await setsOf(token)).toHaveLength(1);
   });
 
-  it("FR-6, Story 8.7: two concurrent first submits on one shared link leave two sets", async () => {
+  it("FR-7, Story 8.7: two concurrent first submits from one device on a shared link leave one set", async () => {
     const { gameId, ids, token } = await sharedGame("Samtidig F");
+    const secret = newToken();
     const results = await Promise.all(
-      ["F1", "F2"].map((text) => send(gameId, ids, token, newToken(), text)),
+      ["F1", "F2"].map((text) => send(gameId, ids, token, secret, text)),
     );
     expect(results.map((r) => r.ok)).toEqual([true, true]);
-    expect(await setsOf(token)).toHaveLength(2);
+    expect(await setsOf(token)).toHaveLength(1);
   });
 
   it("Story 8.7: at 48 sets three concurrent new sets give exactly 50 and one ANSWER_SET_CAP_REACHED", async () => {
