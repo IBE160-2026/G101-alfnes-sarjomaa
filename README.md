@@ -56,7 +56,8 @@ det fram igjen.
 
 | Skjerm | Bilde |
 |---|---|
-| Forsiden | ![Forsiden](docs-assets/skjermbilder/forside.png) |
+| Forsiden, med en markørdemo laget med Stageshow (her stillbildet som vises ved redusert bevegelse) | ![Forsiden på PC med overskrift, knapp og demoen av vertens side og en telefon](docs-assets/skjermbilder/forside-1440.png) |
+| Forsiden på mobil | <img src="docs-assets/skjermbilder/forside-375.png" alt="Forsiden på mobil med overskrift, knapp og starten på demoen" width="300"> |
 | Spørsmålene skrives | ![Spørsmålsredigering med fem spørsmål](docs-assets/skjermbilder/sporsmal.png) |
 | Innsamlingen åpnes | ![Bekreftelsesdialog før innsamlingen åpnes](docs-assets/skjermbilder/apne-innsamling-dialog.png) |
 | Engangslenkene | ![Lista med invitasjonslenker](docs-assets/skjermbilder/invitasjonslenker.png) |
@@ -207,7 +208,9 @@ tilpasset av oss. TV-visningen viser kilden.
 Vi følger **BMAD Method v6.12.0**: brief → PRD → UX og arkitektur → epics og stories →
 implementering. Rammeverket ligger i `_bmad/`, skillene i `.claude/skills/`. `ponytail` er alltid
 på ved koding: minste endring som løser oppgaven, uten å kutte krav, tester eller sikkerhet.
-Promptene arkiveres i [`prompting/`](prompting/README.md).
+Designet følger `impeccable`. Forsiden er laget med `stageshow` (demoen), `design-taste-frontend`
+og `hallmark` (regler mot KI-preg og linteren `sloplint`); hver vendret skill har en `VENDORED.md`
+om kilde, lisens og hva som er utelatt. Promptene arkiveres i [`prompting/`](prompting/README.md).
 
 ## Status
 
