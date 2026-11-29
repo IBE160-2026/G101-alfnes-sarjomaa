@@ -78,7 +78,17 @@ export function CreateGameForm({
             id={setId}
             name="questionSet"
             value={questionSet}
-            onChange={(event) => setQuestionSet(event.target.value)}
+            onChange={(event) => {
+              const id = event.target.value;
+              const name = (key: string) =>
+                questionSets.find((s) => s.id === key)?.name;
+              // Story 8.8: an empty title, or the previous set's untouched name, takes the
+              // set's name; text the Host typed is never replaced.
+              const next = name(id);
+              if (next && (!title.trim() || title === name(questionSet)))
+                setTitle(next);
+              setQuestionSet(id);
+            }}
             aria-invalid={fieldErrors.questionSet ? true : undefined}
             aria-describedby={
               fieldErrors.questionSet ? `${setId}-error` : undefined

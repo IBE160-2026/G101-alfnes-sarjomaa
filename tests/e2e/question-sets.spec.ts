@@ -23,8 +23,11 @@ test("FR-33 (AC1, AC2, AC3), NFR-6: a Game from a Question set lands in Klar, pl
   expect(await seriousViolations(page)).toEqual([]);
 
   // The chosen set survives a failed submit (React 19 resets the form after the
-  // action), so the retry below takes the set path, not the draft one.
+  // action), so the retry below takes the set path, not the draft one. The set filled the
+  // empty title (Story 8.8), so it is cleared to make the submit fail.
   const title = page.getByLabel("Navn på spillet");
+  await expect(title).toHaveValue(home.name);
+  await title.fill("");
   await page.getByRole("button", { name: "Lag spill" }).click();
   await expect(title).toHaveAttribute("aria-invalid", "true");
   await expect(set).toHaveValue(home.id);
@@ -132,4 +135,34 @@ test("FR-33 (AC1, AC2, AC3), NFR-6: a Game from a Question set lands in Klar, pl
       .getByRole("region", { name: "Sluttstilling" })
       .getByText(/^Spillet slettes automatisk /),
   ).toBeVisible();
+});
+
+test("Story 8.8 (AC1, AC2, AC3): choosing a set fills an empty title with its name, follows a later set while untouched, and never replaces what the Host typed", async ({
+  page,
+}) => {
+  const [first, second] = QUESTION_SETS;
+  await registerHost(page);
+  const set = page.getByLabel("Spørsmål", { exact: true });
+  const title = page.getByLabel("Navn på spillet");
+
+  // Whitespace counts as empty.
+  await title.fill("   ");
+  await set.selectOption({ label: first.name });
+  await expect(title).toHaveValue(first.name);
+  await set.selectOption({ label: second.name });
+  await expect(title).toHaveValue(second.name);
+  // "Jeg skriver egne" keeps the title.
+  await set.selectOption({ label: "Jeg skriver egne" });
+  await expect(title).toHaveValue(second.name);
+
+  await title.fill("Fredag");
+  await set.selectOption({ label: first.name });
+  await expect(title).toHaveValue("Fredag");
+
+  // The filled title creates the Game.
+  await title.fill("");
+  await set.selectOption({ label: "Jeg skriver egne" });
+  await set.selectOption({ label: first.name });
+  await page.getByRole("button", { name: "Lag spill" }).click();
+  await expect(page.locator("h1")).toHaveText(first.name);
 });
