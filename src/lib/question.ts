@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { nb } from "@/lib/i18n/messages";
 import { QUESTION_TEXT_MAX } from "@/lib/limits";
 
-const TEXT_LENGTH = `Spørsmålet må ha 1–${QUESTION_TEXT_MAX} tegn.`;
+const TEXT_LENGTH = nb["collect.questionLength"];
 
 // Malformed gameIds are left to lockForMutation, which makes them NOT_FOUND (AD-5).
 export const saveQuestionSchema = z.object({

@@ -5,11 +5,11 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { createInviteLinks } from "@/app/spill/[id]/actions";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { useT } from "@/components/LocaleProvider";
 import { Notice } from "@/components/Notice";
 import { OnceLinkList } from "@/components/OnceLinkList";
 import { TextField } from "@/components/TextField";
-import { callAction, NETWORK } from "@/components/useFormAction";
-import { MESSAGES } from "@/lib/errors";
+import { callAction } from "@/components/useFormAction";
 import { INVITE_LINKS_MAX } from "@/lib/limits";
 
 type Kind = "shared" | "personal";
@@ -32,6 +32,7 @@ export function InviteLinkPanel({
   issued: number;
   questionCount: number;
 }) {
+  const t = useT();
   const router = useRouter();
   const reasonId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -55,7 +56,7 @@ export function InviteLinkPanel({
     if (!target) return;
     focusNext.current = null;
     if (target === "notice") noticeRef.current?.focus();
-    // Back to where the task began: "Lag felles lenke" is the panel's first button.
+    // Back to where the task began: the shared-link button is the panel's first button.
     // At the cap both controls are gone, so the cap sentence takes focus.
     else
       (
@@ -73,7 +74,7 @@ export function InviteLinkPanel({
   function checkCount(): boolean {
     const n = Number(count);
     if (/^\d+$/.test(count.trim()) && n >= 1 && n <= remaining) return true;
-    setFieldError(`Skriv et tall fra 1 til ${remaining}.`);
+    setFieldError(t("collect.countRange", { max: remaining }));
     focusNext.current = "field";
     return false;
   }
@@ -106,7 +107,10 @@ export function InviteLinkPanel({
         // Inside the dialog the field is out of reach, so the notice says it too.
         if (!confirmFirst) return;
       }
-      setFailure({ kind, message: result ? result.message : NETWORK });
+      setFailure({
+        kind,
+        message: result ? result.message : t("common.network"),
+      });
       focusNext.current = "notice";
     });
   }
@@ -119,10 +123,10 @@ export function InviteLinkPanel({
     );
 
   // The shared link is the primary choice in draft: one link for the whole group chat
-  // (Story 8.7). In collecting "Steng innsamlingen" is the one primary.
+  // (Story 8.7). In collecting "Close answers" is the one primary.
   function action(kind: Kind) {
     const shared = kind === "shared";
-    const label = shared ? "Lag felles lenke" : "Lag lenker";
+    const label = shared ? t("collect.createShared") : t("collect.createLinks");
     const variant = shared && state === "draft" ? "primary" : "secondary";
     if (blocked)
       return (
@@ -140,7 +144,7 @@ export function InviteLinkPanel({
         <ConfirmDialog
           triggerLabel={label}
           triggerVariant={variant}
-          title="Åpne innsamlingen?"
+          title={t("collect.openTitle")}
           beforeOpen={() => {
             setFailure(undefined);
             return shared || checkCount();
@@ -151,18 +155,20 @@ export function InviteLinkPanel({
               type="button"
               variant="primary"
               pending={pending}
-              pendingLabel={"Åpner\u00a0…"}
+              pendingLabel={t("collect.opening")}
               onClick={() => create(kind)}
             >
-              Åpne innsamlingen
+              {t("collect.openButton")}
             </Button>
           }
         >
-          <p>Du har lagret {questionCount} spørsmål.</p>
           <p>
-            Spørsmålene låses når du lager{" "}
-            {shared ? "lenken" : "de første lenkene"}, og kan ikke endres
-            etterpå.
+            {questionCount === 1
+              ? t("collect.savedQuestionsOne")
+              : t("collect.savedQuestionsOther", { n: questionCount })}
+          </p>
+          <p>
+            {t(shared ? "collect.lockNoteShared" : "collect.lockNotePersonal")}
           </p>
           {noticeFor(kind)}
         </ConfirmDialog>
@@ -174,7 +180,9 @@ export function InviteLinkPanel({
         pending={pending && busy === kind}
         // The other button stays readable but refuses while one call is in flight.
         aria-disabled={(pending && busy !== kind) || undefined}
-        pendingLabel={shared ? "Lager lenke\u00a0…" : "Lager lenker\u00a0…"}
+        pendingLabel={t(
+          shared ? "collect.creatingShared" : "collect.creatingLinks",
+        )}
         onClick={() => create(kind)}
       >
         {label}
@@ -195,25 +203,21 @@ export function InviteLinkPanel({
         />
       ) : remaining <= 0 ? (
         <p ref={capRef} tabIndex={-1} className="mt-4">
-          {MESSAGES.LINK_CAP_REACHED}
+          {t("error.LINK_CAP_REACHED")}
         </p>
       ) : (
         <>
-          <p className="mt-4 max-w-prose">
-            En felles lenke deler du i gruppechatten, og alle svarer via den.
-          </p>
+          <p className="mt-4 max-w-prose">{t("collect.sharedIntro")}</p>
           <div className="mt-4">{action("shared")}</div>
           {!confirmFirst && failure?.kind === "shared" && (
             <div className="mt-4">{noticeFor("shared")}</div>
           )}
           {/* Right above the controls it describes. */}
-          <p className="mt-6 max-w-prose">
-            Personlige lenker sender du til én og én.
-          </p>
+          <p className="mt-6 max-w-prose">{t("collect.personalIntro")}</p>
           <div className="mt-3 flex flex-wrap items-start gap-x-4">
             <TextField
               name="count"
-              label="Antall lenker"
+              label={t("collect.countLabel")}
               type="number"
               inputMode="numeric"
               min={1}
@@ -233,7 +237,7 @@ export function InviteLinkPanel({
           </div>
           {blocked && (
             <p id={reasonId} className="mt-2 text-body-sm">
-              {MESSAGES.QUESTIONS_REQUIRED}
+              {t("error.QUESTIONS_REQUIRED")}
             </p>
           )}
           {!confirmFirst && failure?.kind === "personal" && (
@@ -242,7 +246,7 @@ export function InviteLinkPanel({
         </>
       )}
       <p className="mt-4 text-body-sm text-ink-muted">
-        {issued} av maks {INVITE_LINKS_MAX} lenker brukt.
+        {t("collect.linksUsed", { issued, max: INVITE_LINKS_MAX })}
       </p>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/Button";
+import { useT } from "@/components/LocaleProvider";
 import { Notice } from "@/components/Notice";
 
 const COPIED_MS = 2000;
@@ -18,10 +19,11 @@ export function OnceLinkList({
   shared?: boolean;
   onDone: () => void;
 }) {
+  const t = useT();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  // Index of the link whose button reads "Kopiert", or "all".
+  // Index of the link whose button reads "Copied", or "all".
   const [copied, setCopied] = useState<number | "all" | null>(null);
   const [status, setStatus] = useState("");
   // A shared link and a revoke give one link; the copy follows the number.
@@ -31,7 +33,7 @@ export function OnceLinkList({
     headingRef.current?.focus();
   }, []);
 
-  // Until "Jeg har kopiert lenken(e)" unmounts this list, leaving the page asks first:
+  // Until "I've copied the link(s)" unmounts this list, leaving the page asks first:
   // beforeunload for reload, closing the tab and a typed URL; a confirm for in-app
   // links and forms, since Next navigates those without unloading.
   // shortcut: browser Back/Forward inside the app is not covered (popstate cannot be cancelled), intercept the router if Hosts lose links that way.
@@ -45,10 +47,8 @@ export function OnceLinkList({
       // Both panels can show a list at once; ask once per event.
       if (event.defaultPrevented || asked.has(event)) return;
       asked.add(event);
-      const leave = one
-        ? "Lenken vises ikke igjen. Vil du gå videre uten å ha kopiert den?"
-        : "Lenkene vises ikke igjen. Vil du gå videre uten å ha kopiert dem?";
-      if (!window.confirm(leave)) event.preventDefault();
+      if (!window.confirm(t(one ? "collect.leaveOne" : "collect.leaveMany")))
+        event.preventDefault();
     };
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element | null)?.closest?.("a[href]");
@@ -61,7 +61,7 @@ export function OnceLinkList({
         event.ctrlKey ||
         event.shiftKey ||
         event.altKey ||
-        // An in-page anchor such as "Hopp til innhold" stays on the page.
+        // An in-page anchor such as the skip link stays on the page.
         (link.pathname === location.pathname && link.hash)
       )
         return;
@@ -76,7 +76,7 @@ export function OnceLinkList({
       document.removeEventListener("submit", confirmLeave, true);
       clearTimeout(timer.current);
     };
-  }, [one]);
+  }, [one, t]);
 
   // Selects the text for a manual copy, e.g. on plain http://<LAN-IP>, where
   // navigator.clipboard is undefined.
@@ -97,7 +97,7 @@ export function OnceLinkList({
     try {
       await navigator.clipboard.writeText(text);
       setCopied(which);
-      setStatus(which === "all" ? "Lenkene kopiert." : "Lenke kopiert.");
+      setStatus(t(which === "all" ? "collect.copiedAll" : "collect.copiedOne"));
       clearTimeout(timer.current); // another copy may have started meanwhile
       timer.current = setTimeout(() => setCopied(null), COPIED_MS);
     } catch {
@@ -105,21 +105,18 @@ export function OnceLinkList({
       const node =
         which === "all" ? list : list?.querySelectorAll("[data-link]")[which];
       if (node) selectForManualCopy(node);
-      setStatus("Marker og kopier lenken selv.");
+      setStatus(t("collect.copyManually"));
     }
   }
 
   return (
     <div className="mt-4 rounded-md border-2 border-warning bg-surface p-6">
       <h3 ref={headingRef} tabIndex={-1} className="text-title">
-        {one ? "Kopier lenken nå" : "Kopier lenkene nå"}
+        {t(one ? "collect.copyNowOne" : "collect.copyNowMany")}
       </h3>
       <Notice tone="warning" className="mt-3">
-        Av hensyn til anonymiteten lagrer vi ikke{" "}
-        {one ? "lenken, så den" : "lenkene, så de"} kan ikke vises igjen.{" "}
-        {shared
-          ? "Del lenken bare med gruppa. Alle som har den, kan svare."
-          : "Send én lenke til hver deltaker."}
+        {t(one ? "collect.onceNoteOne" : "collect.onceNoteMany")}{" "}
+        {t(shared ? "collect.shareShared" : "collect.sharePersonal")}
       </Notice>
       {links.length > 1 && (
         <Button
@@ -128,7 +125,7 @@ export function OnceLinkList({
           className="mt-4"
           onClick={() => copy("all")}
         >
-          {copied === "all" ? "Kopiert" : "Kopier alle"}
+          {copied === "all" ? t("collect.copied") : t("collect.copyAll")}
         </Button>
       )}
       <ol ref={listRef} className="mt-4 flex flex-col divide-y divide-line">
@@ -149,8 +146,11 @@ export function OnceLinkList({
               className="select-none"
               onClick={() => copy(i)}
             >
-              {copied === i ? "Kopiert" : "Kopier"}
-              <span className="sr-only"> lenke {i + 1}</span>
+              {copied === i ? t("collect.copied") : t("collect.copy")}
+              <span className="sr-only">
+                {" "}
+                {t("collect.linkRef", { n: i + 1 })}
+              </span>
             </Button>
           </li>
         ))}
@@ -164,7 +164,7 @@ export function OnceLinkList({
         className="mt-4"
         onClick={onDone}
       >
-        {one ? "Jeg har kopiert lenken" : "Jeg har kopiert lenkene"}
+        {t(one ? "collect.doneOne" : "collect.doneMany")}
       </Button>
     </div>
   );

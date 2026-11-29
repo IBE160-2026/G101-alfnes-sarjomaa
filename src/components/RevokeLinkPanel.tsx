@@ -5,11 +5,12 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { revokeInviteLink } from "@/app/spill/[id]/actions";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { useLocale, useT } from "@/components/LocaleProvider";
 import { Notice } from "@/components/Notice";
 import { OnceLinkList } from "@/components/OnceLinkList";
 import { TextField } from "@/components/TextField";
-import { callAction, NETWORK } from "@/components/useFormAction";
-import { MESSAGES } from "@/lib/errors";
+import { callAction } from "@/components/useFormAction";
+import { localize } from "@/lib/i18n";
 import { LINK_NOT_ACTIVE } from "@/lib/invite-link";
 import { INVITE_LINKS_MAX } from "@/lib/limits";
 
@@ -25,6 +26,8 @@ export function RevokeLinkPanel({
   gameId: string;
   issued: number;
 }) {
+  const t = useT();
+  const locale = useLocale();
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const noticeRef = useRef<HTMLDivElement>(null);
@@ -67,7 +70,9 @@ export function RevokeLinkPanel({
         setFieldError(result.fieldErrors?.link);
       // Inside the dialog the field is out of reach, so the notice says it too.
       setFailure(
-        result ? (result.fieldErrors?.link ?? result.message) : NETWORK,
+        result
+          ? (result.fieldErrors?.link ?? result.message)
+          : t("common.network"),
       );
       focusNext.current = "notice";
     });
@@ -86,13 +91,13 @@ export function RevokeLinkPanel({
         />
       ) : issued >= INVITE_LINKS_MAX ? (
         <p ref={capRef} tabIndex={-1} className="mt-4">
-          {MESSAGES.LINK_CAP_REACHED}
+          {t("error.LINK_CAP_REACHED")}
         </p>
       ) : (
         <div className="mt-4 flex flex-col items-start gap-4">
           <TextField
             name="link"
-            label="Lim inn lenken"
+            label={t("collect.pasteLink")}
             inputMode="url"
             autoComplete="off"
             spellCheck={false}
@@ -105,13 +110,13 @@ export function RevokeLinkPanel({
             className="w-full"
           />
           <ConfirmDialog
-            triggerLabel="Trekk tilbake og lag ny"
+            triggerLabel={t("collect.revokeButton")}
             triggerVariant="secondary"
-            title="Trekke tilbake lenken?"
+            title={t("collect.revokeTitle")}
             beforeOpen={() => {
               setFailure(undefined);
               if (value.trim()) return true;
-              setFieldError(LINK_NOT_ACTIVE);
+              setFieldError(localize(locale, LINK_NOT_ACTIVE));
               focusNext.current = "field";
               return false;
             }}
@@ -121,17 +126,14 @@ export function RevokeLinkPanel({
                 type="button"
                 variant="primary"
                 pending={pending}
-                pendingLabel={"Trekker tilbake\u00a0…"}
+                pendingLabel={t("collect.revoking")}
                 onClick={revoke}
               >
-                Trekk tilbake og lag ny
+                {t("collect.revokeButton")}
               </Button>
             }
           >
-            <p>
-              Alle svar som er sendt inn via den, slettes. Du får én ny lenke,
-              som vises bare én gang.
-            </p>
+            <p>{t("collect.revokeBody")}</p>
             {failure && (
               <Notice tone="danger" ref={noticeRef} tabIndex={-1}>
                 {failure}
