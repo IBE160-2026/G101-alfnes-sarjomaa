@@ -5,7 +5,7 @@ import { LanguageSwitch } from "@/components/LanguageSwitch";
 
 // Participant pages: the wordmark as plain text and nothing else. No link, nav,
 // skip link or account, so nothing points at a Host page (FR-1, UX-DR27). The language
-// switch posts to the current page and links nowhere.
+// switch calls a Server Action and links nowhere.
 export function ParticipantChrome({ children }: { children: ReactNode }) {
   return (
     <>

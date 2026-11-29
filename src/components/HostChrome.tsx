@@ -32,14 +32,15 @@ export function HostChrome({
         {t("common.skipToContent")}
       </a>
       <header data-host-chrome="" className="border-b border-line">
-        <div className="mx-auto flex max-w-320 items-center justify-between gap-4 px-4 py-2 sm:px-8">
+        <div className="mx-auto flex max-w-320 flex-wrap items-center justify-between gap-x-4 px-4 py-2 sm:px-8">
           <Link
             href={signedIn ? "/spill" : "/"}
             className="inline-flex min-h-11 items-center font-display text-heading"
           >
             Toppsvar
           </Link>
-          <div className="flex flex-wrap items-center justify-end gap-x-1">
+          {/* One row that moves under the wordmark as a whole when the width runs out. */}
+          <div className="ml-auto flex items-center gap-1 whitespace-nowrap">
             <LanguageSwitch />
             {signedIn && (
               <nav

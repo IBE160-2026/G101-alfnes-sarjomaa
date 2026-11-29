@@ -97,7 +97,7 @@ export async function registerHost(page: Page): Promise<string> {
 // Tabs from the top until focus leaves the page; returns what each stop looked like.
 export async function tabThrough(page: Page) {
   const stops: { tag: string; text: string; outline: string }[] = [];
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 30; i++) {
     await page.keyboard.press("Tab");
     const stop = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
