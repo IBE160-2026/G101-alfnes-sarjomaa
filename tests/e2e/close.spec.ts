@@ -79,7 +79,7 @@ async function collectingGame(page: Page) {
     .click();
   await expect(page.locator("[data-link]")).toHaveCount(4);
   const links = await page.locator("[data-link]").allTextContents();
-  await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+  await page.getByRole("button", { name: "Jeg har kopiert lenken" }).click();
   return links;
 }
 

@@ -24,6 +24,8 @@ export const QUESTION_TEXT_MAX = 200;
 export const QUESTION_COUNTER_FROM = 160;
 
 export const INVITE_LINKS_MAX = 50;
+// Every Answer set of a Game, over all its links: a shared link has no cap of its own (Story 8.7).
+export const ANSWER_SETS_MAX = 50;
 // The FR-8 count floor, and the FR-10 close floor Story 3.1 reuses.
 export const SUBMISSIONS_MIN = 3;
 // What progress() reports instead of a count below SUBMISSIONS_MIN.

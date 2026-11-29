@@ -47,7 +47,7 @@ async function collectingGame(page: Page, title: string) {
     .getByRole("button", { name: "Åpne innsamlingen" })
     .click();
   const link = (await page.locator("[data-link]").first().textContent())!;
-  await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+  await page.getByRole("button", { name: "Jeg har kopiert lenken" }).click();
   return { gameId, link, token: link.split("#")[1] };
 }
 

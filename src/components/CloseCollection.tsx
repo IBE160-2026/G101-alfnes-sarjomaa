@@ -8,7 +8,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Notice } from "@/components/Notice";
 import { focusHeading } from "@/components/RouteFocus";
 import { callAction, NETWORK } from "@/components/useFormAction";
-import { MESSAGES } from "@/lib/errors";
+import { MESSAGES, TOO_FEW_ANSWER_SETS_SHARED } from "@/lib/errors";
 
 // Stale views: the page shows the Game's real state after a refresh.
 const REFRESH_ON = new Set(["WRONG_STATE", "NOT_FOUND", "TOO_FEW_ANSWER_SETS"]);
@@ -19,10 +19,12 @@ export function CloseCollection({
   gameId,
   canClose,
   noKey,
+  shared,
 }: {
   gameId: string;
   canClose: boolean;
   noKey: boolean;
+  shared: boolean;
 }) {
   const router = useRouter();
   const reasonId = useId();
@@ -88,7 +90,7 @@ export function CloseCollection({
           Steng innsamlingen
         </Button>
         <p id={reasonId} className="mt-2 max-w-prose text-body-sm">
-          {MESSAGES.TOO_FEW_ANSWER_SETS}
+          {shared ? TOO_FEW_ANSWER_SETS_SHARED : MESSAGES.TOO_FEW_ANSWER_SETS}
         </p>
       </div>
     );

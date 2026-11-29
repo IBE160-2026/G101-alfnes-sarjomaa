@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { and, count, eq } from "drizzle-orm";
+import { and, count, countDistinct, eq, sql } from "drizzle-orm";
 import { parseAnswerSet } from "@/lib/answer-set";
 import { DomainError, MESSAGES, validate } from "@/lib/errors";
 import { PERMITTED, type GameState } from "@/lib/game-state";
@@ -11,7 +11,7 @@ import {
   revokeInviteLinkSchema,
   TOKEN_PATTERN,
 } from "@/lib/invite-link";
-import { FEWER_THAN_3, SUBMISSIONS_MIN } from "@/lib/limits";
+import { ANSWER_SETS_MAX, FEWER_THAN_3, SUBMISSIONS_MIN } from "@/lib/limits";
 import { normalize } from "@/lib/normalize";
 import { shuffle } from "@/lib/shuffle";
 import { newToken, sha256 } from "@/lib/token";
@@ -28,12 +28,13 @@ const BASE_URL = env.APP_BASE_URL.replace(/\/+$/, "");
 
 // The full links exist only in this response (FR-5, FR-12): rows hold sha256(token),
 // and nothing here logs a Token, hash or link. The first batch opens Collection.
+// `shared` makes links that take one Answer set per device (Story 8.7).
 export function createInviteLinks(
   hostId: string,
   input: unknown,
 ): Promise<{ links: string[] }> {
   return withBoundary("collection", "createInviteLinks", async () => {
-    const { gameId, count } = validate(createInviteLinksSchema, input);
+    const { gameId, count, shared } = validate(createInviteLinksSchema, input);
     const db = await getDb();
     return db.transaction(async (tx) => {
       const { state } = await games.lockForMutation(tx, {
@@ -43,7 +44,7 @@ export function createInviteLinks(
       });
       if (state === "draft" && (await questions.count(tx, gameId)) === 0)
         throw new DomainError("QUESTIONS_REQUIRED");
-      const links = await issueLinks(tx, gameId, count);
+      const links = await issueLinks(tx, gameId, count, shared);
       if (state === "draft")
         await games.transition(tx, gameId, "draft", "collecting");
       return { links };
@@ -56,12 +57,15 @@ async function issueLinks(
   tx: Tx,
   gameId: string,
   count: number,
+  shared: boolean,
 ): Promise<string[]> {
   await games.reserveInviteLinks(tx, gameId, count);
   const tokens = Array.from({ length: count }, newToken);
   await tx
     .insert(inviteLink)
-    .values(tokens.map((token) => ({ tokenHash: sha256(token), gameId })));
+    .values(
+      tokens.map((token) => ({ tokenHash: sha256(token), gameId, shared })),
+    );
   return tokens.map((token) => `${BASE_URL}/svar/${gameId}#${token}`);
 }
 
@@ -82,13 +86,14 @@ function tokenOf(link: string, gameId: string): string | null {
 }
 
 // Owner lock, then cap, then link (AD-8), so a foreign Host gets NOT_FOUND whatever they
-// paste (AD-5) and the cap refuses before anything changes. The submission goes by
-// cascade, and no code looks at it: the response is the same whether or not one existed.
+// paste (AD-5) and the cap refuses before anything changes. The replacement is of the
+// revoked link's kind. Its Answer sets go by cascade, and no code looks at them: the
+// response is the same whether none, one or many existed (FR-9, Story 8.7).
 // Nothing here logs the pasted link, its Token or hash.
 export function revokeInviteLink(
   hostId: string,
   input: unknown,
-): Promise<{ link: string }> {
+): Promise<{ link: string; shared: boolean }> {
   return withBoundary("collection", "revokeInviteLink", async () => {
     const { gameId, link: pasted } = validate(revokeInviteLinkSchema, input);
     const db = await getDb();
@@ -98,9 +103,8 @@ export function revokeInviteLink(
         gameId,
         states: PERMITTED.revokeInviteLink,
       });
-      const [link] = await issueLinks(tx, gameId, 1);
       const token = tokenOf(pasted, gameId);
-      const deleted = token
+      const [deleted] = token
         ? await tx
             .delete(inviteLink)
             .where(
@@ -109,25 +113,29 @@ export function revokeInviteLink(
                 eq(inviteLink.gameId, gameId),
               ),
             )
-            .returning({ gameId: inviteLink.gameId })
+            .returning({ shared: inviteLink.shared })
         : [];
-      // Throwing rolls back the lock's touch and the reservation too.
-      if (deleted.length === 0)
+      const shared = deleted?.shared ?? false;
+      const [link] = await issueLinks(tx, gameId, 1, shared);
+      // Throwing rolls back the delete, the lock's touch and the reservation too.
+      if (!deleted)
         throw new DomainError("LINK_UNKNOWN", { link: LINK_NOT_ACTIVE });
-      return { link };
+      return { link, shared };
     });
   });
 }
 
 // A read: no lock, no write, never updated_at. The exact count below three never leaves
 // this function, so arrivals below three stay hidden. From three the count is exact
-// whenever the Host reloads, which FR-8 accepts (FR-8, FR-12).
+// whenever the Host reloads, which FR-8 accepts (FR-8, FR-12). `shared` says whether an
+// active shared link exists, since the active links are then no ceiling (Story 8.7).
 export function progress(
   hostId: string,
   gameId: string,
 ): Promise<{
   active: number;
   issued: number;
+  shared: boolean;
   submissions: number | typeof FEWER_THAN_3;
 }> {
   return withBoundary("collection", "progress", async () => {
@@ -135,13 +143,18 @@ export function progress(
     const [row] = await (
       await getDb()
     )
-      .select({ active: count(), submitted: count(submission.tokenHash) })
+      .select({
+        active: countDistinct(inviteLink.tokenHash),
+        submitted: count(submission.id),
+        shared: sql<boolean>`coalesce(bool_or(${inviteLink.shared}), false)`,
+      })
       .from(inviteLink)
       .leftJoin(submission, eq(submission.tokenHash, inviteLink.tokenHash))
       .where(eq(inviteLink.gameId, gameId));
     return {
       active: row.active,
       issued,
+      shared: row.shared,
       submissions:
         row.submitted < SUBMISSIONS_MIN ? FEWER_THAN_3 : row.submitted,
     };
@@ -174,19 +187,23 @@ async function resolveLink(
   if (typeof token !== "string" || !TOKEN_PATTERN.test(token))
     throw new DomainError("LINK_UNKNOWN");
   const tokenHash = sha256(token);
-  if (!(await linkExists(await getDb(), tokenHash, gameId)))
+  if (!(await findLink(await getDb(), tokenHash, gameId)))
     throw new DomainError("LINK_UNKNOWN");
   return { gameId, title: found.title, tokenHash };
 }
 
-async function linkExists(db: Db, tokenHash: string, gameId: string) {
-  const rows = await db
-    .select({ gameId: inviteLink.gameId })
+async function findLink(
+  db: Db | Tx,
+  tokenHash: string,
+  gameId: string,
+): Promise<{ shared: boolean } | undefined> {
+  const [row] = await db
+    .select({ shared: inviteLink.shared })
     .from(inviteLink)
     .where(
       and(eq(inviteLink.tokenHash, tokenHash), eq(inviteLink.gameId, gameId)),
     );
-  return rows.length > 0;
+  return row;
 }
 
 // A read: no lock, no write, never updated_at. The saved set comes back only for the
@@ -224,8 +241,11 @@ export function openInviteLink(
   });
 }
 
-// Stores or replaces the link's one Answer set (AD-8). The lock has no hostId, so no
-// Host-visible value changes, game.updated_at included. Nothing is written on any failure.
+// Stores or replaces an Answer set (AD-8). A personal link has one set, which any submit
+// replaces; on a shared link the edit secret picks this device's set, and without a match
+// the submit adds one (Story 8.7). Only a new set counts against ANSWER_SETS_MAX. The
+// lock has no hostId, so no Host-visible value changes, game.updated_at included, and it
+// serialises the update-then-insert below. Nothing is written on any failure.
 export function submit(
   gameId: unknown,
   token: unknown,
@@ -259,16 +279,32 @@ export function submit(
           throw new DomainError("COLLECTION_CLOSED");
         throw error;
       }
-      if (!(await linkExists(tx, link.tokenHash, link.gameId)))
-        throw new DomainError("LINK_UNKNOWN");
+      const found = await findLink(tx, link.tokenHash, link.gameId);
+      if (!found) throw new DomainError("LINK_UNKNOWN");
       const editSecretHash = sha256(editSecret);
+      const updated = await tx
+        .update(submission)
+        .set({ answers, editSecretHash })
+        .where(
+          found.shared
+            ? and(
+                eq(submission.tokenHash, link.tokenHash),
+                eq(submission.editSecretHash, editSecretHash),
+              )
+            : eq(submission.tokenHash, link.tokenHash),
+        )
+        .returning({ id: submission.id });
+      if (updated.length > 0) return;
+      const [{ sets }] = await tx
+        .select({ sets: count() })
+        .from(submission)
+        .innerJoin(inviteLink, eq(inviteLink.tokenHash, submission.tokenHash))
+        .where(eq(inviteLink.gameId, link.gameId));
+      if (sets >= ANSWER_SETS_MAX)
+        throw new DomainError("ANSWER_SET_CAP_REACHED");
       await tx
         .insert(submission)
-        .values({ tokenHash: link.tokenHash, answers, editSecretHash })
-        .onConflictDoUpdate({
-          target: submission.tokenHash,
-          set: { answers, editSecretHash },
-        });
+        .values({ tokenHash: link.tokenHash, answers, editSecretHash });
     });
   });
 }

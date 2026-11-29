@@ -16,7 +16,8 @@ import { INVITE_LINKS_MAX } from "@/lib/limits";
 const REFRESH_ON = new Set(["WRONG_STATE", "NOT_FOUND", "LINK_CAP_REACHED"]);
 
 // Revoke and replace (FR-9). The dialog text never depends on the link, and nothing
-// here learns whether the revoked link had an Answer set.
+// here learns whether or how many Answer sets the revoked link had. The replacement is
+// of the revoked link's kind, personal or shared (Story 8.7).
 export function RevokeLinkPanel({
   gameId,
   issued,
@@ -31,7 +32,9 @@ export function RevokeLinkPanel({
   const [value, setValue] = useState("");
   const [fieldError, setFieldError] = useState<string>();
   const [failure, setFailure] = useState<string>();
-  const [link, setLink] = useState<string | null>(null);
+  const [link, setLink] = useState<{ link: string; shared: boolean } | null>(
+    null,
+  );
   const [pending, startTransition] = useTransition();
   // Where focus goes once the DOM shows the change.
   const focusNext = useRef<"field" | "notice" | null>(null);
@@ -55,7 +58,7 @@ export function RevokeLinkPanel({
       if (result?.ok) {
         setValue("");
         setFieldError(undefined);
-        setLink(result.data.link);
+        setLink(result.data);
         return;
       }
       // A rejected call may still have committed on the server.
@@ -74,7 +77,8 @@ export function RevokeLinkPanel({
     <div ref={rootRef}>
       {link ? (
         <OnceLinkList
-          links={[link]}
+          links={[link.link]}
+          shared={link.shared}
           onDone={() => {
             setLink(null);
             focusNext.current = "field";
@@ -125,8 +129,8 @@ export function RevokeLinkPanel({
             }
           >
             <p>
-              Alt som er sendt inn via den, slettes. Du får én ny lenke, som
-              vises bare én gang.
+              Alle svar som er sendt inn via den, slettes. Du får én ny lenke,
+              som vises bare én gang.
             </p>
             {failure && (
               <Notice tone="danger" ref={noticeRef} tabIndex={-1}>

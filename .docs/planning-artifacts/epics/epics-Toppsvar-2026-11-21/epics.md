@@ -1601,6 +1601,60 @@ So that I always have the answer key and the room never sees my controls.
 **When** they run through `/spill/[id]/vert` and `/spill/[id]/tv` instead
 **Then** every FR-24 to FR-27 criterion still has a passing test, and axe finds no serious violation on `/lag`, the waiting TV page and the *playing* Game page
 
+### Story 8.7: Shared Invite link for a group chat
+
+As a Host,
+I want to send one Invite link to the group chat,
+So that everyone can answer through it without my making and sending one link per person.
+
+*Added 2026-11-29, after the Host tested the pilot by sending one Invite link to a group chat:* only the last Answer set survived, because one Invite link mapped to one Answer set. The group decided to add a shared Invite link beside the personal ones. PRD §3 and §4.3 (FR-5 to FR-9), the spine (AD-7, AD-8, Conventions) and EXPERIENCE.md are amended in the same change. The spec is `.docs/implementation-artifacts/spec-8-7-shared-invite-link-for-a-group-chat.md`.
+
+**Architecture:** AD-7 (`invite_link.shared`), AD-8 (one set per device on a shared link, `ANSWER_SETS_MAX`), AD-9 (close unchanged). **Tables:** `invite_link` gains `shared`; `submission` gains its own `id`; migration `0016`.
+
+**Acceptance Criteria:**
+
+*Aligned with the spec's eight criteria after the Story 8.7 review (2026-11-29), so an AC number means the same thing here, in the spec and in `tests/TRACE.md`.*
+
+**AC1 (FR-5 · integration)**
+**Given** a draft Game with Questions
+**When** the Host creates a shared link
+**Then** Collection opens, one link is returned and stored as a hash marked shared, and another shared link can be made in *collecting*
+
+**AC2 (FR-6, FR-7 · integration)**
+**Given** one shared link
+**When** two devices submit through it and the first submits again with its edit secret
+**Then** two Answer sets exist, the first changed, each device reopens only its own, and no or a wrong secret gets an empty form
+
+**AC3 (FR-7 · integration)**
+**Given** a personal link in a Game that also has a shared link
+**When** a second device without the edit secret submits
+**Then** the one Answer set is replaced, as before
+
+**AC4 (Story 8.7 · integration)**
+**Given** 50 Answer sets in a Game
+**When** a new device submits on a shared or a personal link
+**Then** it is refused with "Spillet tar ikke imot flere svar. Si fra til den som delte lenken." and nothing is stored, while an existing set can still change
+
+**AC5 (FR-8 · integration)**
+**Given** an active shared link
+**Then** progress counts every set and the Game page reads "færre enn 3 svar mottatt", then "K svar mottatt", without "av N"
+**And** a Game with only personal links keeps "K av N"
+
+**AC6 (FR-9 · integration)**
+**Given** a shared link with three Answer sets
+**When** the Host revokes it
+**Then** all three sets are gone, the replacement is shared and shown once, and the old link is unknown
+
+**AC7 (FR-10, FR-13, AD-9 · integration)**
+**Given** Answer sets on one shared link
+**When** the Host closes Collection
+**Then** each set gets its own Contributor key per Question, and no link, set, Token, edit secret, hash, changed set's old text or revoked set remains
+
+**AC8 (FR-5 to FR-8, FR-10, NFR-6 · e2e)**
+**Given** a shared link made in *draft*
+**When** three browsers submit through it and one changes its own Answer
+**Then** the Game page reads "3 svar mottatt", close works, and axe finds no serious violation on the panel
+
 ## FR Coverage by Story
 
 Every Stage 1 FR maps to at least one Stage 1 story; every Stage 2 FR maps to one story in Epic 8. Story numbers below are the stories whose acceptance criteria cite the requirement.
@@ -1611,15 +1665,15 @@ Every Stage 1 FR maps to at least one Stage 1 story; every Stage 2 FR maps to on
 | FR-2 | 1.4 | FR-18 | 4.3 (Review counters in 5.2 to 5.4) |
 | FR-3 | 1.5, 2.3, 4.3, 6.4 | FR-19 | 5.1 |
 | FR-4 | 2.1, 2.2 | FR-20 | 5.2, 5.3, 5.4 |
-| FR-5 | 2.2 | FR-21 | 5.4, 5.5 |
-| FR-6 | 2.3, 2.4, 2.5 | FR-23 | 6.1, 8.5, 8.6 |
-| FR-7 | 2.4, 2.5 | FR-24 | 6.2, 8.5, 8.6 |
-| FR-8 | 2.6 | FR-25 | 6.2, 6.3, 8.5, 8.6 |
-| FR-9 | 2.3, 2.7 | FR-26 | 6.3, 8.5, 8.6 |
-| FR-10 | 2.3, 3.1 | FR-27 | 6.2, 6.3, 6.4, 8.5, 8.6 |
+| FR-5 | 2.2, 8.7 | FR-21 | 5.4, 5.5 |
+| FR-6 | 2.3, 2.4, 2.5, 8.7 | FR-23 | 6.1, 8.5, 8.6 |
+| FR-7 | 2.4, 2.5, 8.7 | FR-24 | 6.2, 8.5, 8.6 |
+| FR-8 | 2.6, 8.7 | FR-25 | 6.2, 6.3, 8.5, 8.6 |
+| FR-9 | 2.3, 2.7, 8.7 | FR-26 | 6.3, 8.5, 8.6 |
+| FR-10 | 2.3, 3.1, 8.7 | FR-27 | 6.2, 6.3, 6.4, 8.5, 8.6 |
 | FR-11 | 1.3, 2.3, 2.4, 3.2, 3.3, 6.5 | FR-30 | 6.5 |
 | FR-12 | 2.2, 2.5, 2.6, 3.3, 4.3, 5.1 | FR-31 | 7.1, 7.4 |
-| FR-13 | 3.1, 3.2, 5.5 | FR-32 | 7.2 |
+| FR-13 | 3.1, 3.2, 5.5, 8.7 | FR-32 | 7.2 |
 | FR-14 | 2.4, 7.4 | FR-22 *(Stage 2)* | 8.2 |
 | FR-15 | 4.1, 4.2, 4.4, 7.1 | FR-28 *(Stage 2)* | 8.3 |
 | FR-16 | 5.1, 5.3 | FR-29, FR-33 *(Stage 2)* | 8.4, 8.1 |

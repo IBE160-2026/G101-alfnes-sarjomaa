@@ -114,12 +114,14 @@ export default async function GamePage({ params }: PageProps<"/spill/[id]">) {
             </h2>
             <ProgressCount
               active={progress.active}
+              shared={progress.shared}
               submissions={progress.submissions}
             />
             <CloseCollection
               gameId={game.id}
               canClose={progress.submissions !== FEWER_THAN_3}
               noKey={!env.OPENROUTER_API_KEY && !env.DEMO_MODE}
+              shared={progress.shared}
             />
             <CollectingRefresh />
           </section>,

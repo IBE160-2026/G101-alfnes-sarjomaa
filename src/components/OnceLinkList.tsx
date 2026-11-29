@@ -5,17 +5,17 @@ import { Button } from "@/components/Button";
 import { Notice } from "@/components/Notice";
 
 const COPIED_MS = 2000;
-const LEAVE =
-  "Lenkene vises ikke igjen. Vil du gå videre uten å ha kopiert dem?";
 const asked = new WeakSet<Event>();
 
 // The only place the full links ever appear (FR-5, FR-12): they live in this
 // component's props and are never re-fetched or stored.
 export function OnceLinkList({
   links,
+  shared = false,
   onDone,
 }: {
   links: string[];
+  shared?: boolean;
   onDone: () => void;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -24,12 +24,14 @@ export function OnceLinkList({
   // Index of the link whose button reads "Kopiert", or "all".
   const [copied, setCopied] = useState<number | "all" | null>(null);
   const [status, setStatus] = useState("");
+  // A shared link and a revoke give one link; the copy follows the number.
+  const one = links.length === 1;
 
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
 
-  // Until "Jeg har kopiert lenkene" unmounts this list, leaving the page asks first:
+  // Until "Jeg har kopiert lenken(e)" unmounts this list, leaving the page asks first:
   // beforeunload for reload, closing the tab and a typed URL; a confirm for in-app
   // links and forms, since Next navigates those without unloading.
   // shortcut: browser Back/Forward inside the app is not covered (popstate cannot be cancelled), intercept the router if Hosts lose links that way.
@@ -43,7 +45,10 @@ export function OnceLinkList({
       // Both panels can show a list at once; ask once per event.
       if (event.defaultPrevented || asked.has(event)) return;
       asked.add(event);
-      if (!window.confirm(LEAVE)) event.preventDefault();
+      const leave = one
+        ? "Lenken vises ikke igjen. Vil du gå videre uten å ha kopiert den?"
+        : "Lenkene vises ikke igjen. Vil du gå videre uten å ha kopiert dem?";
+      if (!window.confirm(leave)) event.preventDefault();
     };
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element | null)?.closest?.("a[href]");
@@ -71,7 +76,7 @@ export function OnceLinkList({
       document.removeEventListener("submit", confirmLeave, true);
       clearTimeout(timer.current);
     };
-  }, []);
+  }, [one]);
 
   // Selects the text for a manual copy, e.g. on plain http://<LAN-IP>, where
   // navigator.clipboard is undefined.
@@ -107,11 +112,14 @@ export function OnceLinkList({
   return (
     <div className="mt-4 rounded-md border-2 border-warning bg-surface p-6">
       <h3 ref={headingRef} tabIndex={-1} className="text-title">
-        Kopier lenkene nå
+        {one ? "Kopier lenken nå" : "Kopier lenkene nå"}
       </h3>
       <Notice tone="warning" className="mt-3">
-        Av hensyn til anonymiteten lagrer vi ikke lenkene, så de kan ikke vises
-        igjen. Send én lenke til hver deltaker.
+        Av hensyn til anonymiteten lagrer vi ikke{" "}
+        {one ? "lenken, så den" : "lenkene, så de"} kan ikke vises igjen.{" "}
+        {shared
+          ? "Del lenken bare med gruppa. Alle som har den, kan svare."
+          : "Send én lenke til hver deltaker."}
       </Notice>
       {links.length > 1 && (
         <Button
@@ -156,7 +164,7 @@ export function OnceLinkList({
         className="mt-4"
         onClick={onDone}
       >
-        Jeg har kopiert lenkene
+        {one ? "Jeg har kopiert lenken" : "Jeg har kopiert lenkene"}
       </Button>
     </div>
   );

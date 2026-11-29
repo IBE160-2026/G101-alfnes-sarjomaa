@@ -366,7 +366,11 @@ describe("submitAnswerSet", () => {
 
   async function rowsOf(tokens: string[]) {
     return (await getDb())
-      .select()
+      .select({
+        tokenHash: submission.tokenHash,
+        answers: submission.answers,
+        editSecretHash: submission.editSecretHash,
+      })
       .from(submission)
       .where(inArray(submission.tokenHash, tokens.map(sha256)));
   }
@@ -657,6 +661,7 @@ describe("progress", () => {
     expect(await progressOf(gameId)).toEqual({
       active: 4,
       issued: 4,
+      shared: false,
       submissions: FEWER,
     });
   });
@@ -674,6 +679,7 @@ describe("progress", () => {
     expect(await progressOf(gameId)).toEqual({
       active: 4,
       issued: 4,
+      shared: false,
       submissions: 4,
     });
   });
@@ -685,6 +691,7 @@ describe("progress", () => {
     expect(await progressOf(gameId)).toEqual({
       active: 3,
       issued: 4,
+      shared: false,
       submissions: FEWER,
     });
   });
@@ -696,12 +703,14 @@ describe("progress", () => {
     expect(await progressOf(gameId)).toEqual({
       active: 4,
       issued: 5,
+      shared: false,
       submissions: 3,
     });
     expect((await revokeInviteLink({ gameId, link: links[1] })).ok).toBe(true);
     expect(await progressOf(gameId)).toEqual({
       active: 4,
       issued: 6,
+      shared: false,
       submissions: FEWER,
     });
   });
@@ -716,6 +725,7 @@ describe("progress", () => {
     expect(await progressOf(gameId)).toEqual({
       active: 0,
       issued: 0,
+      shared: false,
       submissions: FEWER,
     });
     const html = renderToStaticMarkup(
@@ -837,6 +847,7 @@ describe("revokeInviteLink", () => {
           link: expect.stringMatching(
             new RegExp(`/svar/${gameId}#[A-Za-z0-9_-]{43}$`),
           ),
+          shared: false,
         },
       });
       if (!result.ok) throw new Error(result.code);
@@ -1081,7 +1092,7 @@ describe("INTERNAL", () => {
           ? () => openInviteLink(gameId, token, editSecret)
           : () => submitAnswerSet(gameId, token, { answers, editSecret });
 
-      // Both entry points' second getDb() select is linkExists in resolveLink, outside any
+      // Both entry points' second getDb() select is findLink in resolveLink, outside any
       // nested module boundary (the first is games.find, which logs as "games").
       const db = await getDb();
       const realSelect = db.select.bind(db);
@@ -1630,4 +1641,256 @@ describe("close", () => {
       ).toContainEqual(LOCK);
     },
   );
+});
+
+describe("shared Invite link (Story 8.7)", () => {
+  const setOf = (ids: string[], text: string) =>
+    Object.fromEntries(ids.map((id) => [id, [text]]));
+  const tokenIn = (link: string) => link.slice(link.indexOf("#") + 1);
+
+  // A draft Game with Questions whose first link is shared, which opens Collection.
+  async function sharedGame(title: string, personal = 0) {
+    const db = await getDb();
+    const [{ id: gameId }] = await db
+      .insert(game)
+      .values({ hostId, title })
+      .returning({ id: game.id });
+    const ids = TEXTS.map(() => randomUUID());
+    await db
+      .insert(question)
+      .values(
+        TEXTS.map((text, i) => ({ id: ids[i], gameId, position: i + 1, text })),
+      );
+    const created = await createInviteLinks({ gameId, count: 1, shared: true });
+    if (!created.ok) throw new Error(created.code);
+    expect(created.data.links).toHaveLength(1);
+    const [link] = created.data.links;
+    const personalTokens: string[] = [];
+    if (personal > 0) {
+      const more = await createInviteLinks({ gameId, count: personal });
+      if (!more.ok) throw new Error(more.code);
+      personalTokens.push(...more.data.links.map(tokenIn));
+    }
+    return { gameId, ids, link, token: tokenIn(link), personalTokens };
+  }
+
+  const send = (
+    gameId: string,
+    ids: string[],
+    token: string,
+    editSecret: string,
+    text: string,
+  ) =>
+    submitAnswerSet(gameId, token, { answers: setOf(ids, text), editSecret });
+
+  const setsOf = async (token: string) =>
+    (await getDb())
+      .select({
+        answers: submission.answers,
+        editSecretHash: submission.editSecretHash,
+      })
+      .from(submission)
+      .where(eq(submission.tokenHash, sha256(token)));
+
+  const gamePage = async (id: string) =>
+    renderToStaticMarkup(
+      await GamePage({
+        params: Promise.resolve({ id }),
+        searchParams: Promise.resolve({}),
+      }),
+    );
+
+  it("FR-5, Story 8.7: the first shared link opens Collection and is stored as a shared hash only; another can be made in collecting", async () => {
+    const { gameId, token } = await sharedGame("Felles");
+    const db = await getDb();
+    const [row] = await db.select().from(game).where(eq(game.id, gameId));
+    expect(row.state).toBe("collecting");
+    expect(row.inviteLinksIssued).toBe(1);
+    expect(
+      (await createInviteLinks({ gameId, count: 1, shared: true })).ok,
+    ).toBe(true);
+    const links = await db
+      .select()
+      .from(inviteLink)
+      .where(eq(inviteLink.gameId, gameId));
+    expect(links).toHaveLength(2);
+    expect(links.every((l) => l.shared)).toBe(true);
+    expect(links.map((l) => l.tokenHash)).toContain(sha256(token));
+  });
+
+  it("FR-6, FR-7, Story 8.7: two devices on one shared link make two sets, each device edits and reopens only its own, and no or a wrong secret gets an empty form", async () => {
+    const { gameId, ids, token } = await sharedGame("To enheter");
+    const [a, b] = [newToken(), newToken()];
+    expect((await send(gameId, ids, token, a, "fra A")).ok).toBe(true);
+    expect((await send(gameId, ids, token, b, "fra B")).ok).toBe(true);
+    expect((await send(gameId, ids, token, a, "A endret")).ok).toBe(true);
+    const sets = await setsOf(token);
+    expect(sets).toHaveLength(2);
+    expect(sets).toEqual(
+      expect.arrayContaining([
+        { answers: setOf(ids, "A endret"), editSecretHash: sha256(a) },
+        { answers: setOf(ids, "fra B"), editSecretHash: sha256(b) },
+      ]),
+    );
+    const opened = async (secret?: string) => {
+      const result = await openInviteLink(gameId, token, secret);
+      if (!result.ok) throw new Error(result.code);
+      return result.data.answers;
+    };
+    expect(await opened(a)).toEqual(setOf(ids, "A endret"));
+    expect(await opened(b)).toEqual(setOf(ids, "fra B"));
+    expect(await opened()).toBeUndefined();
+    expect(await opened(newToken())).toBeUndefined();
+  });
+
+  it("FR-7: a personal link in a Game with a shared link still keeps one set, which a device without the secret replaces", async () => {
+    const { gameId, ids, personalTokens } = await sharedGame("Blandet", 1);
+    const [token] = personalTokens;
+    expect((await send(gameId, ids, token, newToken(), "første")).ok).toBe(
+      true,
+    );
+    const other = newToken();
+    expect((await send(gameId, ids, token, other, "andre")).ok).toBe(true);
+    expect(await setsOf(token)).toEqual([
+      { answers: setOf(ids, "andre"), editSecretHash: sha256(other) },
+    ]);
+  });
+
+  it("Story 8.7: at 50 sets in the Game a new set is ANSWER_SET_CAP_REACHED with nothing written, on shared and personal links alike, while an existing set can still change", async () => {
+    const { gameId, ids, token, personalTokens } = await sharedGame("Fullt", 1);
+    const [personal] = personalTokens;
+    const first = newToken();
+    expect((await send(gameId, ids, token, first, "først")).ok).toBe(true);
+    await (await getDb()).insert(submission).values(
+      Array.from({ length: 49 }, () => ({
+        tokenHash: sha256(token),
+        answers: setOf(ids, "fyll"),
+        editSecretHash: sha256(newToken()),
+      })),
+    );
+    const refused = {
+      ok: false,
+      code: "ANSWER_SET_CAP_REACHED",
+      message:
+        "Spillet tar ikke imot flere svar. Si fra til den som delte lenken.",
+    };
+    expect(await send(gameId, ids, token, newToken(), "for mye")).toEqual(
+      refused,
+    );
+    expect(await send(gameId, ids, personal, newToken(), "for mye")).toEqual(
+      refused,
+    );
+    expect(await setsOf(token)).toHaveLength(50);
+    expect(await setsOf(personal)).toHaveLength(0);
+    expect(await gamePage(gameId)).toContain(
+      '<p class="mt-2">Spillet tar ikke imot flere svar.</p>',
+    );
+    expect((await send(gameId, ids, token, first, "endret")).ok).toBe(true);
+    expect(await setsOf(token)).toContainEqual({
+      answers: setOf(ids, "endret"),
+      editSecretHash: sha256(first),
+    });
+  });
+
+  // PGlite has one connection and runs these one after another; the CI job on
+  // Postgres runs them at once, where only the Game row lock keeps the counts.
+  it("FR-7, Story 8.7: two concurrent first submits on one personal link leave one set", async () => {
+    const { gameId, ids, personalTokens } = await sharedGame("Samtidig P", 1);
+    const [token] = personalTokens;
+    const results = await Promise.all(
+      ["P1", "P2"].map((text) => send(gameId, ids, token, newToken(), text)),
+    );
+    expect(results.map((r) => r.ok)).toEqual([true, true]);
+    expect(await setsOf(token)).toHaveLength(1);
+  });
+
+  it("FR-7, Story 8.7: two concurrent first submits from one device on a shared link leave one set", async () => {
+    const { gameId, ids, token } = await sharedGame("Samtidig F");
+    const secret = newToken();
+    const results = await Promise.all(
+      ["F1", "F2"].map((text) => send(gameId, ids, token, secret, text)),
+    );
+    expect(results.map((r) => r.ok)).toEqual([true, true]);
+    expect(await setsOf(token)).toHaveLength(1);
+  });
+
+  it("Story 8.7: at 48 sets three concurrent new sets give exactly 50 and one ANSWER_SET_CAP_REACHED", async () => {
+    const { gameId, ids, token } = await sharedGame("Samtidig fullt");
+    await (await getDb()).insert(submission).values(
+      Array.from({ length: 48 }, () => ({
+        tokenHash: sha256(token),
+        answers: setOf(ids, "fyll"),
+        editSecretHash: sha256(newToken()),
+      })),
+    );
+    const results = await Promise.all(
+      [1, 2, 3].map((k) => send(gameId, ids, token, newToken(), `ny ${k}`)),
+    );
+    expect(results.filter((r) => r.ok)).toHaveLength(2);
+    expect(results.filter((r) => !r.ok)).toEqual([
+      expect.objectContaining({ code: "ANSWER_SET_CAP_REACHED" }),
+    ]);
+    expect(await setsOf(token)).toHaveLength(50);
+  });
+
+  it('FR-8, Story 8.7: with an active shared link progress counts every set and flags shared, and the Game page drops "av N" but keeps færre enn 3', async () => {
+    const { gameId, ids, token } = await sharedGame("Telling", 2);
+    expect(await collection.progress(hostId, gameId)).toEqual({
+      active: 3,
+      issued: 3,
+      shared: true,
+      submissions: FEWER_THAN_3,
+    });
+    let html = await gamePage(gameId);
+    expect(html).toContain("færre enn 3</span> svar mottatt");
+    expect(html).not.toContain("av 3 svar mottatt");
+    expect(html).toContain(
+      "Del lenken med flere, vent litt, eller slett spillet.",
+    );
+    expect(html).not.toContain("Spillet tar ikke imot flere svar.");
+    for (const text of ["en", "to", "tre", "fire"])
+      expect((await send(gameId, ids, token, newToken(), text)).ok).toBe(true);
+    expect(await collection.progress(hostId, gameId)).toEqual({
+      active: 3,
+      issued: 3,
+      shared: true,
+      submissions: 4,
+    });
+    html = await gamePage(gameId);
+    expect(html).toContain("4</span> svar mottatt");
+    expect(html).toContain("Lag felles lenke");
+  });
+
+  it("FR-9, Story 8.7: revoking a shared link deletes all its sets, returns one shared replacement, and the old link is unknown", async () => {
+    const { gameId, ids, token, link } = await sharedGame("Trekk felles", 1);
+    for (const text of ["en", "to", "tre"])
+      expect((await send(gameId, ids, token, newToken(), text)).ok).toBe(true);
+    expect((await collection.progress(hostId, gameId)).submissions).toBe(3);
+    const result = await revokeInviteLink({ gameId, link });
+    expect(result).toEqual({
+      ok: true,
+      data: {
+        link: expect.stringMatching(
+          new RegExp(`/svar/${gameId}#[A-Za-z0-9_-]{43}$`),
+        ),
+        shared: true,
+      },
+    });
+    if (!result.ok) throw new Error(result.code);
+    expect(await setsOf(token)).toEqual([]);
+    expect(await collection.progress(hostId, gameId)).toEqual({
+      active: 2,
+      issued: 3,
+      shared: true,
+      submissions: FEWER_THAN_3,
+    });
+    expect(await openInviteLink(gameId, token)).toEqual(UNKNOWN);
+    const [row] = await (
+      await getDb()
+    )
+      .select({ shared: inviteLink.shared })
+      .from(inviteLink)
+      .where(eq(inviteLink.tokenHash, sha256(tokenIn(result.data.link))));
+    expect(row).toEqual({ shared: true });
+  });
 });

@@ -110,6 +110,9 @@ export function AnswerForm({
   const savedRef = useRef<HTMLHeadingElement>(null);
   const focusField = useRef<string | null>(null);
   const draftTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Blocked storage forgets the secret; this keeps it while the page is open, so a
+  // resubmit on a shared link changes this set instead of adding one (Story 8.7).
+  const secretRef = useRef<string>(undefined);
 
   // Added and removed fields exist only after the render, so focus moves here.
   useEffect(() => {
@@ -223,7 +226,8 @@ export function AnswerForm({
       typeof stored?.editSecret === "string" &&
       TOKEN_PATTERN.test(stored.editSecret)
         ? stored.editSecret
-        : newEditSecret();
+        : (secretRef.current ?? newEditSecret());
+    secretRef.current = editSecret;
     writeLinkStore(gameId, { ...stored, token, editSecret });
 
     setPending(true);
@@ -492,8 +496,8 @@ export function AnswerForm({
           {submitted ? "Lagre endringer" : "Send inn svar"}
         </Button>
         <p className="mt-2 text-body-sm text-ink-muted">
-          Utkastet lagres bare på denne enheten. Sender du inn fra en annen
-          enhet, erstatter det de forrige svarene.
+          Utkastet lagres bare på denne enheten. Svarene du sender, kan du bare
+          se og endre herfra.
         </p>
         <p aria-live="polite" className="sr-only">
           {announcement}

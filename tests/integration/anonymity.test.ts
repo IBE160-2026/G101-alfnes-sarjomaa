@@ -368,3 +368,127 @@ describe("after confirm", () => {
     }
   });
 });
+
+// A second Game closed through one shared link (Story 8.7): four devices submit, one of
+// them changes its set, a revoked shared link takes two sets with it, and its shared
+// replacement stays unused.
+describe("after close with a shared Invite link", () => {
+  let sharedGameId: string;
+  let sharedQuestionIds: string[];
+  const sharedSecrets: string[] = [];
+
+  beforeAll(async () => {
+    const { hostId } = await auth.requireHost();
+    const db = await getDb();
+    [{ id: sharedGameId }] = await db
+      .insert(game)
+      .values({ hostId, title: "Gruppechat" })
+      .returning({ id: game.id });
+    sharedQuestionIds = [0, 1, 2].map(() => randomUUID());
+    await db.insert(question).values(
+      sharedQuestionIds.map((id, i) => ({
+        id,
+        gameId: sharedGameId,
+        position: i + 1,
+        text: `Spørsmål ${i + 1}`,
+      })),
+    );
+    const created = await createInviteLinks({
+      gameId: sharedGameId,
+      count: 1,
+      shared: true,
+    });
+    const doomed = await createInviteLinks({
+      gameId: sharedGameId,
+      count: 1,
+      shared: true,
+    });
+    if (!created.ok || !doomed.ok) throw new Error("links");
+    const token = tokenOf(created.data.links[0]);
+    const doomedToken = tokenOf(doomed.data.links[0]);
+
+    const submit = async (t: string, editSecret: string, text: string) => {
+      const answers = Object.fromEntries(
+        sharedQuestionIds.map((id, j) => [
+          id,
+          [1, 2].map((f) => `${text} Q${j} F${f}`),
+        ]),
+      );
+      const result = await submitAnswerSet(sharedGameId, t, {
+        answers,
+        editSecret,
+      });
+      if (!result.ok) throw new Error(result.code);
+    };
+    const devices = [0, 1, 2, 3].map(() => newToken());
+    await submit(token, devices[0], "GAMMEL");
+    for (const [k, secret] of devices.entries())
+      await submit(token, secret, `D${k}`);
+    const gone = [newToken(), newToken()];
+    for (const secret of gone) await submit(doomedToken, secret, "BORTE");
+    const revoked = await revokeInviteLink({
+      gameId: sharedGameId,
+      link: doomed.data.links[0],
+    });
+    if (!revoked.ok) throw new Error(revoked.code);
+
+    const tokens = [token, doomedToken, tokenOf(revoked.data.link)];
+    sharedSecrets.push(...tokens, ...devices, ...gone);
+    sharedSecrets.push(...sharedSecrets.map(sha256));
+    expect(sharedSecrets).toHaveLength(18); // 3 Tokens + 6 edit secrets, and their hashes
+
+    const closed = await closeCollection({ gameId: sharedGameId });
+    if (!closed.ok) throw new Error(closed.code);
+  });
+
+  it("FR-13, Story 8.7: invite_link and submission are empty, and no row of any table holds a shared Token, an edit secret, a hash of either, a changed set's old text or a revoked set", async () => {
+    expect(
+      await rows(
+        sql`select (select count(*) from invite_link)::int as links, (select count(*) from submission)::int as sets`,
+      ),
+    ).toEqual([{ links: 0, sets: 0 }]);
+    const tables = await rows<{ schema: string; name: string }>(
+      sql`select table_schema::text as schema, table_name::text as name from information_schema.tables
+        where table_type = 'BASE TABLE' and table_schema not in ('pg_catalog', 'information_schema')`,
+    );
+    for (const { schema, name } of tables) {
+      const all = await rows<{ json: string }>(
+        sql`select row_to_json(t)::text as json from ${sql.identifier(schema)}.${sql.identifier(name)} t`,
+      );
+      for (const { json } of all) {
+        for (const s of sharedSecrets)
+          expect(json, name).not.toContain(s.slice(0, 16));
+        expect(json, name).not.toContain("GAMMEL");
+        expect(json, name).not.toContain("BORTE");
+      }
+    }
+  });
+
+  it("FR-13, Story 8.7: the four sets of the one shared link become 24 Answers with a fresh v4 Contributor key per set and Question, none under two Questions", async () => {
+    const answers = await rows<{
+      key: string;
+      question: string;
+      text: string;
+    }>(
+      sql`select contributor_key::text as key, question_id::text as question, text from answer
+        where question_id in (${sql.join(
+          sharedQuestionIds.map((id) => sql`${id}::uuid`),
+          sql`, `,
+        )})`,
+    );
+    expect(answers).toHaveLength(24);
+    const questionsOf = new Map<string, Set<string>>();
+    for (const a of answers) {
+      expect(a.key).toMatch(V4);
+      questionsOf.set(
+        a.key,
+        (questionsOf.get(a.key) ?? new Set()).add(a.question),
+      );
+    }
+    expect(questionsOf.size).toBe(12);
+    for (const qs of questionsOf.values()) expect(qs.size).toBe(1);
+    expect(new Set(answers.map((a) => a.text.split(" ")[0]))).toEqual(
+      new Set(["D0", "D1", "D2", "D3"]),
+    );
+  });
+});

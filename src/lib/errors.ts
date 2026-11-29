@@ -12,6 +12,7 @@ export type ErrorCode =
   | "QUESTIONS_REQUIRED"
   | "LINK_CAP_REACHED"
   | "LINK_UNKNOWN"
+  | "ANSWER_SET_CAP_REACHED"
   | "COLLECTION_CLOSED"
   | "TOO_FEW_ANSWER_SETS"
   | "NO_GROUPS_ON_BOARD"
@@ -20,6 +21,8 @@ export type ErrorCode =
   | "ALREADY_REVEALED"
   | "NOTHING_TO_UNDO"
   | "INTERNAL";
+
+const TOO_FEW = `Du trenger minst ${SUBMISSIONS_MIN} innsendte svar før du kan stenge. Det beskytter anonymiteten.`;
 
 export const MESSAGES: Record<ErrorCode, string> = {
   INVALID_INPUT: "Sjekk feltene som er merket, og prøv igjen.",
@@ -32,9 +35,12 @@ export const MESSAGES: Record<ErrorCode, string> = {
   QUESTIONS_REQUIRED: "Skriv minst ett spørsmål først.",
   LINK_CAP_REACHED: `Spillet har nådd maks ${INVITE_LINKS_MAX} lenker.`,
   LINK_UNKNOWN: "Vi finner ikke denne lenken.",
+  // No number: a Participant never learns a count (Story 8.7).
+  ANSWER_SET_CAP_REACHED:
+    "Spillet tar ikke imot flere svar. Si fra til den som delte lenken.",
   COLLECTION_CLOSED: "Innsamlingen er stengt.",
   // Says "minst 3", never the exact count below it (FR-8).
-  TOO_FEW_ANSWER_SETS: `Du trenger minst ${SUBMISSIONS_MIN} innsendte svar før du kan stenge. Det beskytter anonymiteten. Lag flere lenker, vent litt, eller slett spillet.`,
+  TOO_FEW_ANSWER_SETS: `${TOO_FEW} Lag flere lenker, vent litt, eller slett spillet.`,
   NO_GROUPS_ON_BOARD:
     "Minst én gruppe må være på brettet før du kan markere spørsmålet.",
   QUESTIONS_UNREVIEWED: "Gjennomgå alle spørsmålene først.",
@@ -43,6 +49,10 @@ export const MESSAGES: Record<ErrorCode, string> = {
   NOTHING_TO_UNDO: "Det er ingenting å angre.",
   INTERNAL: "Noe gikk galt hos oss. Prøv igjen om litt.",
 };
+
+// The close gate's reason when a shared link is active: the next step is to send it to
+// more people, not to make links (Story 8.7).
+export const TOO_FEW_ANSWER_SETS_SHARED = `${TOO_FEW} Del lenken med flere, vent litt, eller slett spillet.`;
 
 export type FieldErrors = Record<string, string>;
 

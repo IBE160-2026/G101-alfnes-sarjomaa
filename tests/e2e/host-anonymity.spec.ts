@@ -99,7 +99,7 @@ test("FR-12, FR-11: during Collection no Host page or response body holds a Toke
   await expect(page.locator("[data-link]")).toHaveCount(4);
   const links = await page.locator("[data-link]").allTextContents();
   const tokens = links.map((l) => l.split("#")[1]);
-  await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+  await page.getByRole("button", { name: "Jeg har kopiert lenken" }).click();
 
   // Every response to a request the Host page starts during a phase, awaited in full.
   let recording: Promise<Recorded | null>[] | null = null;

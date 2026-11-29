@@ -14,6 +14,7 @@ Ferdigskrevne beskrivelser for PR-ene, én per branch. Mergerekkefølge (branche
 10. `herding-for-frysen` (PR #19)
 11. `epic-8-vertsvisning` (PR #20)
 12. `epic-8-to-skjermer`
+13. `epic-8-felles-lenke`
 
 Hver tekst oppsummerer storiene, reviewene av hele epicen (`bmad-code-review`, `ponytail-review`,
 `impeccable`) og hva som ble rettet, slik CLAUDE.md krever.

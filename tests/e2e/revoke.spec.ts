@@ -11,7 +11,7 @@ import {
 const TITLE = "Hyttetur";
 const QUESTION = "Hvem sovner først på hytta?";
 const BODY =
-  "Alt som er sendt inn via den, slettes. Du får én ny lenke, som vises bare én gang.";
+  "Alle svar som er sendt inn via den, slettes. Du får én ny lenke, som vises bare én gang.";
 const ACTION = "Trekk tilbake og lag ny";
 const NETWORK = "Fikk ikke kontakt. Sjekk nettet og prøv igjen.";
 
@@ -48,7 +48,7 @@ test("FR-9, UX-DR8: at 360 px the Host pastes a used and an unused link, gets th
     .click();
   await expect(page.locator("[data-link]")).toHaveCount(2);
   const old = await page.locator("[data-link]").allTextContents();
-  await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+  await page.getByRole("button", { name: "Jeg har kopiert lenken" }).click();
 
   const participant = await browser.newContext({ baseURL });
   await localOnly(participant);
@@ -92,7 +92,9 @@ test("FR-9, UX-DR8: at 360 px the Host pastes a used and an unused link, gets th
     await expect(
       page.getByText(`${3 + i} av maks 50 lenker brukt.`),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+    await page
+      .getByRole("button", { name: "Jeg har kopiert lenken", exact: true })
+      .click();
     await expect(field).toBeFocused();
     await expect(field).toHaveValue("");
   }
