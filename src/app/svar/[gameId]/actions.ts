@@ -1,6 +1,7 @@
 "use server";
 
 import { toFailure, type ActionResult } from "@/lib/errors";
+import { getLocale } from "@/server/locale";
 import * as collection from "@/server/collection";
 
 // The Token and edit secret arrive only in this POST body, never in a URL (AD-7). No session is read.
@@ -17,7 +18,7 @@ export async function openInviteLink(
       data: await collection.openInviteLink(gameId, token, editSecret),
     };
   } catch (error) {
-    return toFailure(error);
+    return toFailure(error, await getLocale());
   }
 }
 
@@ -31,6 +32,6 @@ export async function submitAnswerSet(
     await collection.submit(gameId, token, input);
     return { ok: true, data: null };
   } catch (error) {
-    return toFailure(error);
+    return toFailure(error, await getLocale());
   }
 }

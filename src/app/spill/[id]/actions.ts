@@ -9,6 +9,7 @@ import {
   deletedCookieOptions,
 } from "@/app/spill/deleted-notice";
 import { toFailure, type ActionResult, type Failure } from "@/lib/errors";
+import { getLocale } from "@/server/locale";
 import * as auth from "@/server/auth";
 import * as collection from "@/server/collection";
 import * as games from "@/server/games";
@@ -29,7 +30,7 @@ export async function deleteGame(
     ({ title } = await games.deleteOwned(hostId, gameId));
   } catch (error) {
     unstable_rethrow(error); // the login redirect from requireHost
-    return toFailure(error);
+    return toFailure(error, await getLocale());
   }
   (await cookies()).set(DELETED_COOKIE, title, deletedCookieOptions);
   revalidatePath("/spill");
@@ -53,7 +54,7 @@ async function hostAction<T>(
     return { ok: true, data };
   } catch (error) {
     unstable_rethrow(error); // the login redirect from requireHost
-    return toFailure(error);
+    return toFailure(error, await getLocale());
   }
 }
 

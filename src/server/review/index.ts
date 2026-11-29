@@ -12,7 +12,11 @@ import {
 import { DomainError, validate } from "@/lib/errors";
 import { PERMITTED } from "@/lib/game-state";
 import { QUESTION_SET_RESPONDENTS } from "@/lib/play";
-import { createFromSetSchema, QUESTION_SETS } from "@/lib/question-sets";
+import type { Locale } from "@/lib/i18n";
+import {
+  createFromSetSchema,
+  QUESTION_SETS_BY_LOCALE,
+} from "@/lib/question-sets";
 import { boardCut, rankGroups } from "@/lib/ranking";
 import {
   addGroupSchema,
@@ -569,13 +573,17 @@ export function confirmBoard(
 // composes (AD-1): games.insertReady, questions.insertAll and this module's board_slot.
 // The Board goes through rankGroups and boardCut like confirmBoard's (AD-11), so play
 // reads it through getBoard with no separate path (AD-15).
+// The set is taken in the Host's locale, and its texts are copied into the Game (Epic 10).
 export function createFromQuestionSet(
   hostId: string,
   input: unknown,
+  locale: Locale = "nb",
 ): Promise<{ id: string }> {
   return withBoundary("review", "createFromQuestionSet", async () => {
     const { title, questionSet } = validate(createFromSetSchema, input);
-    const set = QUESTION_SETS.find((s) => s.id === questionSet)!;
+    const set = QUESTION_SETS_BY_LOCALE[locale].find(
+      (s) => s.id === questionSet,
+    )!;
     const db = await getDb();
     return db.transaction(async (tx) => {
       const { id } = await games.insertReady(tx, {

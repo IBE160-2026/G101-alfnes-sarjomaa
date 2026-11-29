@@ -1,13 +1,16 @@
 import { unstable_rethrow } from "next/navigation";
 import { useActionState, useEffect, useRef } from "react";
+import { useT } from "@/components/LocaleProvider";
 import type { ActionResult, Failure } from "@/lib/errors";
+import { nb } from "@/lib/i18n/messages";
 
 type State = Pick<Failure, "message" | "fieldErrors"> | null;
 
-export const NETWORK = "Fikk ikke kontakt. Sjekk nettet og prøv igjen.";
+// TEMP until every caller uses t("common.network").
+export const NETWORK = nb["common.network"];
 
 // Calls an object-input Server Action. null means the request never made it (show
-// NETWORK); Next's login redirect still propagates.
+// common.network); Next's login redirect still propagates.
 export async function callAction<T>(
   action: () => Promise<ActionResult<T>>,
 ): Promise<ActionResult<T> | null> {
@@ -28,6 +31,7 @@ export function useFormAction(
   action: (prev: unknown, formData: FormData) => Promise<Failure>,
   fields: readonly string[] = [],
 ) {
+  const t = useT();
   const formRef = useRef<HTMLFormElement>(null);
   const noticeRef = useRef<HTMLDivElement>(null);
   const [state, submit, pending] = useActionState(
@@ -36,7 +40,7 @@ export function useFormAction(
         return await action(prev, formData);
       } catch (error) {
         unstable_rethrow(error);
-        return { message: NETWORK };
+        return { message: t("common.network") };
       }
     },
     null,

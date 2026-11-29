@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BOARD_SIZE, LABEL_MAX, QUESTION_TEXT_MAX } from "@/lib/limits";
 import { QUESTION_SETS } from "@/lib/question-sets";
+// eslint-disable-next-line no-restricted-imports -- data/ sits outside src, so @/ cannot reach it.
+import en from "../../data/question-sets/protoqa-en.json" with { type: "json" };
 
 type Row = {
   metadata: { id: string };
@@ -61,5 +63,40 @@ describe("the ProtoQA Question sets", () => {
       }
       expect(new Set(q.groups.map((g) => g.label)).size).toBe(q.groups.length);
     }
+  });
+});
+
+describe("the English ProtoQA Question sets", () => {
+  it("mirror the Norwegian ones, and every text and label is trimmed, within the limits and unique on a Board", () => {
+    expect(en.sets.map((s) => s.id)).toEqual(QUESTION_SETS.map((s) => s.id));
+    en.sets.forEach((set, i) => {
+      const nb = QUESTION_SETS[i];
+      expect(set.name.trim()).toBe(set.name);
+      expect(set.name.length).toBeGreaterThan(0);
+      expect(
+        set.questions.map((q) => [
+          q.sourceId,
+          q.groups.map((g) => [g.cluster, g.count]),
+        ]),
+      ).toEqual(
+        nb.questions.map((q) => [
+          q.sourceId,
+          q.groups.map((g) => [g.cluster, g.count]),
+        ]),
+      );
+      for (const q of set.questions) {
+        expect(q.text).toBe(q.text.trim());
+        expect(q.text.length).toBeGreaterThan(0);
+        expect(q.text.length).toBeLessThanOrEqual(QUESTION_TEXT_MAX);
+        for (const { label } of q.groups) {
+          expect(label).toBe(label.trim());
+          expect(label.length).toBeGreaterThan(0);
+          expect(label.length, label).toBeLessThanOrEqual(LABEL_MAX);
+        }
+        expect(new Set(q.groups.map((g) => g.label)).size).toBe(
+          q.groups.length,
+        );
+      }
+    });
   });
 });

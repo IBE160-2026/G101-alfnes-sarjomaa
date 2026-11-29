@@ -1,6 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { DomainError, toFailure } from "@/lib/errors";
+import { getLocale } from "@/server/locale";
 import { REPORT_STATES } from "@/lib/game-state";
 import * as auth from "@/server/auth";
 import * as games from "@/server/games";
@@ -39,7 +40,7 @@ export async function GET(
     );
   } catch (error) {
     unstable_rethrow(error); // requireHost's redirect to /logg-inn
-    const { code, message } = toFailure(error); // anything else was logged by the boundary
+    const { code, message } = toFailure(error, await getLocale()); // anything else was logged by the boundary
     return Response.json(
       { code, message },
       { status: STATUS[code] ?? 500, headers: { "Cache-Control": "no-store" } },

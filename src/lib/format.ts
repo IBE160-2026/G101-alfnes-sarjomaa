@@ -1,15 +1,20 @@
+import type { Locale } from "@/lib/i18n";
 import { BOARD_SIZE } from "@/lib/limits";
 
-const DATE = new Intl.DateTimeFormat("nb-NO", {
+const options = {
   day: "numeric",
   month: "long",
   year: "numeric",
   timeZone: "Europe/Oslo",
-});
+} as const;
+const DATE = {
+  nb: new Intl.DateTimeFormat("nb-NO", options),
+  en: new Intl.DateTimeFormat("en-GB", options),
+};
 
-// "22. november 2026", always in Norwegian time whatever the server's zone.
-export function formatDate(date: Date): string {
-  return DATE.format(date);
+// "22. november 2026" or "22 November 2026", always in Norwegian time whatever the server's zone.
+export function formatDate(date: Date, locale: Locale = "nb"): string {
+  return DATE[locale].format(date);
 }
 
 // Review's counts: one copy, so cards, headings and announcements always read alike.
