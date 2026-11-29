@@ -26,7 +26,7 @@ sources:
 
 | Route | Surface | Who | Purpose |
 |---|---|---|---|
-| `/` | Landing | Anyone | One sentence on what Toppsvar is; "Logg inn" and "Opprett konto". In Demo mode, a Notice with the demo login |
+| `/` | Landing | Anyone | ~~One sentence on what Toppsvar is; "Logg inn" and "Opprett konto".~~ *Amended 2026-11-29 (Story 9.1, supersedes UX-DR28 for `/`):* a launch-style page in impeccable's Persuade mode: the headline, one sentence, a decorative demo of the Host's flow, three sections (anonymity, Review, the TV) and a close. "Logg inn" in the header and "Opprett konto" in the hero and the close; a signed-in Host sees "Gå til mine spill" in all three places. In Demo mode, a Notice with the demo login for a visitor who is not signed in. See `spec-9-1-landing-page.md` |
 | `/registrer` | Register | Anyone | Create a Host account (FR-1) |
 | `/logg-inn` | Log in | Anyone | Log in (FR-1) |
 | `/spill` | Game list ("Mine spill") | Host | List own Games with StatusBadge; create a Game (FR-2) |

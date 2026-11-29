@@ -139,7 +139,7 @@ From `DESIGN.md` (tokens, components) and `EXPERIENCE.md` (behaviour). Copy stri
 - UX-DR25: Voice and term map. Bokmål "du" form, no exclamation marks or emoji on Host and Participant pages, errors say what happened then what to do; Glossary terms mapped to the EXPERIENCE.md UI words with no synonyms.
 - UX-DR26: Manual checklist A1–A10 from EXPERIENCE.md, committed in `tests/manual/checklist.md`.
 - UX-DR27: Anonymity in the interface, rules 1–8 of EXPERIENCE.md (no identity on Participant pages, no per-link state, links shown once, no Answer text before close, alphabetical Group-only display, unknown and revoked identical, no nudging, drafts on device).
-- UX-DR28: Landing and account pages. `/` with one sentence and "Logg inn" / "Opprett konto" (demo login Notice in Demo mode); `/registrer` with "Registreringskode" only when required, "Minst 10 tegn." helper, real autocomplete values; the exact error strings; expired-session redirect notice.
+- UX-DR28: Landing and account pages. `/` with one sentence and "Logg inn" / "Opprett konto" (demo login Notice in Demo mode; superseded for `/` by Story 9.1 on 2026-11-29); `/registrer` with "Registreringskode" only when required, "Minst 10 tegn." helper, real autocomplete values; the exact error strings; expired-session redirect notice.
 
 ### FR Coverage Map
 
