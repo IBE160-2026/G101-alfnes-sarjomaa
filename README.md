@@ -178,7 +178,10 @@ kan startes derfra. Spørsmålene og tellingene kommer fra
 [ProtoQA](https://github.com/iesl/protoqa-data) av ProtoQA-forfatterne (IESL, UMass Amherst),
 lisensiert under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), oversatt og
 tilpasset av oss. TV-visningen viser kilden.
-[Kreditering og endringer](data/protoqa/ATTRIBUTION.md).
+[Kreditering og endringer](data/protoqa/ATTRIBUTION.md). På engelsk brukes ProtoQAs egne engelske
+spørsmål, med engelske gruppenavn og de samme tellingene
+([`protoqa-en.json`](data/question-sets/protoqa-en.json)). Språket verten bruker når spillet
+lages, avgjør hvilken utgave spillet får, og spillet beholder den.
 
 <details>
 <summary>De fem settene</summary>
@@ -190,6 +193,21 @@ tilpasset av oss. TV-visningen viser kilden.
 - **Blandet drops:** Nevn et dyr man kan lære å gjøre triks. Nevn noe som er vanskelig å gjette om en person du nettopp har møtt. Nevn en grunn til at noen går med hansker. Nevn noe folk gjør mens tannlegen undersøker dem. Nevn noe du kan finne på å ødelegge med vilje.
 
 </details>
+
+## Norsk og engelsk
+
+Hele appen finnes på norsk (standard) og engelsk. Knappen «English» øverst på hver side bytter
+språk, og på en engelsk side heter den «Norsk». Valget huskes på enheten i en informasjonskapsel
+(`locale`), så verten, deltakerne og TV-en kan ha hvert sitt språk; TV-siden følger vertens valg
+fordi den åpnes i vertens nettleser. Uten et valg får en nettleser med engelsk som første språk
+engelsk. Alt appen selv skriver er oversatt, også feilmeldinger, sidetitler og det skjermlesere
+leser opp, mens det verten skriver og svarene oversettes aldri. Gruppering og dommeren er de
+samme på begge språk.
+
+Tekstene ligger i én fil per område i [`src/lib/i18n/`](src/lib/i18n/), med norsk og engelsk
+side om side, og typene sørger for at ingen nøkkel mangler på ett av språkene. Vi valgte dette
+framfor et i18n-bibliotek fordi appen har to språk og ingen flertallsregler som trenger mer enn
+to nøkler.
 
 ## Poeng som antall eller prosent
 

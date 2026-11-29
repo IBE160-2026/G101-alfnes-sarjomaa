@@ -16,6 +16,8 @@ On 2026-11-29 the group amended §1, §1.1, §3 and §4.3 (FR-5 to FR-9) after t
 
 On 2026-11-29 the group also amended §1.1, §3, §4.6 (FR-19, FR-20), §4.7 (FR-23, FR-25) and §4.9 (FR-33) after the same test: choosing a Question set fills an empty Game title, a page shows the sets' Questions, the Host can move a whole Group, add an answer and set a Group's Count in Review, and the Host chooses whether a revealed Group scores its Count or its share in percent. Those passages are marked "Amended 2026-11-29, Story 8.8" to "Story 8.11", and §11 lists the amendment.
 
+On 2026-11-29 the product owner also amended §6.3, so the landing page may name Family Feud as a comparison that helps people remember the game, and §5 NFR-7 and §4.9 FR-33, so the interface is in Norwegian and English. Those passages are marked "Amended 2026-11-29, Story 9.2" and "Amended 2026-11-29, Epic 10", and §11 lists the amendment.
+
 ## 1. Vision
 
 Toppsvar is a party game in the shape of a TV survey show, where the Questions are about the people in the room. A Host writes Questions about a closed group, sends each Participant a personal Invite link or the whole group one shared Invite link (amended 2026-11-29, Story 8.7), and collects anonymous free-text Answers in the days before a gathering. When the Host closes Collection, a language model acting as a Judge groups Answers that mean the same thing. The Host corrects that Grouping in Review, and the group plays live from one shared screen, guessing what most people said.
@@ -447,6 +449,7 @@ A Host can create a Game from a Question set. The Game skips Collection, Groupin
 - The Game's Board equals the dataset's clusters and Counts for those Questions, capped as in FR-21.
 - The source dataset is credited on the play screen and in the README.
 - Questions and Group labels are translated into Norwegian with Counts unchanged, and the credit states that the material is translated and adapted, as CC-BY-4.0 requires.
+- In English the Question sets use the dataset's own English Questions, lightly edited, with English Group labels written for its clusters and the same ids and Counts. The Host's language when the Game is created picks the version, and the Game keeps the texts it was created with. (Amended 2026-11-29, Epic 10.)
 - Choosing a Question set when the Game's title is empty fills it with the set's name; a title the Host typed is never replaced. (Amended 2026-11-29, Story 8.8.)
 - A Host page lists every Question set with its Questions, and no Group or Count, and creates a Game from any of them. (Amended 2026-11-29, Story 8.9.)
 - For percent scoring (FR-25), a Question set's Counts are out of 100 respondents, since the dataset asked about 100 people per Question. (Amended 2026-11-29, Story 8.11.)
@@ -459,7 +462,7 @@ A Host can create a Game from a Question set. The Game skips Collection, Groupin
 - **NFR-4 Devices.** The answer form works on a current mobile browser at 360 px width. Review targets a laptop screen. The play view targets a 1920×1080 screen.
 - **NFR-5 Responsiveness.** Every Host action in Review and play shows its result within one second, excluding Grouping itself.
 - **NFR-6 Accessibility.** Text and controls meet WCAG 2.1 AA contrast. The answer form is fully usable by keyboard and screen reader.
-- **NFR-7 Language.** The interface is in Norwegian (bokmål). (The target groups are Norwegian. The Stage 2 Question set is translated; see FR-33.)
+- **NFR-7 Language.** The interface is in Norwegian (bokmål) and English, with Norwegian as the default. Each device chooses its language with a switch in the page header, and the choice is kept in a cookie; without one, a browser whose first language is English gets English. Every text the product writes is translated, including error messages and page titles, and `<html lang>` follows the language. Text a Host writes (titles, Questions, Group labels, Team names) and the Answers are never translated, and Grouping does not depend on the language. (The target groups are Norwegian. Amended 2026-11-29, Epic 10: the product owner wanted the game playable by English-speaking guests and groups. The Stage 2 Question sets come in both languages; see FR-33.)
 - **NFR-8 Secrets.** No key or password is committed. Configuration is read from an untracked environment file, and a committed example file lists every variable.
 
 ## 6. Constraints and Guardrails
@@ -485,7 +488,7 @@ A Host can create a Game from a Question set. The Game skips Collection, Groupin
 
 - The product does not moderate Questions or Answers. The Host is responsible for what they ask about their own group, and can keep any Group off the shared screen by discarding it (FR-20).
 - Only the crowdsourced portion of ProtoQA is shown to users. Its large training portion was scraped from fan sites of the television show and is not used.
-- The product name, interface and branding must not imitate the television show the format resembles.
+- The product name, interface and branding must not imitate the television show the format resembles. The landing page may name Family Feud as a descriptive comparison, so people can place and remember the game, and then carries a short line in its footer saying that Toppsvar is not affiliated with Family Feud or Fremantle. The show's logo, styling, theme music, catchphrases and look of its board are still not used. (Amended 2026-11-29, Story 9.2.)
 
 ### 6.4 Judge
 
@@ -616,7 +619,7 @@ The draft's assumptions were decided on 2026-10-13, by delegation from the group
 - §4.7 FR-26 — The Host can undo the most recent Reveal.
 - §4.7 FR-27 — Turns and the end of each Question are manual in Stage 1.
 - §4.7 FR-28 — Typed Guesses are deleted when the Game is played (Stage 2).
-- §5 NFR-7, §4.9 FR-33 — The interface is in Norwegian (bokmål), and the Stage 2 Question set is translated.
+- §5 NFR-7, §4.9 FR-33 — The interface is in Norwegian (bokmål) and English, Norwegian by default, and the Stage 2 Question sets exist in both (amended 2026-11-29, Epic 10).
 - §6.3 — No moderation; discard is the Host's tool.
 - §6.5 — Stage 1 freezes on 1 December, with a fixed build order and a short slip list (amended 2026-11-23).
 - §9 SM-2 — B-cubed F1 is the measure of the brief's "seven of every ten".
@@ -665,6 +668,13 @@ The Host's test of the pilot on 2026-11-29 also found that choosing a Question s
 - §4.9 FR-33 — Choosing a Question set fills an empty title with its name (Story 8.8); a Host page shows every set's Questions and creates a Game from it (Story 8.9).
 - §3, §4.6 FR-19, FR-20, §1.1 — The Host can move a whole Group into another, add an answer with a Count and change a Group's Count. The Count is distinct Contributor keys plus the Host's adjustment; Review marks a Host-set Count, the shared screen shows only the number, and §1.1 records that such a Board is not pure survey data (Story 8.10).
 - §3, §4.7 FR-23, FR-25, §4.9 FR-33 — At Team setup the Host chooses scoring by Count or by percent of the Answer sets that answered the Question, at most 100 per Group; a Question set counts as out of 100 (Story 8.11).
+
+**Amendment for the landing page and a second language (2026-11-29, Story 9.2 and Epic 10)**
+
+The product owner asked for the landing page to mention Family Feud, so people find it easier to remember the game, and for the whole app in English as well as Norwegian.
+
+- §6.3 — The landing page may name Family Feud as a comparison, with a non-affiliation line in its footer; nothing imitates the show (Story 9.2).
+- §5 NFR-7, §4.9 FR-33 — The interface is in Norwegian and English, chosen per device; Host-written content is not translated, and the Question sets exist in both languages (Epic 10).
 
 **Numeric parameters**
 

@@ -18,7 +18,7 @@ sources:
 
 - **Three surfaces, one Next.js app, Tailwind CSS.** (1) The **answer form**, on a Participant's phone at 360 px. (2) **Host pages**, on a laptop, with **Review** as the most demanding screen. (3) The **play view**, on a 1920×1080 TV or projector mirrored from the Host's laptop. *Amended 2026-11-24 (Story 8.5, group decision after the pilot test):* the play view can also be split in two, a **TV page** for the room and a **Host view** with the answer key on the laptop (see Surface: Play view). *Amended 2026-11-25 (Story 8.6, group decision after testing the two pages):* the split is the only way to play. The one-screen play view is removed, so play needs two windows (a TV used as an extended display) or two devices.
 - **No UI library.** Thirteen small components (`DESIGN.md` → Components) on native HTML: `<dialog>`, `<fieldset>`, checkboxes, `<select>`. No toast system, no drag-and-drop, no animation library.
-- **Interface language:** Norwegian bokmål (NFR-7), `<html lang="nb">`. Every microcopy example here is the literal string to ship unless marked as a pattern.
+- **Interface language:** Norwegian bokmål (NFR-7), `<html lang="nb">`. Every microcopy example here is the literal string to ship unless marked as a pattern. *Amended 2026-11-29 (Epic 10):* English is the second language. The examples here stay the bokmål source; the English strings sit beside them in `src/lib/i18n/`. `<html lang>` follows the device's language. **Language switch:** one button in the header of every chrome (Host chrome, Participant chrome, the landing page, log in and create account) that names the other language in that language, with its own `lang` ("English" on a Norwegian page, "Norsk" on an English one). It calls a Server Action that sets a cookie and renders the same page again, so it leads nowhere and keeps the answer form's unsent Answers. It is a 44 px target, ghost style, keyboard reachable. The TV page has no switch: it opens in the Host's own browser and follows the Host's choice. Without a choice, a browser whose first language is English gets English. **Language rule:** everything the product writes is translated, including errors, live-region announcements, aria labels, dialogs and page titles; text a Host writes and the Answers never are. A Game made from a Question set keeps the language it was made in.
 - **Scope:** Stage 1 only. Stage 2 hooks are noted where a Stage 1 choice must leave room for them.
 - **Budget:** two developers, about nine days for all of Stage 1. Where this spine had a choice, it took the option with fewer states and fewer components.
 
@@ -340,7 +340,7 @@ The wireframe abbreviates the instruction and helper lines (marked "…"); the l
 
 ## Voice and Tone
 
-Microcopy only; brand posture is in `DESIGN.md` → Brand & Style. Norwegian bokmål, "du" form, short complete sentences. Errors say what happened, then what to do. No exclamation marks on Host and Participant pages, no emoji, no blame.
+Microcopy only; brand posture is in `DESIGN.md` → Brand & Style. Norwegian bokmål, "du" form, short complete sentences. Errors say what happened, then what to do. No exclamation marks on Host and Participant pages, no emoji, no blame. *Amended 2026-11-29 (Epic 10):* English follows the same rules in plain, natural English ("you", sentence case), written for an English reader rather than word for word, and keeps the term map: Game → game, Host → host, Question → question, Answer → answer, Group → group, Board → board, Review → review, Team → team, Invite link → link, Collection → collecting answers, Judge → the judge.
 
 | Do | Don't |
 |---|---|
@@ -426,7 +426,7 @@ Every surface has its loading, empty and error states defined here. Loading stat
 Behavioral rules; contrast pairs are verified in `DESIGN.md` → Colors.
 
 - **WCAG 2.1 AA** on all three surfaces (NFR-6). The answer form is fully usable by keyboard and screen reader (VoiceOver on iOS, TalkBack on Android, NVDA on Windows).
-- **Structure:** one `<h1>` per page; landmarks (`header`, `main`, `nav` on Host pages); skip link "Hopp til innhold" on Host pages; `lang="nb"`.
+- **Structure:** one `<h1>` per page; landmarks (`header`, `main`, `nav` on Host pages); skip link "Hopp til innhold" on Host pages; `lang="nb"`, or `lang="en"` on an English page, and the language switch marked with its own `lang` (amended 2026-11-29, Epic 10).
 - **Forms:** every input has a visible `<label>`; Question groups are `<fieldset>`/`<legend>`; errors are linked with `aria-describedby`, marked `aria-invalid`, and gathered in an error summary that receives focus.
 - **Focus:** visible ring `{components.focus}` on light surfaces; on ink surfaces (the SelectionBar) and on the stage use `{components.focus-inverse}`; never removed. Tab order follows reading order; in Review: rail, then main pane top to bottom, then SelectionBar.
 - **Not color alone:** reviewed, fallback, discarded, active Team and unscored tiles all carry words.
