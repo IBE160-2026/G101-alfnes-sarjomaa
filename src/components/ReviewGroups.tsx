@@ -23,16 +23,21 @@ import {
 import { Button } from "@/components/Button";
 import { GroupCard } from "@/components/GroupCard";
 import { GroupMenu } from "@/components/GroupMenu";
+import { useT } from "@/components/LocaleProvider";
 import { Notice } from "@/components/Notice";
 import { focusHeading } from "@/components/RouteFocus";
 import { TextField } from "@/components/TextField";
 import { callAction } from "@/components/useFormAction";
 import type { ActionResult } from "@/lib/errors";
-import { groupCount, groups, people, place } from "@/lib/format";
+import {
+  answers as answerCount,
+  groupCount,
+  groups,
+  people,
+  place,
+} from "@/lib/format";
 import { BOARD_SIZE, LABEL_MAX } from "@/lib/limits";
 import type { MergeResult, ReviewGroup } from "@/server/review";
-
-const RETRY = "Endringen ble ikke lagret. Prøv igjen.";
 
 type Failure = "locked" | "retry";
 // What a finished operation announces, and the element (a CSS selector) that takes focus;
@@ -60,17 +65,18 @@ export function FailureNotice({
   gameId: string;
   className?: string;
 }) {
+  const t = useT();
   return (
     <Notice tone="danger" className={className}>
       {failure === "locked" ? (
         <>
-          Brettet er allerede låst.{" "}
+          {t("review.alreadyLocked")}{" "}
           <Link href={`/spill/${gameId}`} className="underline">
-            Gå til spillet
+            {t("review.toGame")}
           </Link>
         </>
       ) : (
-        RETRY
+        t("review.notSaved")
       )}
     </Notice>
   );
@@ -93,6 +99,7 @@ export function ReviewGroups({
   below: ReviewGroup[];
   discarded: ReviewGroup[];
 }) {
+  const t = useT();
   const router = useRouter();
   const barRef = useRef<HTMLDivElement>(null);
   // Group selection and Answer selection are mutually exclusive (UX-DR11).
@@ -245,7 +252,11 @@ export function ReviewGroups({
       () => mergeGroups({ gameId, groupIds: selected }),
       (m) =>
         setDone({
-          text: `Slått sammen til «${m.label}», nå ${groupCount(m.count, m.adjusted)}, ${place(m.position)}.`,
+          text: t("review.merged", {
+            label: m.label,
+            count: groupCount(m.count, m.adjusted, t),
+            place: place(m.position, t),
+          }),
           focus: `#gruppe-${m.groupId}`,
         }),
     );
@@ -269,17 +280,25 @@ export function ReviewGroups({
       (m) => {
         if (movingGroup)
           return setDone({
-            text: `«${movingGroup.label}» er flyttet til «${m.label}», nå ${groupCount(m.count, m.adjusted)}, ${place(m.position)}.`,
+            text: t("review.movedGroup", {
+              from: movingGroup.label,
+              label: m.label,
+              count: groupCount(m.count, m.adjusted, t),
+              place: place(m.position, t),
+            }),
             focus: `#gruppe-${m.groupId}`,
           });
         if (!m.created)
           return setDone({
-            text: `${m.moved} svar flyttet til «${m.label}».`,
+            text: t("review.moved", {
+              answers: answerCount(m.moved, t),
+              label: m.label,
+            }),
             focus: `#gruppe-${m.groupId}`,
           });
         setRenaming({ groupId: m.groupId, label: m.label, value: m.label });
         setDone({
-          text: `Ny gruppe «${m.label}» laget. Skriv et nytt navn eller trykk Enter.`,
+          text: t("review.newGroupMade", { label: m.label }),
           focus: "[data-rename-field]",
         });
       },
@@ -291,7 +310,7 @@ export function ReviewGroups({
       () => discardGroup({ gameId, groupId: g.id }),
       (d) =>
         setDone({
-          text: `«${d.label}» er forkastet og vises ikke i spillet.`,
+          text: t("review.discardedDone", { label: d.label }),
           focus: `#gruppe-${d.groupId}`,
         }),
       g.id,
@@ -303,7 +322,7 @@ export function ReviewGroups({
       () => restoreGroup({ gameId, groupId: g.id }),
       (d) =>
         setDone({
-          text: `«${d.label}» er tilbake.`,
+          text: t("review.restored", { label: d.label }),
           focus: `#gruppe-${d.groupId}`,
         }),
       g.id,
@@ -358,7 +377,10 @@ export function ReviewGroups({
       startRename(() => {
         if (result?.ok)
           closeCount(
-            `Antallet er ${result.data.count}, ${place(result.data.position)}.`,
+            t("review.countSaved", {
+              count: result.data.count,
+              place: place(result.data.position, t),
+            }),
             groupId,
           );
         else if (result?.code === "NOT_FOUND") stale();
@@ -408,7 +430,7 @@ export function ReviewGroups({
         renameGroup({ gameId, groupId: renaming.groupId, label }),
       );
       startRename(() => {
-        if (result?.ok) closeRename("Navnet er endret.");
+        if (result?.ok) closeRename(t("review.renamed"));
         else if (result?.code === "NOT_FOUND") stale();
         else if (
           result?.code === "INVALID_INPUT" &&
@@ -476,15 +498,17 @@ export function ReviewGroups({
             >
               <TextField
                 name="count"
-                label="Antall"
-                aria-label={`Antall for «${g.label}»`}
+                label={t("review.count")}
+                aria-label={t("review.countFor", { label: g.label })}
                 data-count-field=""
                 inputMode="numeric"
                 value={countingThis.value}
                 autoComplete="off"
                 error={countingThis.error}
                 helper={
-                  g.people > 0 ? `Svarene gir ${people(g.people)}.` : undefined
+                  g.people > 0
+                    ? t("review.countHelper", { people: people(g.people, t) })
+                    : undefined
                 }
                 onChange={(e) =>
                   setCounting({ ...countingThis, value: e.target.value })
@@ -496,16 +520,16 @@ export function ReviewGroups({
                   type="submit"
                   variant="secondary"
                   pending={renamePending}
-                  pendingLabel={"Lagrer\u00a0…"}
+                  pendingLabel={t("review.saving")}
                 >
-                  Lagre
+                  {t("review.save")}
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
                   onClick={() => !renamePending && closeCount()}
                 >
-                  Avbryt
+                  {t("review.cancel")}
                 </Button>
               </div>
             </form>
@@ -515,7 +539,7 @@ export function ReviewGroups({
           editing && (
             <TextField
               name="label"
-              label="Navn på gruppen"
+              label={t("review.groupName")}
               data-rename-field=""
               value={editing.value}
               maxLength={LABEL_MAX}
@@ -556,7 +580,7 @@ export function ReviewGroups({
       {board.length > 0 && (
         <section aria-labelledby="pa-brettet" className="mt-8">
           <h3 id="pa-brettet" className="text-title">
-            På brettet ({groups(board.length)})
+            {t("review.onBoard", { groups: groups(board.length, t) })}
           </h3>
           <ol className="mt-3 flex flex-col gap-2">
             {board.map((g, i) => card(g, i + 1, "board"))}
@@ -570,7 +594,11 @@ export function ReviewGroups({
         busy={pending || renamePending}
         onAdded={(m) =>
           setDone({
-            text: `«${m.label}» er lagt til med ${m.count}, ${place(m.position)}.`,
+            text: t("review.added", {
+              label: m.label,
+              count: m.count,
+              place: place(m.position, t),
+            }),
             focus: `#gruppe-${m.groupId}`,
           })
         }
@@ -581,16 +609,13 @@ export function ReviewGroups({
       {below.length > 0 && (
         <>
           <p className="mt-8 border-t-2 border-line-strong pt-2 text-label">
-            Alt under streken vises ikke i spillet
+            {t("review.belowLine")}
           </p>
           <section aria-labelledby="ikke-pa-brettet" className="mt-6">
             <h3 id="ikke-pa-brettet" className="text-title">
-              Ikke på brettet ({groups(below.length)})
+              {t("review.offBoard", { groups: groups(below.length, t) })}
             </h3>
-            <p className="mt-1 max-w-prose">
-              Vises ikke i spillet. Slå dem sammen med en gruppe over for at de
-              skal telle.
-            </p>
+            <p className="mt-1 max-w-prose">{t("review.offBoardHelp")}</p>
             {/* Numbered on from the Board, so list position matches the card's rank. */}
             <ol start={BOARD_SIZE + 1} className="mt-3 flex flex-col gap-2">
               {below.map((g, i) => card(g, BOARD_SIZE + i + 1, "below"))}
@@ -602,7 +627,7 @@ export function ReviewGroups({
       {discarded.length > 0 && (
         <section aria-labelledby="forkastet" className="mt-8">
           <h3 id="forkastet" className="text-title">
-            Forkastet ({groups(discarded.length)})
+            {t("review.discarded", { groups: groups(discarded.length, t) })}
           </h3>
           <ul className="mt-3 flex flex-col gap-2">
             {discarded.map((g) => (
@@ -617,11 +642,14 @@ export function ReviewGroups({
                     type="button"
                     variant="secondary"
                     pending={pending && busyId === g.id}
-                    pendingLabel={"Angrer\u00a0…"}
+                    pendingLabel={t("review.restoring")}
                     onClick={() => restore(g)}
                   >
-                    Angre forkasting
-                    <span className="sr-only"> av «{g.label}»</span>
+                    {t("review.undoDiscard")}
+                    <span className="sr-only">
+                      {" "}
+                      {t("review.undoDiscardOf", { label: g.label })}
+                    </span>
                   </Button>
                 }
               />
@@ -646,28 +674,28 @@ export function ReviewGroups({
           )}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <p className="text-title">
-              {n > 0 ? groups(n) : `${answers.length} svar`} valgt
+              {t("review.selected", {
+                what: n > 0 ? groups(n, t) : answerCount(answers.length, t),
+              })}
             </p>
             <div className="ml-auto flex flex-wrap items-center gap-3">
               {/* With a move list, the hint names nothing the Host can do here. */}
-              {n === 1 && !targetId && (
-                <p>Velg minst to grupper for å slå sammen.</p>
-              )}
+              {n === 1 && !targetId && <p>{t("review.pickTwo")}</p>}
               {n > 1 && (
                 <Button
                   type="button"
                   variant="inverse"
                   pending={pending && op === "merge"}
-                  pendingLabel={"Slår sammen\u00a0…"}
+                  pendingLabel={t("review.merging")}
                   onClick={merge}
                 >
-                  Slå sammen {n} grupper
+                  {t("review.mergeN", { n })}
                 </Button>
               )}
               {/* Ticked Answers, or one whole Group (Story 8.10). */}
               {n <= 1 && targetId && (
                 <>
-                  <label htmlFor="flytt-til">Flytt til gruppe</label>
+                  <label htmlFor="flytt-til">{t("review.moveTo")}</label>
                   <select
                     id="flytt-til"
                     value={targetId}
@@ -684,10 +712,10 @@ export function ReviewGroups({
                     type="button"
                     variant="inverse"
                     pending={pending && op === "move"}
-                    pendingLabel={"Flytter\u00a0…"}
+                    pendingLabel={t("review.moving")}
                     onClick={() => move(targetId)}
                   >
-                    Flytt
+                    {t("review.move")}
                   </Button>
                 </>
               )}
@@ -696,14 +724,14 @@ export function ReviewGroups({
                   type="button"
                   variant="inverse"
                   pending={pending && op === "new"}
-                  pendingLabel={"Lager gruppe\u00a0…"}
+                  pendingLabel={t("review.creatingGroup")}
                   onClick={() => move()}
                 >
-                  Ny gruppe
+                  {t("review.newGroup")}
                 </Button>
               )}
               <Button type="button" variant="inverse" onClick={clear}>
-                Fjern valg
+                {t("review.clearSelection")}
               </Button>
             </div>
           </div>
@@ -736,6 +764,7 @@ function AddGroup({
   onStale: () => void;
   announce: (text?: string) => void;
 }) {
+  const t = useT();
   const [adding, setAdding] = useState<Adding>();
   const [failure, setFailure] = useState<Failure>();
   const [pending, startTransition] = useTransition();
@@ -812,7 +841,7 @@ function AddGroup({
         onClick={open}
         className="mt-6"
       >
-        Legg til svar
+        {t("review.addAnswer")}
       </Button>
     );
 
@@ -830,16 +859,15 @@ function AddGroup({
       className="mt-6 rounded-md border border-line bg-surface p-4"
     >
       <h3 id="legg-til-svar" className="text-title">
-        Legg til svar
+        {t("review.addAnswer")}
       </h3>
       <p className="mt-1 max-w-prose text-body-sm text-ink-muted">
-        Svaret kommer på brettet med antallet du skriver, som om så mange hadde
-        svart det.
+        {t("review.addHint")}
       </p>
       <div className="mt-3 flex flex-wrap items-start gap-3">
         <TextField
           name="label"
-          label="Svar"
+          label={t("review.answer")}
           value={adding.label}
           maxLength={LABEL_MAX}
           autoComplete="off"
@@ -856,12 +884,12 @@ function AddGroup({
         />
         <TextField
           name="count"
-          label="Antall"
+          label={t("review.count")}
           inputMode="numeric"
           value={adding.count}
           autoComplete="off"
           // A line like the label's counter, so the two errors line up.
-          helper="Fra 1 til 999"
+          helper={t("review.countRange")}
           error={adding.errors.count}
           onChange={(e) =>
             setAdding({
@@ -881,16 +909,16 @@ function AddGroup({
           type="submit"
           variant="secondary"
           pending={pending}
-          pendingLabel={"Legger til\u00a0…"}
+          pendingLabel={t("review.adding")}
         >
-          Legg til
+          {t("review.add")}
         </Button>
         <Button
           type="button"
           variant="ghost"
           onClick={() => !pending && close()}
         >
-          Avbryt
+          {t("review.cancel")}
         </Button>
       </div>
     </form>

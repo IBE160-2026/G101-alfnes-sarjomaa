@@ -8,6 +8,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { Button } from "@/components/Button";
+import { useT } from "@/components/LocaleProvider";
 
 // A GroupCard's always-visible menu (UX-DR10): a disclosure with "Gi nytt navn",
 // "Endre antall" (Story 8.10) and "Forkast fra brettet". Esc closes it and returns focus to the trigger, a pointer-down
@@ -28,6 +29,7 @@ export function GroupMenu({
   onCount: () => void;
   onDiscard: () => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -71,7 +73,7 @@ export function GroupMenu({
         ref={trigger}
         type="button"
         variant="ghost"
-        aria-label={`Mer for «${label}»`}
+        aria-label={t("review.moreFor", { label })}
         aria-expanded={open}
         aria-controls={listId}
         aria-disabled={busy || undefined}
@@ -92,7 +94,7 @@ export function GroupMenu({
             onClick={() => pick(onRename)}
             className="w-full justify-start!"
           >
-            Gi nytt navn
+            {t("review.rename")}
           </Button>
         </li>
         <li>
@@ -102,7 +104,7 @@ export function GroupMenu({
             onClick={() => pick(onCount)}
             className="w-full justify-start!"
           >
-            Endre antall
+            {t("review.changeCount")}
           </Button>
         </li>
         <li>
@@ -112,7 +114,7 @@ export function GroupMenu({
             onClick={() => pick(onDiscard)}
             className="w-full justify-start!"
           >
-            Forkast fra brettet
+            {t("review.discardFromBoard")}
           </Button>
         </li>
       </ul>

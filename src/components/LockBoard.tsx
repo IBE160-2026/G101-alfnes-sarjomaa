@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { confirmBoard } from "@/app/spill/[id]/actions";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { useT } from "@/components/LocaleProvider";
 import { FailureNotice } from "@/components/ReviewGroups";
 import { callAction } from "@/components/useFormAction";
 
@@ -20,6 +21,7 @@ export function LockBoard({
   gameId: string;
   remaining: number;
 }) {
+  const t = useT();
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const [failure, setFailure] = useState<"locked" | "retry">();
@@ -66,10 +68,10 @@ export function LockBoard({
           aria-describedby={id}
           className="w-full"
         >
-          Lås brettet
+          {t("review.lockBoard")}
         </Button>
         <p id={id} className="mt-2 text-body-sm">
-          Gjennomgå alle spørsmålene først ({remaining} igjen).
+          {t("review.lockBlocked", { remaining })}
         </p>
       </div>
     );
@@ -78,9 +80,9 @@ export function LockBoard({
     // The trigger fills the rail, as the disabled button does.
     <div ref={rootRef} className="[&>button]:w-full">
       <ConfirmDialog
-        triggerLabel="Lås brettet"
+        triggerLabel={t("review.lockBoard")}
         triggerVariant="primary"
-        title="Låse brettet?"
+        title={t("review.lockTitle")}
         beforeOpen={() => {
           setFailure(undefined);
           return true;
@@ -91,17 +93,14 @@ export function LockBoard({
             type="button"
             variant="primary"
             pending={pending}
-            pendingLabel={"Låser\u00a0…"}
+            pendingLabel={t("review.locking")}
             onClick={lock}
           >
-            Lås brettet
+            {t("review.lockBoard")}
           </Button>
         }
       >
-        <p>
-          Dette kan ikke angres. Brettet låses slik det er nå, og gjennomgangen
-          kan ikke endres mer.
-        </p>
+        <p>{t("review.lockWarning")}</p>
         {failure && <FailureNotice failure={failure} gameId={gameId} />}
       </ConfirmDialog>
     </div>

@@ -1,5 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
-import { groupCount } from "@/lib/format";
+import { useT } from "@/components/LocaleProvider";
+import { answers, groupCount } from "@/lib/format";
 
 type Chip = { text: string; n: number; ids: string[] };
 
@@ -58,14 +61,15 @@ export function GroupCard({
   actions?: ReactNode;
   onLabelClick?: () => void;
 }) {
+  const t = useT();
   // A Host-added Group has no chip at all (Story 8.10), and is a compact row too.
   const compact = look !== "discarded" && chips.length <= 1;
-  const shown = groupCount(count, adjusted);
+  const shown = groupCount(count, adjusted, t);
   // A raw form and its Answer count, without the label again when it is the only raw form.
   const raw = (chip: Chip) =>
     [
       !(chips.length === 1 && chip.text === label) && chip.text,
-      chip.n > 1 && `${chip.n} svar`,
+      chip.n > 1 && answers(chip.n, t),
     ]
       .filter(Boolean)
       .join(" · ");
@@ -77,7 +81,7 @@ export function GroupCard({
           <input
             type="checkbox"
             id={`velg-${id}`}
-            aria-label={`Velg gruppen «${label}», ${shown}`}
+            aria-label={t("review.selectGroup", { label, count: shown })}
             checked={selected}
             onChange={onToggle}
             className="size-5 cursor-pointer accent-primary"
@@ -147,7 +151,10 @@ export function GroupCard({
               <span className="min-w-0">
                 {chip.text}
                 {chip.n > 1 && (
-                  <span className="text-ink-muted"> · {chip.n} svar</span>
+                  <span className="text-ink-muted">
+                    {" "}
+                    · {answers(chip.n, t)}
+                  </span>
                 )}
               </span>
             );

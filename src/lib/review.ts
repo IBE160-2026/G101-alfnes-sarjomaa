@@ -1,6 +1,8 @@
 // Review's pure helpers and input schemas: Answer chips, the fallback Notice, merge,
 // move, rename, discard, restore, marking and locking (FR-16, FR-17, FR-19 to FR-21).
 import { z } from "zod";
+import { makeT, type Locale } from "@/lib/i18n";
+import { nb } from "@/lib/i18n/messages";
 import {
   ANSWERS_PER_QUESTION_MAX,
   GROUP_COUNT_MAX,
@@ -9,7 +11,9 @@ import {
   LABEL_MAX,
 } from "@/lib/limits";
 
-const MERGE_IDS = "Velg minst to ulike grupper.";
+// The schemas' texts are Norwegian, from the dictionary; the action boundary hands them
+// to the viewer in their locale (localize).
+const MERGE_IDS = nb["review.mergeIds"];
 
 // Malformed IDs are left to review.merge, which makes them NOT_FOUND (AD-5). The cap is
 // the most Groups a Question can have: one per Answer.
@@ -22,7 +26,7 @@ export const mergeGroupsSchema = z.object({
     .refine((ids) => new Set(ids).size === ids.length, MERGE_IDS),
 });
 
-const MOVE_IDS = "Velg minst ett svar.";
+const MOVE_IDS = nb["review.moveIds"];
 
 // No groupId means a new Group. The cap is every Answer a Question can have.
 export const moveAnswersSchema = z.object({
@@ -38,8 +42,8 @@ export const moveAnswersSchema = z.object({
 const label = z
   .string()
   .trim()
-  .min(1, "Skriv et navn.")
-  .max(LABEL_MAX, `Navnet kan ha maks ${LABEL_MAX} tegn.`);
+  .min(1, nb["review.nameRequired"])
+  .max(LABEL_MAX, nb["review.nameTooLong"]);
 
 export const renameGroupSchema = z.object({
   gameId: z.string(),
@@ -47,7 +51,7 @@ export const renameGroupSchema = z.object({
   label,
 });
 
-const COUNT = `Skriv et helt tall fra ${GROUP_COUNT_MIN} til ${GROUP_COUNT_MAX}.`;
+const COUNT = nb["review.countInvalid"];
 // From a text field, so "" and "abc" coerce to 0 and NaN and fail with the same message.
 const count = z.coerce
   .number(COUNT)
@@ -126,29 +130,39 @@ type NoticeQuestion = {
 };
 
 const NO_RULING = new Set(["NO_KEY", "NO_STORED_RULING"]);
-const list = new Intl.ListFormat("nb", { type: "conjunction" });
+const LISTS: Record<Locale, Intl.ListFormat> = {
+  nb: new Intl.ListFormat("nb", { type: "conjunction" }),
+  en: new Intl.ListFormat("en", { type: "conjunction" }),
+};
 
 // The warning Notice's text, or null when no fallback Question is left unreviewed.
+// Norwegian unless the viewer's locale says otherwise.
 export function fallbackNotice(
   questions: NoticeQuestion[],
   demo: boolean,
+  locale: Locale = "nb",
 ): string | null {
   const fell = questions.filter((q) => q.fallbackReason);
   if (!fell.some((q) => !q.reviewed)) return null;
+  const t = makeT(locale);
   if (!demo && questions.every((q) => q.fallbackReason === "NO_KEY"))
-    return "Ingen KI-nøkkel er satt opp, så alle spørsmålene starter med én gruppe per ulikt svar.";
+    return t("review.noKey");
   const names = (qs: NoticeQuestion[]) =>
-    list.format(qs.map((q) => String(q.position)));
+    LISTS[locale].format(qs.map((q) => String(q.position)));
   const sentences: string[] = [];
   const noRuling = fell.filter((q) => NO_RULING.has(q.fallbackReason!));
   const failed = fell.filter((q) => !NO_RULING.has(q.fallbackReason!));
   if (noRuling.length)
     sentences.push(
-      `Det finnes ingen lagret avgjørelse for spørsmål ${names(noRuling)}, så ${noRuling.length > 1 ? "de" : "det"} starter med én gruppe per ulikt svar.`,
+      t(noRuling.length > 1 ? "review.noRulingMany" : "review.noRulingOne", {
+        names: names(noRuling),
+      }),
     );
   if (failed.length)
     sentences.push(
-      `Dommeren fikk ikke gruppert spørsmål ${names(failed)}. ${failed.length > 1 ? "De" : "Det"} starter med én gruppe per ulikt svar.`,
+      t(failed.length > 1 ? "review.failedMany" : "review.failedOne", {
+        names: names(failed),
+      }),
     );
   return sentences.join(" ");
 }
