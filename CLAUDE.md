@@ -106,8 +106,8 @@ to til på forsiden:
   `src/components/stageshow/`.
 - **`hallmark`** har regler mot KI-preg og linteren `sloplint`. Kjør
   `node .claude/skills/hallmark/scripts/sloplint.mjs <filer>` på forsidens filer før PR, og rett
-  eller forklar det den finner. `--render` krever `puppeteer-core` og Chrome, som ikke er
-  avhengigheter i prosjektet. Hallmarks temaer, fontlenker og bilde-API brukes ikke.
+  eller forklar det den finner. Bare de statiske sjekkene er vendret: `--render`
+  (`sloplint-render.mjs`), temaer, fontlenker og bilde-API-et er utelatt.
 - **Forsiden er Persuade, appen er Operate.** På forsiden gjelder impeccables *Persuade*-modus,
   Stageshow og taste-skillens markedsføringsregler (hero, én idé per skjerm). Alle appskjermene
   bak innlogging, svarskjemaet og TV-visningen holder seg i *Operate*-modus. Begge bruker de
