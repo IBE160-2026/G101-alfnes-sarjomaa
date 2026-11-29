@@ -11,6 +11,10 @@ Verten retter, og gjengen spiller. Spillet trenger to vinduer, ett på PC-en og 
 eller to enheter: TV-visningen viser bare brettet for rommet, og verten styrer spillet fra
 vertsvisningen med fasit på sin egen skjerm. Trinn 2: ferdige spørsmålssett, uten innsamling.
 
+Verten deler ut svarskjemaet med lenker. «Lag felles lenke» gir én lenke til hele gruppechatten,
+der hver enhet som svarer, får sitt eget svarsett. Personlige lenker sendes til én og én, og
+hver av dem gir ett svarsett. Et spill tar imot høyst 50 svarsett.
+
 Pilot: <https://toppsvar.vercel.app>. Lokalt trengs verken nøkkel eller konto, se [Utvikling](#utvikling).
 
 ## Slik ser det ut
@@ -152,6 +156,8 @@ Pilotdatabasen slettes når emnet er over.
    på nytt.
 9. Et usendt utkast ligger i nettleseren på deltakerens enhet. Andre som bruker enheten, kan
    lese det.
+10. På en felles lenke hindres dobbeltsvar per enhet, ikke per person. Én person kan svare to
+    ganger fra to nettlesere, og alle som har lenken, kan svare. Del den derfor bare i gruppa.
 
 Bakgrunn: [endringsforslaget fra 23. november](.docs/planning-artifacts/sprint-change-proposal-2026-11-23.md).
 

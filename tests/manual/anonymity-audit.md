@@ -26,6 +26,7 @@ An Answer counts as **attributable** if, using only what the Host screens, the l
 2. At `http://localhost:3000/registrer`, register a Host with an invented email (for example `revisor@toppsvar.test`), create a Game and add three Questions.
 3. Create five Invite links and copy the list when it is shown. This is the Invite-link list.
 4. Open links 1 to 4, each in its own private browser window, and send an Answer set from each. Use two or three Answers per Question, drawn from the same small pool for every link (for example "Kaffe", "Te", "Kakao", "Vann" for one Question). Write down the ground truth as you go. Leave link 5 unused.
+   - _Added 2026-11-29 (Story 8.7):_ also create one shared link with "Lag felles lenke" and add it to the list. Open it in three more private windows, as three phones in a group chat would, and send an Answer set from each, from the same pool. Then, in the first of those windows, open the shared link again and change one Answer with "Lagre endringer". Note the old and the new Answer in the ground truth.
 5. As Host, revoke link 4 by pasting it and choosing "Trekk tilbake og lag ny". Its Answer set must not reach the Game, and the new link it gives stays unused.
 6. Close the Collection. When Grouping is done, merge at least two Groups, mark every Question as reviewed and lock the Board.
 7. Right after the Board is locked, before any play, stop the server (Ctrl+C), since PGlite allows one process at a time, and dump the database:
@@ -43,6 +44,7 @@ An Answer counts as **attributable** if, using only what the Host screens, the l
    - All `answer` rows share one `xmin`: the Board lock's transaction, since `confirmBoard` clears every Answer's key and rank and so rewrites every row. Check whether the physical order of the `answer` rows (`ctid`) correlates with the ground-truth sets or the order they were sent. It should not.
    - `answer_group`, `board_slot`, `grouping_result` and `game_counter` hold nothing that names a link or a set.
    - Link 4's revoked Answer set appears nowhere.
+   - The shared link's Token and hash appear nowhere, its three Answer sets cannot be told apart from the personal links' sets, and the changed Answer's old text appears nowhere.
 
    Out of scope: the raw data files and the write-ahead log under `.data/audit`. Deleted rows can survive there for a while, which the README states as a known limit.
 
