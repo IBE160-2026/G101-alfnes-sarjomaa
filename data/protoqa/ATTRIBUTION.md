@@ -72,3 +72,41 @@ The play screen carries the short form "Spørsmål fra ProtoQA (CC BY 4.0), over
 The full credit, with the ProtoQA authors, is in this file and in the README.
 The translation was not made by the app or its Judge: no OpenRouter or other API call was used. It
 was written by the AI assistant the group used to build the app, and reviewed by the group.
+
+## Derived English Question sets (Epic 10, FR-33)
+
+`data/question-sets/protoqa-en.json` holds the English version of the same five sets, for Hosts
+who use the app in English. It is a derived work of the ProtoQA dataset by the ProtoQA authors
+(IESL, UMass Amherst), shared under the same licence, CC-BY-4.0
+(<https://creativecommons.org/licenses/by/4.0/>), with the same credit.
+
+The file holds only the set names, the Question texts and the Group labels. The app takes the
+ids, source ids, cluster ids and Counts from `protoqa-nb.json`, so the selection, the board size
+and the Counts are the same as in the Norwegian sets above.
+
+**The material is adapted, not translated.** The changes are:
+
+- **Selection and board size.** The same 25 Questions and the same top clusters as the Norwegian
+  file.
+- **Question texts.** The texts are the source's own `question.original`, with four light edits:
+  - `r1q5`: a full stop instead of the question mark after a statement ("… leave the house for
+    work.").
+  - `r2q6`: a straight apostrophe instead of a curly one ("that's").
+  - `r1q17`: a typo fixed ("athelete" to "athlete").
+  - `r2q7`: a missing full stop added.
+
+  The texts keep the source's American spelling ("traveling", "college").
+
+- **Group labels.** The dataset's clusters have no label, so every English label was written for
+  this file: a short name for what the cluster's answers have in common, in British English, as
+  the rest of the English interface. They were written by the group's AI coding assistant
+  (Claude) in the same way as the Norwegian labels and reviewed by the group. No OpenRouter or
+  other API call was used.
+
+**Counts are unchanged.** They come from the Norwegian file, where every `count` is the cluster's
+count in the source file.
+
+The play screen of a Game made from an English set carries the short form "Questions adapted
+from ProtoQA (CC BY 4.0)". A Game made from a Norwegian set says "translated and adapted"
+("Questions from ProtoQA (CC BY 4.0), translated and adapted" to an English viewer), since the
+app reads the Game's language from its Questions.
