@@ -2,7 +2,7 @@
 title: 'Story 8.7: Shared Invite link for a group chat'
 type: 'feature'
 created: '2026-11-29'
-status: 'in-progress'
+status: 'done'
 baseline_revision: '16e3c6f'
 review_loop_iteration: 0
 followup_review_recommended: true
@@ -102,6 +102,29 @@ deferred: []
 
 ## Spec Change Log
 
+- 2026-11-29: `tests/e2e/questions.spec.ts` read the Questions right after a reload without waiting. With the larger Invite-link panel the streamed page content arrived after the load event, so the test saw an empty editor four times out of four; with the old panel it passed. The three reads after a reload now use `expect.poll`, like the reads earlier in the same test. No product behaviour changed.
+- 2026-11-29: the revoke warning changed from "Alt som er sendt inn via den, slettes." to "Alle svar som er sendt inn via den, slettes.", so it also reads right for a shared link with many Answer sets.
+
 ## Review Triage Log
 
+Reviews (`bmad-code-review`, `ponytail-review`, impeccable critique) are run separately by the orchestrator before the PR.
+
 ## Auto Run Result
+
+Status: done
+
+**Summary.** A Host can now make a shared Invite link ("Lag felles lenke") and send it to a group chat. Each device that submits through it gets its own Answer set and can reopen and change it; a device without its edit secret, the Host included, gets an empty form. Personal links behave exactly as before. A Game takes at most 50 Answer sets. With a shared link active, the count reads "K svar mottatt" without "av N". Revoking a shared link deletes all its sets and gives a shared replacement. Close is unchanged.
+
+**Files.**
+- `src/server/db/schema.ts`, `drizzle/0016_wet_wallflower.sql` (+ snapshot and journal) -- `invite_link.shared`, `submission.id`, unique index on `(token_hash, edit_secret_hash)`.
+- `src/server/collection/index.ts` -- `shared` on create, kind-preserving revoke, progress with `shared`, update-then-insert submit with the cap.
+- `src/lib/limits.ts`, `src/lib/errors.ts`, `src/lib/invite-link.ts` -- `ANSWER_SETS_MAX`, `ANSWER_SET_CAP_REACHED`, `shared` in the create schema.
+- `src/components/InviteLinkPanel.tsx`, `OnceLinkList.tsx`, `RevokeLinkPanel.tsx`, `ProgressCount.tsx`, `src/app/spill/[id]/page.tsx`, `actions.ts` -- the UI.
+- Tests: `tests/integration/collection.test.ts` (8 new), `tests/integration/anonymity.test.ts` (2 new), shape updates in `host-view.test.ts` and `invite-links.test.ts`; `tests/e2e/progress.spec.ts` (1 new), `revoke.spec.ts`, `questions.spec.ts`; `tests/TRACE.md`; `tests/manual/anonymity-audit.md`.
+- Docs: PRD (§0, §1.1, §3, §4.3, §9.1, §11) and `PRD.md`, spine (AD-7, AD-8, Conventions, diagram), EXPERIENCE.md, epics.md (Story 8.7), epic-8-context, sprint-status, README.
+
+**Verification.** `npx prettier --check .`, `npm run lint`, `npm run typecheck` and `npm run test` (843 passed, 1 skipped) before every code commit; `npx drizzle-kit check` clean. `npm run test:e2e` passed 107 of 107 at the end. Screenshots of the draft panel at 360 and 1280 px, the OnceLinkList for a shared link and the collecting page were inspected.
+
+**Before merge.** The pilot's Neon database needs `npm run db:migrate` (migration 0016) before this branch is deployed; the orchestrator or a group member runs it.
+
+**Residual risks.** Duplicates on a shared link are prevented per device, not per person, as documented. The participant flow diagram (`docs-assets/diagrammer/deltakerflyt.png`) still shows only a personal link. The personal-link controls keep the labels "Antall lenker" and "Lag lenker", which many tests name; the line above them says what personal links are.
