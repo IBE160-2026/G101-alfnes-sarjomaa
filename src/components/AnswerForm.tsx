@@ -496,8 +496,8 @@ export function AnswerForm({
           {submitted ? "Lagre endringer" : "Send inn svar"}
         </Button>
         <p className="mt-2 text-body-sm text-ink-muted">
-          Utkastet lagres bare på denne enheten. Sender du inn fra en annen
-          enhet, erstatter det de forrige svarene.
+          Utkastet lagres bare på denne enheten. Svarene du sender, kan du bare
+          se og endre herfra.
         </p>
         <p aria-live="polite" className="sr-only">
           {announcement}

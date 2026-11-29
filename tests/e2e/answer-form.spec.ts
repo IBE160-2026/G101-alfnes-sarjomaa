@@ -15,7 +15,7 @@ const NOTICE =
 const INSTRUCTION =
   "Gi 1–5 svar per spørsmål. Skriv det første du kommer på i Svar 1.";
 const HELPER =
-  "Utkastet lagres bare på denne enheten. Sender du inn fra en annen enhet, erstatter det de forrige svarene.";
+  "Utkastet lagres bare på denne enheten. Svarene du sender, kan du bare se og endre herfra.";
 const NETWORK_SUBMIT =
   "Fikk ikke sendt svarene. Sjekk nettet og prøv igjen. Utkastet ditt ligger fortsatt på denne enheten.";
 const CLOSED_SUBMIT =
@@ -62,7 +62,7 @@ async function openForm(page: Page, title: string) {
     .getByRole("button", { name: "Åpne innsamlingen" })
     .click();
   const link = (await page.locator("[data-link]").first().textContent())!;
-  await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+  await page.getByRole("button", { name: "Jeg har kopiert lenken" }).click();
   await page.goto("/");
   await page.goto(link);
   await expect(page.locator("h1")).toHaveText(title);

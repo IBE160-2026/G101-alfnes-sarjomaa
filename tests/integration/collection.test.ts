@@ -1772,7 +1772,7 @@ describe("shared Invite link (Story 8.7)", () => {
       ok: false,
       code: "ANSWER_SET_CAP_REACHED",
       message:
-        "Spillet har allerede fått 50 svar, som er maks. Svaret ditt ble ikke sendt.",
+        "Spillet tar ikke imot flere svar. Si fra til den som delte lenken.",
     };
     expect(await send(gameId, ids, token, newToken(), "for mye")).toEqual(
       refused,
@@ -1782,6 +1782,9 @@ describe("shared Invite link (Story 8.7)", () => {
     );
     expect(await setsOf(token)).toHaveLength(50);
     expect(await setsOf(personal)).toHaveLength(0);
+    expect(await gamePage(gameId)).toContain(
+      '<p class="mt-2">Spillet tar ikke imot flere svar.</p>',
+    );
     expect((await send(gameId, ids, token, first, "endret")).ok).toBe(true);
     expect(await setsOf(token)).toContainEqual({
       answers: setOf(ids, "endret"),
@@ -1840,6 +1843,10 @@ describe("shared Invite link (Story 8.7)", () => {
     let html = await gamePage(gameId);
     expect(html).toContain("færre enn 3</span> svar mottatt");
     expect(html).not.toContain("av 3 svar mottatt");
+    expect(html).toContain(
+      "Del lenken med flere, vent litt, eller slett spillet.",
+    );
+    expect(html).not.toContain("Spillet tar ikke imot flere svar.");
     for (const text of ["en", "to", "tre", "fire"])
       expect((await send(gameId, ids, token, newToken(), text)).ok).toBe(true);
     expect(await collection.progress(hostId, gameId)).toEqual({
