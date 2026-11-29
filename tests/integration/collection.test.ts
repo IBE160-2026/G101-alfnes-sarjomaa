@@ -1663,6 +1663,7 @@ describe("shared Invite link (Story 8.7)", () => {
       );
     const created = await createInviteLinks({ gameId, count: 1, shared: true });
     if (!created.ok) throw new Error(created.code);
+    expect(created.data.links).toHaveLength(1);
     const [link] = created.data.links;
     const personalTokens: string[] = [];
     if (personal > 0) {
@@ -1786,6 +1787,46 @@ describe("shared Invite link (Story 8.7)", () => {
       answers: setOf(ids, "endret"),
       editSecretHash: sha256(first),
     });
+  });
+
+  // PGlite has one connection and runs these one after another; the CI job on
+  // Postgres runs them at once, where only the Game row lock keeps the counts.
+  it("FR-7, Story 8.7: two concurrent first submits on one personal link leave one set", async () => {
+    const { gameId, ids, personalTokens } = await sharedGame("Samtidig P", 1);
+    const [token] = personalTokens;
+    const results = await Promise.all(
+      ["P1", "P2"].map((text) => send(gameId, ids, token, newToken(), text)),
+    );
+    expect(results.map((r) => r.ok)).toEqual([true, true]);
+    expect(await setsOf(token)).toHaveLength(1);
+  });
+
+  it("FR-6, Story 8.7: two concurrent first submits on one shared link leave two sets", async () => {
+    const { gameId, ids, token } = await sharedGame("Samtidig F");
+    const results = await Promise.all(
+      ["F1", "F2"].map((text) => send(gameId, ids, token, newToken(), text)),
+    );
+    expect(results.map((r) => r.ok)).toEqual([true, true]);
+    expect(await setsOf(token)).toHaveLength(2);
+  });
+
+  it("Story 8.7: at 48 sets three concurrent new sets give exactly 50 and one ANSWER_SET_CAP_REACHED", async () => {
+    const { gameId, ids, token } = await sharedGame("Samtidig fullt");
+    await (await getDb()).insert(submission).values(
+      Array.from({ length: 48 }, () => ({
+        tokenHash: sha256(token),
+        answers: setOf(ids, "fyll"),
+        editSecretHash: sha256(newToken()),
+      })),
+    );
+    const results = await Promise.all(
+      [1, 2, 3].map((k) => send(gameId, ids, token, newToken(), `ny ${k}`)),
+    );
+    expect(results.filter((r) => r.ok)).toHaveLength(2);
+    expect(results.filter((r) => !r.ok)).toEqual([
+      expect.objectContaining({ code: "ANSWER_SET_CAP_REACHED" }),
+    ]);
+    expect(await setsOf(token)).toHaveLength(50);
   });
 
   it('FR-8, Story 8.7: with an active shared link progress counts every set and flags shared, and the Game page drops "av N" but keeps færre enn 3', async () => {
