@@ -13,7 +13,7 @@ import {
 } from "@/app/spill/[id]/actions";
 import { createGame } from "@/app/spill/actions";
 import { DomainError } from "@/lib/errors";
-import { QUESTION_SETS } from "@/lib/question-sets";
+import { QUESTION_SETS, QUESTION_SETS_BY_LOCALE } from "@/lib/question-sets";
 import { boardCut, rankGroups } from "@/lib/ranking";
 import * as auth from "@/server/auth";
 import { getDb } from "@/server/db/client";
@@ -88,6 +88,37 @@ describe("createGame with a Question set", () => {
       .orderBy(asc(question.position));
     expect(qs).toEqual(
       home.questions.map((q, i) => ({ position: i + 1, text: q.text })),
+    );
+  });
+
+  it("FR-33, NFR-7 (Story 10.1, AC6): a Host whose locale is English gets the set's English Questions and labels, with the same Counts, stored in the Game", async () => {
+    as("A");
+    cookieJar.store.set("locale", "en");
+    const { redirect } = (await run(createGame, {
+      title: "Friday",
+      questionSet: "hjemme",
+    })) as { redirect: string };
+    const id = redirect.slice("/spill/".length);
+    const db = await getDb();
+    const englishHome = QUESTION_SETS_BY_LOCALE.en.find(
+      (s) => s.id === "hjemme",
+    )!;
+    const slots = await review.getBoard(db, id);
+    const first = englishHome.questions[0];
+    expect(
+      (
+        await db
+          .select({ text: question.text })
+          .from(question)
+          .where(eq(question.gameId, id))
+          .orderBy(asc(question.position))
+      ).map((q) => q.text),
+    ).toEqual(englishHome.questions.map((q) => q.text));
+    expect(
+      new Set(slots.slice(0, first.groups.length).map((s) => s.label)),
+    ).toEqual(new Set(first.groups.map((g) => g.label)));
+    expect(slots.map((s) => s.count).sort()).toEqual(
+      home.questions.flatMap((q) => q.groups.map((g) => g.count)).sort(),
     );
   });
 
