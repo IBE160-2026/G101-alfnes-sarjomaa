@@ -110,6 +110,9 @@ export function AnswerForm({
   const savedRef = useRef<HTMLHeadingElement>(null);
   const focusField = useRef<string | null>(null);
   const draftTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Blocked storage forgets the secret; this keeps it while the page is open, so a
+  // resubmit on a shared link changes this set instead of adding one (Story 8.7).
+  const secretRef = useRef<string>(undefined);
 
   // Added and removed fields exist only after the render, so focus moves here.
   useEffect(() => {
@@ -223,7 +226,8 @@ export function AnswerForm({
       typeof stored?.editSecret === "string" &&
       TOKEN_PATTERN.test(stored.editSecret)
         ? stored.editSecret
-        : newEditSecret();
+        : (secretRef.current ?? newEditSecret());
+    secretRef.current = editSecret;
     writeLinkStore(gameId, { ...stored, token, editSecret });
 
     setPending(true);

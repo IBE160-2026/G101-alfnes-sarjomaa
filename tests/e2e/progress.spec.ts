@@ -141,7 +141,7 @@ test("FR-8, UX-DR6, AD-17: at 360 px ProgressCount moves only on the 30 s refres
   expect(await seriousViolations(page)).toEqual([]);
 });
 
-test("FR-5 to FR-8, FR-10, Story 8.7: one shared link sent to a group chat takes a set from each of three browsers, a device edits its own, the count shows K svar mottatt without av N, and close works", async ({
+test("FR-5 to FR-8, FR-10, Story 8.7: one shared link sent to a group chat takes a set from each of three browsers, a device edits its own (also with storage blocked), the count shows K svar mottatt without av N, and close works", async ({
   page,
   browser,
   baseURL,
@@ -209,7 +209,34 @@ test("FR-5 to FR-8, FR-10, Story 8.7: one shared link sent to a group chat takes
   await expect(count.first()).toHaveText("3 svar mottatt");
   await expect(page.getByText("1 av maks 50 lenker brukt.")).toBeVisible();
 
+  // A fourth phone whose browser blocks storage changes its Answer from the same page:
+  // still one set for it, not two.
+  const blocked = await browser.newContext({ baseURL });
+  await localOnly(blocked);
+  await blocked.addInitScript(() =>
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("Blokkert", "SecurityError");
+      },
+    }),
+  );
+  const fourth = await blocked.newPage();
+  await fourth.goto(link);
+  await fourth.getByLabel("Svar 1", { exact: true }).fill("Lise");
+  await fourth.getByRole("button", { name: "Send inn svar" }).click();
+  await fourth.getByRole("button", { name: "Se eller endre svarene" }).click();
+  await fourth.getByLabel("Svar 1", { exact: true }).fill("Lise Nordmann");
+  await fourth.getByRole("button", { name: "Lagre endringer" }).click();
+  await expect(
+    fourth.getByRole("heading", { name: "Svarene dine er lagret." }),
+  ).toBeVisible();
+  await blocked.close();
+  await page.reload();
+  await expect(count.first()).toHaveText("4 svar mottatt");
+
   await closeAndOpenReview(page, new URL(page.url()).pathname);
   await expect(page.getByText("Kari Nordmann").first()).toBeVisible();
   await expect(page.getByText("Kari", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Lise Nordmann").first()).toBeVisible();
+  await expect(page.getByText("Lise", { exact: true })).toHaveCount(0);
 });
