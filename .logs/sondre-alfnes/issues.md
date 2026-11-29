@@ -32,3 +32,7 @@
 - [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): ponytail-audit og endelig zip før innleveringen 5. des.
 - [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): oppdater status-seksjonen i README ved frysen
 - [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): slett pilotdatabasen på Neon etter emnet
+- [ ] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — story 8.7: kjør `npm run db:migrate` mot Neon (migrering 0016) og merge PR-en rett etter, når ingen svarer. Tilbakerulling må rettes framover
+- [ ] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — `wiki/prosjekt/beslutninger.md` mangler oppføring for felles lenke (story 8.7)
+- [ ] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — diagrammet `deltakerflyt.png` viser bare personlige lenker
+- [ ] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — grensen på 50 svarsett er ikke testet i svarskjemaet (bmad 9, utsatt)
