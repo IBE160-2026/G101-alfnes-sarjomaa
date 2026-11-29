@@ -332,7 +332,8 @@ test("FR-20 (AC3), UX-DR12, UX-DR18, NFR-6: ticking one Group shows the hint, tw
   await expect(box("Anne")).not.toBeChecked();
   await expect(box("Dina")).not.toBeChecked();
 
-  // Keyboard: Space ticks, Tab goes through the last card's menu to the bar, whose controls ring white.
+  // Keyboard: Space ticks, Tab goes through the last card's menu and "Legg til svar" (Story
+  // 8.10) to the bar, whose controls ring white.
   await box("Kari").check();
   await box("Ola").focus();
   await page.keyboard.press("Space");
@@ -345,6 +346,10 @@ test("FR-20 (AC3), UX-DR12, UX-DR18, NFR-6: ticking one Group shows the hint, tw
   await page.keyboard.press("Tab");
   await expect(
     page.getByRole("button", { name: "Mer for «Ola»" }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Legg til svar" }),
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
@@ -629,6 +634,7 @@ test("FR-20, FR-21 (AC3), UX-DR10, UX-DR18, NFR-6: the Group menu opens and clos
   await expect(trigger("Anne")).toHaveAttribute("aria-expanded", "true");
   await expect(menu.getByRole("button")).toHaveText([
     "Gi nytt navn",
+    "Endre antall",
     "Forkast fra brettet",
   ]);
   expect(await seriousViolations(page)).toEqual([]);
@@ -662,8 +668,8 @@ test("FR-20, FR-21 (AC3), UX-DR10, UX-DR18, NFR-6: the Group menu opens and clos
   await expect(
     menu.getByRole("button", { name: "Gi nytt navn" }),
   ).toBeFocused();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
+  // Past Endre antall (Story 8.10) and Forkast fra brettet.
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
   await expect(menu).toBeHidden();
   await expect(trigger("Anne")).toHaveAttribute("aria-expanded", "false");
 
