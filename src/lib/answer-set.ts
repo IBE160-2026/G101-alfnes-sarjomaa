@@ -1,13 +1,16 @@
 import { z } from "zod";
 import { DomainError, MESSAGES, type FieldErrors } from "@/lib/errors";
+import { nb } from "@/lib/i18n/messages";
 import {
   ANSWER_FIELDS_DEFAULT,
   ANSWER_TEXT_MAX,
   ANSWERS_PER_QUESTION_MAX,
 } from "@/lib/limits";
 
-export const ANSWER_MISSING = "Skriv minst ett svar.";
-export const ANSWER_TOO_LONG = `Svaret kan ha maks ${ANSWER_TEXT_MAX} tegn.`;
+// Norwegian, from the dictionary: the action boundary localizes them, and the answer form
+// shows them with localize() (see src/lib/i18n).
+export const ANSWER_MISSING = nb["answer.answerMissing"];
+export const ANSWER_TOO_LONG = nb["answer.answerTooLong"];
 
 const INVALID = MESSAGES.INVALID_INPUT;
 

@@ -11,12 +11,14 @@ import {
 } from "react";
 import { submitAnswerSet } from "@/app/svar/[gameId]/actions";
 import { Button } from "@/components/Button";
+import { useLocale, useT } from "@/components/LocaleProvider";
 import { Notice } from "@/components/Notice";
 import { focusHeading } from "@/components/RouteFocus";
 import { TextField } from "@/components/TextField";
 import { callAction } from "@/components/useFormAction";
 import { ANSWER_MISSING, parseAnswerSet, toFields } from "@/lib/answer-set";
-import { DomainError, MESSAGES, type FieldErrors } from "@/lib/errors";
+import { DomainError, type FieldErrors } from "@/lib/errors";
+import { localize, type MessageKey } from "@/lib/i18n";
 import {
   clearLinkStore,
   newEditSecret,
@@ -35,14 +37,6 @@ type Question = { id: string; text: string };
 type Phase = "form" | "saved" | "closed";
 type Fields = Record<string, string[]>;
 
-export const NETWORK_SUBMIT =
-  "Fikk ikke sendt svarene. Sjekk nettet og prøv igjen. Utkastet ditt ligger fortsatt på denne enheten.";
-const NOTICE =
-  "Ingen kan se hvem som skrev hvilket svar, heller ikke verten. Verten leser likevel alle svarene slik de er skrevet, og svarene kan bli sendt til en ekstern KI-tjeneste for gruppering.";
-const CLOSED =
-  "Innsamlingen ble stengt før svarene dine kom fram, så de ble ikke lagret.";
-const RETURNING =
-  "Du har allerede sendt inn. Endringer lagres først når du trykker «Lagre endringer».";
 const DRAFT_SAVE_MS = 500;
 
 // Field names are `${qid}.${i}`, the same keys parseAnswerSet reports field errors under.
@@ -85,6 +79,8 @@ export function AnswerForm({
   saved?: Fields;
   onUnknown: () => void;
 }) {
+  const t = useT();
+  const locale = useLocale();
   const questionIds = useMemo(() => questions.map((q) => q.id), [questions]);
   // A local draft wins over the saved set on load (AD-8), unless it holds nothing new.
   const [start] = useState(() => {
@@ -99,7 +95,8 @@ export function AnswerForm({
   const [fields, setFields] = useState<Fields>(start.fields);
   const [draftRestored, setDraftRestored] = useState(start.restored);
   const [errors, setErrors] = useState<FieldErrors | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
+  // A key, not text, so a shown failure follows a language switch.
+  const [failure, setFailure] = useState<MessageKey | null>(null);
   const [phase, setPhase] = useState<Phase>("form");
   const [pending, setPending] = useState(false);
   const [submitted, setSubmitted] = useState(saved !== undefined);
@@ -149,7 +146,7 @@ export function AnswerForm({
     }));
     setAnnouncement(
       value.length >= ANSWER_TEXT_MAX
-        ? `${ANSWER_TEXT_MAX} av ${ANSWER_TEXT_MAX} tegn`
+        ? t("answer.charsOf", { max: ANSWER_TEXT_MAX })
         : "",
     );
   }
@@ -208,7 +205,7 @@ export function AnswerForm({
     event.preventDefault();
     if (pending) return;
     setFailure(null);
-    // At once, so a refused or lost submit still leaves the draft (NETWORK_SUBMIT says so).
+    // At once, so a refused or lost submit still leaves the draft (answer.submitFailed says so).
     clearTimeout(draftTimer.current);
     saveDraft(gameId, token, fields, savedFields, questionIds);
     try {
@@ -235,7 +232,7 @@ export function AnswerForm({
       submitAnswerSet(gameId, token, { answers: fields, editSecret }),
     );
     setPending(false);
-    if (!result) return setFailure(NETWORK_SUBMIT);
+    if (!result) return setFailure("answer.submitFailed");
 
     if (result.ok) {
       clearTimeout(draftTimer.current);
@@ -253,14 +250,14 @@ export function AnswerForm({
     } else if (result.code === "LINK_UNKNOWN") {
       onUnknown();
     } else {
-      setFailure(result.message);
+      setFailure(`error.${result.code}`);
     }
   }
 
   if (phase === "closed")
     return (
       <Notice tone="danger" ref={closedRef} tabIndex={-1} className="mt-6">
-        {CLOSED}
+        {t("answer.closedBeforeSave")}
       </Notice>
     );
 
@@ -272,12 +269,9 @@ export function AnswerForm({
           tabIndex={-1}
           className="mt-6 text-heading text-balance"
         >
-          Svarene dine er lagret.
+          {t("answer.savedHeading")}
         </h2>
-        <p className="mt-2">
-          Du kan endre dem på denne enheten og i denne nettleseren helt til
-          verten stenger innsamlingen.
-        </p>
+        <p className="mt-2">{t("answer.savedBody")}</p>
         <Button
           type="button"
           variant="secondary"
@@ -287,13 +281,19 @@ export function AnswerForm({
             focusHeading();
           }}
         >
-          Se eller endre svarene
+          {t("answer.viewOrChange")}
         </Button>
       </>
     );
 
+  // Client checks give Norwegian, a refused submit gives the text of the locale it was sent
+  // in; localize() makes both the viewer's current language.
+  const shown = (key: string) => {
+    const message = errors?.[key];
+    return message === undefined ? undefined : localize(locale, message);
+  };
   const missing = questionIds.filter(
-    (qid) => errors?.[qid] === ANSWER_MISSING,
+    (qid) => shown(qid) === localize(locale, ANSWER_MISSING),
   ).length;
   const hasError = (qid: string) =>
     !!errors &&
@@ -311,8 +311,8 @@ export function AnswerForm({
         <Notice tone="danger" ref={summaryRef} tabIndex={-1} className="mt-6">
           <p className="font-semibold">
             {missing > 0
-              ? `${missing} spørsmål mangler svar`
-              : MESSAGES.INVALID_INPUT}
+              ? t("answer.missing", { n: missing })
+              : t("error.INVALID_INPUT")}
           </p>
           <ul className="mt-1">
             {questions.map(
@@ -324,7 +324,7 @@ export function AnswerForm({
                       onClick={(event) => jumpTo(event, i + 1)}
                       className="inline-flex min-h-11 items-center underline underline-offset-2"
                     >
-                      Spørsmål {i + 1}: {q.text}
+                      {t("answer.questionJump", { n: i + 1, text: q.text })}
                     </a>
                   </li>
                 ),
@@ -334,20 +334,20 @@ export function AnswerForm({
       )}
       {showDraftNotice ? (
         <Notice tone="info" className="mt-6">
-          <p>Du har endringer som ikke er sendt inn.</p>
+          <p>{t("answer.draftNotice")}</p>
           <Button
             type="button"
             variant="ghost"
             onClick={discardDraft}
             className="mt-2 -ml-2 px-2 text-primary underline underline-offset-2"
           >
-            Forkast endringene
+            {t("answer.discardDraft")}
           </Button>
         </Notice>
       ) : (
         submitted && (
           <Notice tone="info" className="mt-6">
-            {RETURNING}
+            {t("answer.returning")}
           </Notice>
         )
       )}
@@ -355,11 +355,9 @@ export function AnswerForm({
         tone="info"
         className={showDraftNotice || submitted ? "mt-4" : "mt-6"}
       >
-        {NOTICE}
+        {t("answer.notice")}
       </Notice>
-      <p className="mt-4">
-        Gi 1–5 svar per spørsmål. Skriv det første du kommer på i Svar 1.
-      </p>
+      <p className="mt-4">{t("answer.instruction")}</p>
 
       <form
         ref={formRef}
@@ -370,7 +368,7 @@ export function AnswerForm({
       >
         <div className="space-y-4">
           {questions.map((q, n) => {
-            const questionError = errors?.[q.id];
+            const questionError = shown(q.id);
             const errorId = `sporsmal-${n + 1}-feil`;
             return (
               <fieldset
@@ -385,14 +383,19 @@ export function AnswerForm({
                 <legend className="float-left w-full">
                   <span className="block text-label text-ink-muted">
                     {/* A visible colon: an sr-only one is positioned, so Chrome reads "2 :". */}
-                    Spørsmål {n + 1} av {questions.length}:
+                    {t("answer.questionOf", {
+                      n: n + 1,
+                      total: questions.length,
+                    })}
                   </span>{" "}
                   <span className="mt-1 block text-title">{q.text}</span>
                 </legend>
                 <div className="clear-both space-y-3 pt-3">
                   {questionError && (
                     <p id={errorId} className="text-body-sm text-danger">
-                      <span className="sr-only">Feil: </span>
+                      <span className="sr-only">
+                        {t("answer.errorPrefix")}{" "}
+                      </span>
                       {questionError}
                     </p>
                   )}
@@ -403,7 +406,11 @@ export function AnswerForm({
                     const field = (
                       <TextField
                         name={name}
-                        label={i === 0 ? "Svar 1" : `Svar ${i + 1} (valgfritt)`}
+                        label={
+                          i === 0
+                            ? t("answer.answerFirst")
+                            : t("answer.answerOptional", { n: i + 1 })
+                        }
                         value={value}
                         onChange={(event) =>
                           setField(q.id, i, event.target.value)
@@ -412,7 +419,7 @@ export function AnswerForm({
                         autoComplete="off"
                         autoCapitalize="sentences"
                         enterKeyHint="next"
-                        error={errors?.[name]}
+                        error={shown(name)}
                         aria-invalid={
                           i === 0 && questionError ? true : undefined
                         }
@@ -438,11 +445,11 @@ export function AnswerForm({
                         <Button
                           type="button"
                           variant="ghost"
-                          aria-label={`Fjern svar ${i + 1}`}
+                          aria-label={t("answer.removeAria", { n: i + 1 })}
                           onClick={() => removeField(q.id, i)}
                           className="mt-6 min-h-12 shrink-0"
                         >
-                          Fjern
+                          {t("answer.remove")}
                         </Button>
                       </div>
                     );
@@ -468,7 +475,7 @@ export function AnswerForm({
                             strokeLinecap="round"
                           />
                         </svg>
-                        Legg til svar
+                        {t("answer.addAnswer")}
                       </span>
                     </Button>
                   )}
@@ -479,25 +486,24 @@ export function AnswerForm({
         </div>
 
         <p className="mt-6">
-          {answered} av {questions.length} spørsmål har svar
+          {t("answer.progress", { answered, total: questions.length })}
         </p>
         {failure && (
           <Notice tone="danger" className="mt-4">
-            {failure}
+            {t(failure)}
           </Notice>
         )}
         <Button
           type="submit"
           variant="primary"
           pending={pending}
-          pendingLabel={"Sender\u00a0…"}
+          pendingLabel={t("answer.sending")}
           className="mt-4 w-full"
         >
-          {submitted ? "Lagre endringer" : "Send inn svar"}
+          {submitted ? t("answer.saveChanges") : t("answer.submit")}
         </Button>
         <p className="mt-2 text-body-sm text-ink-muted">
-          Utkastet lagres bare på denne enheten. Svarene du sender, kan du bare
-          se og endre herfra.
+          {t("answer.draftHelper")}
         </p>
         <p aria-live="polite" className="sr-only">
           {announcement}

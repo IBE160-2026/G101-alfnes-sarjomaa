@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { nb } from "@/lib/i18n/messages";
 import { INVITE_LINKS_MAX } from "@/lib/limits";
 
-const COUNT = `Skriv et tall fra 1 til ${INVITE_LINKS_MAX}.`;
+const COUNT = nb["answer.linkCount"];
 
 // Malformed gameIds are left to lockForMutation, which makes them NOT_FOUND (AD-5).
 export const createInviteLinksSchema = z.object({
@@ -17,8 +18,7 @@ export const createInviteLinksSchema = z.object({
 
 // The Host copy for a pasted link that is not an active link of this Game (FR-9). It rides
 // in fieldErrors.link, so the Participant's LINK_UNKNOWN message stays unchanged.
-export const LINK_NOT_ACTIVE =
-  "Denne lenken er ikke en aktiv lenke i dette spillet.";
+export const LINK_NOT_ACTIVE = nb["answer.linkNotActive"];
 
 // A non-string link becomes "" and so LINK_UNKNOWN, never INVALID_INPUT.
 export const revokeInviteLinkSchema = z.object({
