@@ -19,11 +19,11 @@ On 2026-11-24 the group amended §4.7 (FR-24 to FR-27) after testing the pilot: 
 
 On 2026-11-25 the group amended §4.7 (FR-23 to FR-27) again after testing the two pages: the one-shared-screen view is removed, so play always runs as a TV page and a Host page. Those passages are marked "Amended 2026-11-25", and §11 lists the amendment.
 
-On 2026-11-29 the group amended §3 and §4.3 (FR-5 to FR-9) after testing the pilot: a Host who sends one Invite link to a group chat kept only the last Answer set. A shared Invite link now takes one Answer set per device, beside the personal Invite links. Those passages are marked "Amended 2026-11-29, Story 8.7", and §11 lists the amendment.
+On 2026-11-29 the group amended §1, §1.1, §3 and §4.3 (FR-5 to FR-9) after testing the pilot: a Host who sends one Invite link to a group chat kept only the last Answer set. A shared Invite link now takes one Answer set per device, beside the personal Invite links. Those passages are marked "Amended 2026-11-29, Story 8.7", and §11 lists the amendment.
 
 ## 1. Vision
 
-Toppsvar is a party game in the shape of a TV survey show, where the Questions are about the people in the room. A Host writes Questions about a closed group, sends each Participant a personal Invite link, and collects anonymous free-text Answers in the days before a gathering. When the Host closes Collection, a language model acting as a Judge groups Answers that mean the same thing. The Host corrects that Grouping in Review, and the group plays live from one shared screen, guessing what most people said.
+Toppsvar is a party game in the shape of a TV survey show, where the Questions are about the people in the room. A Host writes Questions about a closed group, sends each Participant a personal Invite link or the whole group one shared Invite link (amended 2026-11-29, Story 8.7), and collects anonymous free-text Answers in the days before a gathering. When the Host closes Collection, a language model acting as a Judge groups Answers that mean the same thing. The Host corrects that Grouping in Review, and the group plays live from one shared screen, guessing what most people said.
 
 The game already works without software, as the housewarming party that inspired it proved. What fails is the assembly: a form tool that cannot collect ranked Answers or keep anonymity, an evening of merging answers by hand, and a board drawn on paper. Toppsvar replaces the assembly, not the game. Its bet is that the one step that needed a person, deciding which free-text Answers count as the same, can be done by a model well enough that a Host can correct the result in about twenty minutes instead of building it from scratch.
 

@@ -1092,7 +1092,7 @@ describe("INTERNAL", () => {
           ? () => openInviteLink(gameId, token, editSecret)
           : () => submitAnswerSet(gameId, token, { answers, editSecret });
 
-      // Both entry points' second getDb() select is linkExists in resolveLink, outside any
+      // Both entry points' second getDb() select is findLink in resolveLink, outside any
       // nested module boundary (the first is games.find, which logs as "games").
       const db = await getDb();
       const realSelect = db.select.bind(db);

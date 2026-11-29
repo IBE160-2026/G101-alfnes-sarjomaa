@@ -25,7 +25,7 @@ deferred: []
 **Always:**
 - Personal links: unchanged. At most one Answer set per personal link, enforced in `collection.submit` under the Game lock: an update by `token_hash` first, an insert only when nothing was updated. A submit from a device without the secret still replaces the set and its secret (FR-7 as amended 2026-11-21).
 - Shared links: `invite_link.shared = true`. A submit updates the set whose `(token_hash, edit_secret_hash)` matches; otherwise it inserts a new set. `openInviteLink` returns `answers` only for that match, so opening without the device's secret, the Host's own opening included, shows an empty form (FR-7, FR-12).
-- Cap: `ANSWER_SETS_MAX = 50` per Game, over all links, in `src/lib/limits.ts`. Only a new set counts; changing an existing set is never refused by the cap. Over the cap: `ANSWER_SET_CAP_REACHED`, "Spillet har allerede fått 50 svar, som er maks. Svaret ditt ble ikke sendt.", shown on the answer form; nothing is written. Shared links count toward the existing 50-link cap like any link.
+- Cap: `ANSWER_SETS_MAX = 50` per Game, over all links, in `src/lib/limits.ts`. Only a new set counts; changing an existing set is never refused by the cap. Over the cap: `ANSWER_SET_CAP_REACHED`, "Spillet tar ikke imot flere svar. Si fra til den som delte lenken." (amended after the review: the number went, see Review fixes), shown on the answer form; nothing is written. Shared links count toward the existing 50-link cap like any link.
 - Creating: the Invite-link panel on the Game page gets a primary "Lag felles lenke" button above the personal links, which keep the "Antall lenker" field and a secondary "Lag lenker" button. One line says the difference. In *draft* both go through the existing "Åpne innsamlingen?" dialog (FR-5); in *collecting* both create at once. The new link shows once in the existing OnceLinkList; only the hash is stored. Several shared links may be made.
 - Progress (FR-8): when the Game has at least one active shared link, ProgressCount reads "K svar mottatt" without "av N"; below three it still reads "færre enn 3 svar mottatt". Without a shared link it is unchanged.
 - Revoke (FR-9) of a shared link deletes the link, cascades to all its Answer sets, and returns one shared replacement, shown once. The dialog text is the same for every link and never reveals a count: "Alle svar som er sendt inn via den, slettes. Du får én ny lenke, som vises bare én gang." A revoked shared link responds as unknown.
@@ -64,7 +64,7 @@ deferred: []
 - `src/components/OnceLinkList.tsx` -- `shared` prop: "Del lenken bare med gruppa, for alle som har den, kan svare." instead of "Send én lenke til hver deltaker."
 - `src/components/RevokeLinkPanel.tsx` -- shows the replacement with its kind; the warning now says "Alle svar som er sendt inn via den, slettes."
 - `src/components/ProgressCount.tsx`, `src/app/spill/[id]/page.tsx`, `src/app/spill/[id]/actions.ts` -- the `shared` flag and the revoke result type.
-- The answer form (`AnswerForm.tsx`) needs no change: an unknown error code already shows its message in the form's notice, and the stored edit secret already goes along with every submit.
+- The answer form (`AnswerForm.tsx`) needed no change for the cap: an unknown error code already shows its message in the form's notice, and the stored edit secret already goes along with every submit. After the review it keeps the edit secret in a `useRef` as well, for browsers that block storage, and its helper line was reworded (see Review fixes).
 
 ## Tasks & Acceptance
 
@@ -90,7 +90,7 @@ deferred: []
 - **Why update-then-insert, not a partial unique index.** Postgres cannot put a partial index on `submission` that depends on `invite_link.shared`. Every submit already holds the Game row lock (`lockForMutation`), so an update by `token_hash` followed by an insert only when nothing was updated is serialised per Game and needs no extra column.
 - **The cap is per Game, not per link.** A shared link alone could otherwise collect any number of sets. 50 matches the link cap and the largest Game the architecture costs for Grouping.
 - **Copy.** Panel line: "En felles lenke deler du i gruppechatten, og alle svarer via den. Personlige lenker sender du til én og én." Draft dialog for a shared link: "Spørsmålene låses når du lager lenken, og kan ikke endres etterpå."
-- **Pilot.** The Neon database needs `npm run db:migrate` before this branch is merged, so the deployed code never meets the old `submission` key. The orchestrator or a group member runs it; the AI developer does not.
+- **Pilot.** ~~The Neon database needs `npm run db:migrate` before this branch is merged, so the deployed code never meets the old `submission` key.~~ *Corrected after the review (bmad 1, ponytail 5):* there is no safe order. The code deployed before the merge does `ON CONFLICT (token_hash)`, which needs a unique constraint on `token_hash` alone, and 0016 drops it, so every Participant submit fails with Postgres error 42P10 between the migration and the new deploy. The new code fails against the old schema, since `invite_link.shared` and `submission.id` are missing. So `npm run db:migrate` on Neon (with `DATABASE_URL_UNPOOLED`) and the merge to `main`, which deploys, must run back to back at a time when nobody is answering, and the pilot is checked as soon as the deploy is live. A rollback after the merge needs a forward fix, not a revert: the migration has no down path, and once a shared link holds two sets under one `token_hash`, the old submit fails too. A group member runs it; the AI developer does not. `tests/manual/checklist.md` ("How to migrate the pilot") says the same for any migration like this one.
 - **Known limit.** On a shared link duplicates are prevented per device, not per person: one person can answer twice from two browsers, and anyone holding the link can answer. The README and PRD §1.1 say so, and the OnceLinkList tells the Host to share it only with the group.
 
 ## Verification
@@ -104,10 +104,11 @@ deferred: []
 
 - 2026-11-29: `tests/e2e/questions.spec.ts` read the Questions right after a reload without waiting. With the larger Invite-link panel the streamed page content arrived after the load event, so the test saw an empty editor four times out of four; with the old panel it passed. The three reads after a reload now use `expect.poll`, like the reads earlier in the same test. No product behaviour changed.
 - 2026-11-29: the revoke warning changed from "Alt som er sendt inn via den, slettes." to "Alle svar som er sendt inn via den, slettes.", so it also reads right for a shared link with many Answer sets.
+- 2026-11-29, after the three reviews: the cap message no longer states a number, since the Never list forbids a count in any Participant response. The AC4 text, PRD wording (none, the PRD says "a message"), EXPERIENCE.md, epics.md and TRACE follow. The deploy note under "Pilot" had the wrong order and is corrected. The answer form changed after all (edit secret fallback, helper line). epics.md Story 8.7 now carries the same eight ACs as this spec. Details under "Review fixes".
 
 ## Review Triage Log
 
-Reviews (`bmad-code-review`, `ponytail-review`, impeccable critique) are run separately by the orchestrator before the PR.
+Reviews (`bmad-code-review`, `ponytail-review`, impeccable critique) are run separately by the orchestrator before the PR. Their results and the fixes are under "Review fixes" below.
 
 ## Auto Run Result
 
@@ -125,6 +126,6 @@ Status: done
 
 **Verification.** `npx prettier --check .`, `npm run lint`, `npm run typecheck` and `npm run test` (843 passed, 1 skipped) before every code commit; `npx drizzle-kit check` clean. `npm run test:e2e` passed 107 of 107 at the end. Screenshots of the draft panel at 360 and 1280 px, the OnceLinkList for a shared link and the collecting page were inspected.
 
-**Before merge.** The pilot's Neon database needs `npm run db:migrate` (migration 0016) before this branch is deployed; the orchestrator or a group member runs it.
+**Before merge.** ~~The pilot's Neon database needs `npm run db:migrate` (migration 0016) before this branch is deployed.~~ Corrected after the review: migrate and merge back to back at a quiet time, check the pilot, and fix forward if it fails (see Design Notes, "Pilot"). A group member runs it.
 
 **Residual risks.** Duplicates on a shared link are prevented per device, not per person, as documented. The participant flow diagram (`docs-assets/diagrammer/deltakerflyt.png`) still shows only a personal link. The personal-link controls keep the labels "Antall lenker" and "Lag lenker", which many tests name; the line above them says what personal links are.
