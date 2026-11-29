@@ -83,7 +83,7 @@ test("FR-8, UX-DR6, AD-17: at 360 px ProgressCount moves only on the 30 s refres
   await expect(count).toHaveText("færre enn 3 av 4 svar mottatt");
   await expect(page.locator("[data-link]")).toHaveText(links);
   await expect(sentence).toBeVisible();
-  await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+  await page.getByRole("button", { name: "Jeg har kopiert lenken" }).click();
 
   // The real-time waits give a refresh fired too early the time to land.
   await page.clock.runFor(29_000);
@@ -158,8 +158,14 @@ test("FR-5 to FR-8, FR-10, Story 8.7: one shared link sent to a group chat takes
   ).toHaveText("Lagret");
   await expect(
     page.getByText(
-      "En felles lenke deler du i gruppechatten, og alle svarer via den. Personlige lenker sender du til én og én.",
+      "En felles lenke deler du i gruppechatten, og alle svarer via den.",
+      { exact: true },
     ),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Personlige lenker sender du til én og én.", {
+      exact: true,
+    }),
   ).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
   await page.getByRole("button", { name: "Lag felles lenke" }).click();
@@ -170,12 +176,22 @@ test("FR-5 to FR-8, FR-10, Story 8.7: one shared link sent to a group chat takes
   await dialog.getByRole("button", { name: "Åpne innsamlingen" }).click();
   await expect(page.locator("[data-link]")).toHaveCount(1);
   await expect(
+    page.getByRole("heading", { name: "Kopier lenken nå", exact: true }),
+  ).toBeFocused();
+  await expect(
     page.getByText(
-      "Del lenken bare med gruppa, for alle som har den, kan svare.",
+      "Av hensyn til anonymiteten lagrer vi ikke lenken, så den kan ikke vises igjen. Del lenken bare med gruppa. Alle som har den, kan svare.",
     ),
   ).toBeVisible();
   const [link] = await page.locator("[data-link]").allTextContents();
-  await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+  await page
+    .getByRole("button", { name: "Jeg har kopiert lenken", exact: true })
+    .click();
+  // Back where the task began, not in the personal-link field.
+  const sharedButton = page.getByRole("button", { name: "Lag felles lenke" });
+  await expect(sharedButton).toBeFocused();
+  // In collecting "Steng innsamlingen" is the one primary button.
+  await expect(sharedButton).not.toHaveClass(/bg-primary/);
 
   // Three phones in the group chat: one browser context each, so one edit secret each.
   const phones = [];
@@ -233,6 +249,45 @@ test("FR-5 to FR-8, FR-10, Story 8.7: one shared link sent to a group chat takes
   await blocked.close();
   await page.reload();
   await expect(count.first()).toHaveText("4 svar mottatt");
+
+  // In collecting a failed shared create shows its notice under its own button.
+  const gamePath = new URL(page.url()).pathname;
+  await page.route(`**${gamePath}`, (route) =>
+    route.request().method() === "POST" ? route.abort() : route.continue(),
+  );
+  await sharedButton.click();
+  const failed = page
+    .getByRole("alert")
+    .filter({ hasText: "Fikk ikke kontakt" });
+  await expect(failed).toHaveText(
+    "Fikk ikke kontakt. Sjekk nettet og prøv igjen.",
+  );
+  await expect(failed).toBeFocused();
+  await expect(page.locator("[data-link]")).toHaveCount(0);
+  await page.unroute(`**${gamePath}`);
+  // A second shared link needs no dialog; revoking it gives a shared replacement.
+  await sharedButton.click();
+  await expect(page.locator("[data-link]")).toHaveCount(1);
+  const [second] = await page.locator("[data-link]").allTextContents();
+  await page.getByRole("button", { name: "Jeg har kopiert lenken" }).click();
+  await page.getByLabel("Lim inn lenken").fill(second);
+  await page
+    .getByRole("region", { name: "Erstatt en tapt lenke" })
+    .getByRole("button", { name: "Trekk tilbake og lag ny" })
+    .click();
+  await page
+    .getByRole("dialog", { name: "Trekke tilbake lenken?" })
+    .getByRole("button", { name: "Trekk tilbake og lag ny" })
+    .click();
+  await expect(page.locator("[data-link]")).toHaveCount(1);
+  await expect(page.getByText("Del lenken bare med gruppa.")).toBeVisible();
+  await expect(page.getByText("Send én lenke til hver deltaker.")).toHaveCount(
+    0,
+  );
+  await page.getByRole("button", { name: "Jeg har kopiert lenken" }).click();
+  await page.reload();
+  await expect(count.first()).toHaveText("4 svar mottatt");
+  await expect(page.getByText("3 av maks 50 lenker brukt.")).toBeVisible();
 
   await closeAndOpenReview(page, new URL(page.url()).pathname);
   await expect(page.getByText("Kari Nordmann").first()).toBeVisible();

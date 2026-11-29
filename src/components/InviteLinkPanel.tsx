@@ -48,15 +48,21 @@ export function InviteLinkPanel({
   const [busy, setBusy] = useState<Kind>("shared");
   const [pending, startTransition] = useTransition();
   // Where focus goes once the DOM shows the change.
-  const focusNext = useRef<"field" | "notice" | null>(null);
+  const focusNext = useRef<"field" | "shared" | "notice" | null>(null);
 
   useEffect(() => {
     const target = focusNext.current;
     if (!target) return;
     focusNext.current = null;
     if (target === "notice") noticeRef.current?.focus();
-    // At the cap the field is gone, so the cap sentence takes focus.
-    else (rootRef.current?.querySelector("input") ?? capRef.current)?.focus();
+    // Back to where the task began: "Lag felles lenke" is the panel's first button.
+    // At the cap both controls are gone, so the cap sentence takes focus.
+    else
+      (
+        rootRef.current?.querySelector(
+          target === "shared" ? "button" : "input",
+        ) ?? capRef.current
+      )?.focus();
   });
 
   const remaining = INVITE_LINKS_MAX - issued;
@@ -112,11 +118,12 @@ export function InviteLinkPanel({
       </Notice>
     );
 
-  // The shared link is the primary choice: one link for the whole group chat (Story 8.7).
+  // The shared link is the primary choice in draft: one link for the whole group chat
+  // (Story 8.7). In collecting "Steng innsamlingen" is the one primary.
   function action(kind: Kind) {
     const shared = kind === "shared";
     const label = shared ? "Lag felles lenke" : "Lag lenker";
-    const variant = shared ? "primary" : "secondary";
+    const variant = shared && state === "draft" ? "primary" : "secondary";
     if (blocked)
       return (
         <Button
@@ -183,7 +190,7 @@ export function InviteLinkPanel({
           shared={links.shared}
           onDone={() => {
             setLinks(null);
-            focusNext.current = "field";
+            focusNext.current = links.shared ? "shared" : "field";
           }}
         />
       ) : remaining <= 0 ? (
@@ -194,13 +201,16 @@ export function InviteLinkPanel({
         <>
           <p className="mt-4 max-w-prose">
             En felles lenke deler du i gruppechatten, og alle svarer via den.
-            Personlige lenker sender du til én og én.
           </p>
           <div className="mt-4">{action("shared")}</div>
           {!confirmFirst && failure?.kind === "shared" && (
             <div className="mt-4">{noticeFor("shared")}</div>
           )}
-          <div className="mt-6 flex flex-wrap items-start gap-x-4">
+          {/* Right above the controls it describes. */}
+          <p className="mt-6 max-w-prose">
+            Personlige lenker sender du til én og én.
+          </p>
+          <div className="mt-3 flex flex-wrap items-start gap-x-4">
             <TextField
               name="count"
               label="Antall lenker"

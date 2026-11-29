@@ -44,7 +44,7 @@ const linkTexts = (page: Page) =>
     .locator("[data-link]")
     .evaluateAll((els) => els.map((el) => el.textContent ?? ""));
 const onceList = (page: Page) =>
-  page.getByRole("heading", { name: "Kopier lenkene nå" });
+  page.getByRole("heading", { name: /^Kopier lenkene? nå$/ });
 
 // Opens Collection through the dialog; returns the links shown.
 async function openCollection(page: Page, count: number) {
@@ -156,7 +156,7 @@ test("FR-5, FR-4, FR-12: the first batch asks first, shows the links once with c
   expect(new URL(page.url()).pathname).toBe(gamePath);
   expect(await linkTexts(page)).toEqual(links);
 
-  await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+  await page.getByRole("button", { name: "Jeg har kopiert lenken" }).click();
   await expect(countField(page)).toBeFocused();
   await page.reload();
   await expect(page.getByText("3 av maks 50 lenker brukt.")).toBeVisible();
@@ -171,7 +171,7 @@ test("FR-5, FR-4, FR-12: the first batch asks first, shows the links once with c
   await expect(onceList(page)).toBeFocused();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(await linkTexts(page)).toHaveLength(2);
-  await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+  await page.getByRole("button", { name: "Jeg har kopiert lenken" }).click();
   await expect(page.getByText("5 av maks 50 lenker brukt.")).toBeVisible();
 });
 
@@ -220,7 +220,7 @@ test("FR-5, NFR-6: count 0 is a field error with no request; 50 in one batch rea
   for (const link of links) expect(selected).toContain(link);
   expect(selected).not.toContain("Kopier");
 
-  await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+  await page.getByRole("button", { name: "Jeg har kopiert lenken" }).click();
   // The revoke panel shows the cap sentence too (Story 2.7).
   await expect(
     page
@@ -246,7 +246,7 @@ test("FR-5: a count above the remainder is a field error with no request; a stal
   const gamePath = await createGame(page, "Gammel fane");
   await addQuestion(page, 1, "Hvem?");
   await openCollection(page, 3);
-  await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+  await page.getByRole("button", { name: "Jeg har kopiert lenken" }).click();
 
   let posts = 0;
   page.on("request", (r) => {
@@ -266,7 +266,7 @@ test("FR-5: a count above the remainder is a field error with no request; a stal
   await countField(other).fill("45");
   await createButton(other).click();
   await expect(onceList(other)).toBeFocused();
-  await other.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+  await other.getByRole("button", { name: "Jeg har kopiert lenken" }).click();
   await other.close();
 
   await countField(page).fill("5");
@@ -300,7 +300,7 @@ test("FR-4, AD-4: a Question edited in tab A after tab B opened Collection refre
   ).toHaveText(["Gammel tekst"]);
 });
 
-test("FR-5, UX-DR23: an aborted create request shows the network message in the dialog and no links", async ({
+test("FR-5, UX-DR23, Story 8.7: an aborted create request, personal or shared, shows the network message in its own dialog and no links", async ({
   page,
 }) => {
   await registerHost(page);
@@ -315,6 +315,12 @@ test("FR-5, UX-DR23: an aborted create request shows the network message in the 
   const alert = dialog.getByRole("alert");
   await expect(alert).toHaveText(NETWORK);
   await expect(alert).toBeFocused();
+  await dialog.getByRole("button", { name: "Avbryt" }).click();
+  // The shared button's dialog shows its own notice, not the personal one's.
+  await page.getByRole("button", { name: "Lag felles lenke" }).click();
+  await dialog.getByRole("button", { name: "Åpne innsamlingen" }).click();
+  await expect(dialog.getByRole("alert")).toHaveText(NETWORK);
+  await expect(dialog.getByRole("alert")).toBeFocused();
   await expect(page.locator("[data-link]")).toHaveCount(0);
   await expect(page.getByText("Utkast", { exact: true })).toBeVisible();
 });
@@ -326,7 +332,7 @@ test("Story 8.7: while one create call is in flight the other button refuses, so
   const gamePath = await createGame(page, "Dobbeltklikk");
   await addQuestion(page, 1, "Hvem?");
   await openCollection(page, 2);
-  await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+  await page.getByRole("button", { name: "Jeg har kopiert lenken" }).click();
   let posts = 0;
   await page.route(`**${gamePath}`, async (route) => {
     if (route.request().method() !== "POST") return route.continue();
@@ -382,6 +388,6 @@ test("NFR-6: axe on the draft panel, the open dialog, the link list and the coll
     .all())
     expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
-  await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+  await page.getByRole("button", { name: "Jeg har kopiert lenken" }).click();
   expect(await seriousViolations(page)).toEqual([]);
 });
