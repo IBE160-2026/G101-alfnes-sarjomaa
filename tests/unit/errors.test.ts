@@ -31,6 +31,7 @@ describe("errors", () => {
     expect(
       toFailure(
         new DomainError("EMAIL_TAKEN", { email: MESSAGES.EMAIL_TAKEN }),
+        "nb",
       ),
     ).toEqual({
       ok: false,
@@ -40,7 +41,7 @@ describe("errors", () => {
         email: "Det finnes allerede en konto med denne e-posten.",
       },
     });
-    expect(toFailure(new DomainError("INVALID_CREDENTIALS"))).toEqual({
+    expect(toFailure(new DomainError("INVALID_CREDENTIALS"), "nb")).toEqual({
       ok: false,
       code: "INVALID_CREDENTIALS",
       message: "Feil e-post eller passord.",
@@ -48,7 +49,7 @@ describe("errors", () => {
   });
 
   it("FR-11: any other error becomes INTERNAL without its original message", () => {
-    const failure = toFailure(new Error("secret@example.test hemmelig"));
+    const failure = toFailure(new Error("secret@example.test hemmelig"), "nb");
     expect(failure).toEqual({
       ok: false,
       code: "INTERNAL",
@@ -63,7 +64,7 @@ describe("errors", () => {
     try {
       validate(schema, { a: "" });
     } catch (error) {
-      expect(toFailure(error)).toMatchObject({
+      expect(toFailure(error, "nb")).toMatchObject({
         code: "INVALID_INPUT",
         fieldErrors: { a: "kort" },
       });

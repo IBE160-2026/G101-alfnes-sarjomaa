@@ -1,7 +1,6 @@
 import { en, nb } from "@/lib/i18n/messages";
 
 export type Locale = "nb" | "en";
-export const LOCALES: readonly Locale[] = ["nb", "en"];
 export const LOCALE_COOKIE = "locale";
 export type MessageKey = keyof typeof nb;
 export type Vars = Record<string, string | number>;
@@ -45,6 +44,7 @@ const KEY_OF_NB = new Map(
 // Services and schemas write their messages in Norwegian, from the nb dictionary, so tests,
 // logs and the default locale read alike. The action boundary hands them to the viewer in
 // their locale; a text that is not in the dictionary passes through unchanged.
+// shortcut: messages are matched to the dictionary by their Norwegian text, so a message written as a literal instead of from nb reaches an English viewer in Norwegian, and only nb→en is converted; switch to message keys (MessageKey constants in the schemas, t(key) in the client) when a third language or many new messages arrive.
 export function localize(locale: Locale, text: string): string {
   if (locale === "nb") return text;
   const key = KEY_OF_NB.get(text);

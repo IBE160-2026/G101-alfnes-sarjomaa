@@ -33,11 +33,6 @@ export const MESSAGES = Object.fromEntries(
   CODES.map((code) => [code, nb[`error.${code}`]]),
 ) as Record<ErrorCode, string>;
 
-// The close gate's reason when a shared link is active: the next step is to send it to
-// more people, not to make links (Story 8.7).
-export const TOO_FEW_ANSWER_SETS_SHARED =
-  nb["error.TOO_FEW_ANSWER_SETS_SHARED"];
-
 export type FieldErrors = Record<string, string>;
 
 export class DomainError extends Error {
@@ -60,7 +55,7 @@ export type Failure = {
 export type ActionResult<T> = { ok: true; data: T } | Failure;
 
 // Anything that is not a DomainError becomes INTERNAL, so no foreign message reaches the client.
-export function toFailure(error: unknown, locale: Locale = "nb"): Failure {
+export function toFailure(error: unknown, locale: Locale): Failure {
   const e = error instanceof DomainError ? error : new DomainError("INTERNAL");
   return {
     ok: false,

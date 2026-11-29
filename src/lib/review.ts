@@ -140,7 +140,7 @@ const LISTS: Record<Locale, Intl.ListFormat> = {
 export function fallbackNotice(
   questions: NoticeQuestion[],
   demo: boolean,
-  locale: Locale = "nb",
+  locale: Locale,
 ): string | null {
   const fell = questions.filter((q) => q.fallbackReason);
   if (!fell.some((q) => !q.reviewed)) return null;

@@ -1178,6 +1178,7 @@ const playedAtOf = async (gameId: string) =>
 const deleteDate = async (gameId: string) =>
   formatDate(
     new Date((await playedAtOf(gameId))!.getTime() + RETENTION_PLAYED_MS),
+    "nb",
   );
 
 // Plays a Game from playing() through all three Questions to played.

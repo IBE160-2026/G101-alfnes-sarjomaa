@@ -287,7 +287,8 @@ export function AnswerForm({
     );
 
   // Client checks give Norwegian, a refused submit gives the text of the locale it was sent
-  // in; localize() makes both the viewer's current language.
+  // in. localize() turns Norwegian into the viewer's language; an English text stays English
+  // after a switch to Norwegian.
   const shown = (key: string) => {
     const message = errors?.[key];
     return message === undefined ? undefined : localize(locale, message);

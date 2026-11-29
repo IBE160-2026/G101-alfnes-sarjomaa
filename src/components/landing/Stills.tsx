@@ -27,7 +27,7 @@ export function ReviewStill() {
                 <span>1.</span>
                 <span>{t("landing.demoAnswer")}</span>
                 <span className="fr-count">
-                  {t("landing.stillPeople", { n: 4 })}
+                  {t("review.personOther", { n: 4 })}
                 </span>
               </div>
               <div
@@ -47,7 +47,7 @@ export function ReviewStill() {
                 <span>2.</span>
                 <span>{t("landing.stillCards")}</span>
                 <span className="fr-count">
-                  {t("landing.stillPeople", { n: 2 })}
+                  {t("review.personOther", { n: 2 })}
                 </span>
               </div>
             </div>
@@ -56,7 +56,7 @@ export function ReviewStill() {
                 <span className="fr-box" data-checked="true" />
                 <span>3.</span>
                 <span>{t("landing.stillCardGames")}</span>
-                <span className="fr-count">{t("landing.stillPerson")}</span>
+                <span className="fr-count">{t("review.personOne")}</span>
               </div>
             </div>
             <div className="fr-selection">
@@ -112,7 +112,7 @@ export function BoardStill() {
               </div>
               <div className="fb-team" data-active="true">
                 <span>
-                  <span className="fb-turn">{t("landing.stillTurn")}</span>
+                  <span className="fb-turn">{t("play.answeringNow")}</span>
                   {t("landing.stillTeam2")}
                 </span>
                 <span className="fb-score">3</span>

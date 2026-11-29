@@ -84,7 +84,7 @@ describe("createGameSchema", () => {
 });
 
 it("FR-2, NFR-7: formatDate gives the Norwegian date in Oslo time", () => {
-  expect(formatDate(new Date("2026-11-21T23:30:00Z"))).toBe(
+  expect(formatDate(new Date("2026-11-21T23:30:00Z"), "nb")).toBe(
     "22. november 2026",
   );
 });

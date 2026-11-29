@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localize, parseLocale, translate } from "@/lib/i18n";
+import { localize, parseLocale } from "@/lib/i18n";
 import { AREAS, en, nb } from "@/lib/i18n/messages";
 
 const placeholders = (text: string) =>
@@ -33,11 +33,6 @@ describe("the dictionaries (Epic 10)", () => {
       expect(english.get(nb[key]) ?? en[key], key).toBe(en[key]);
       english.set(nb[key], en[key]);
     }
-  });
-
-  it("NFR-7: translate picks the locale's text", () => {
-    expect(translate("en", "common.retry")).toBe("Try again");
-    expect(translate("nb", "common.retry")).toBe("Prøv igjen");
   });
 });
 

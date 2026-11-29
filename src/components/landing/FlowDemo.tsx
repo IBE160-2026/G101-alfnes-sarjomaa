@@ -105,8 +105,8 @@ function HostPage({ s, compact }: { s: S; compact: boolean }) {
         <div className="fd-title-row">
           <div className="fd-title">{t("landing.demoTitle")}</div>
           <div className="fd-badge" data-on={s.shared}>
-            <span data-hide={s.shared}>{t("landing.demoDraft")}</span>
-            <span data-hide={!s.shared}>{t("landing.demoCollecting")}</span>
+            <span data-hide={s.shared}>{t("games.statusDraft")}</span>
+            <span data-hide={!s.shared}>{t("games.statusCollecting")}</span>
           </div>
         </div>
         <div className="fd-col">
@@ -121,7 +121,7 @@ function HostPage({ s, compact }: { s: S; compact: boolean }) {
             <Caret on={s.focus} />
           </div>
           <div className="fd-saved" data-show={s.saved}>
-            {t("landing.demoSaved")}
+            {t("collect.saved")}
           </div>
           {/* As in the app: primary while the Game is a draft, secondary once the link exists. */}
           <div
@@ -130,11 +130,11 @@ function HostPage({ s, compact }: { s: S; compact: boolean }) {
             data-variant={s.shared ? "secondary" : undefined}
             style={{ marginTop: 12 }}
           >
-            {t("landing.demoShare")}
+            {t("collect.createShared")}
           </div>
         </div>
         <div className="fd-links" data-show={s.shared}>
-          <div className="fd-links-title">{t("landing.demoCopyNow")}</div>
+          <div className="fd-links-title">{t("collect.copyNowOne")}</div>
           <div className="fd-link-row">
             <span className="fd-link">
               toppsvar.vercel.app/svar/3f9c2a71-5b8e-4d1a-9c3f-7e2b6a0d4c18#Q7mK2xVb
@@ -145,8 +145,8 @@ function HostPage({ s, compact }: { s: S; compact: boolean }) {
               data-target="copy"
             >
               <span className="fd-swap">
-                <span data-hide={s.copied}>{t("landing.demoCopy")}</span>
-                <span data-hide={!s.copied}>{t("landing.demoCopied")}</span>
+                <span data-hide={s.copied}>{t("collect.copy")}</span>
+                <span data-hide={!s.copied}>{t("collect.copied")}</span>
               </span>
             </div>
           </div>
@@ -179,15 +179,15 @@ function AnswerPhone({ s, compact }: { s: S; compact: boolean }) {
           <div className="fd-set">
             <div className="fd-legend-n">{t("landing.demoOf")}</div>
             <div className="fd-legend-q">{t("landing.demoQuestion")}</div>
-            <div className="fd-label">{t("landing.demoAnswerLabel")}</div>
+            <div className="fd-label">{t("answer.answerFirst")}</div>
             <div className="fd-field">
               {s.a}
               <Caret on={s.field && !s.sent} />
             </div>
           </div>
-          <div className="fd-button fd-full">{t("landing.demoSubmit")}</div>
+          <div className="fd-button fd-full">{t("answer.submit")}</div>
           <div className="fd-done" data-show={s.sent}>
-            {t("landing.demoDone")}
+            {t("answer.savedHeading")}
           </div>
         </div>
       </Phone>

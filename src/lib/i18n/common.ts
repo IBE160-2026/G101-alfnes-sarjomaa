@@ -21,7 +21,6 @@ export const common = dict({
     "common.serverErrorTitle": "Noe gikk galt",
     "common.retry": "Prøv igjen",
     "common.network": "Fikk ikke kontakt. Sjekk nettet og prøv igjen.",
-    "common.loading": "Laster …",
 
     "error.INVALID_INPUT": "Sjekk feltene som er merket, og prøv igjen.",
     "error.INVALID_CREDENTIALS": "Feil e-post eller passord.",
@@ -61,7 +60,6 @@ export const common = dict({
     "common.serverErrorTitle": "Something went wrong",
     "common.retry": "Try again",
     "common.network": "Couldn't connect. Check your connection and try again.",
-    "common.loading": "Loading …",
 
     "error.INVALID_INPUT": "Check the marked fields and try again.",
     "error.INVALID_CREDENTIALS": "Wrong email or password.",

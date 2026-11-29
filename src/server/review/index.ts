@@ -577,7 +577,7 @@ export function confirmBoard(
 export function createFromQuestionSet(
   hostId: string,
   input: unknown,
-  locale: Locale = "nb",
+  locale: Locale,
 ): Promise<{ id: string }> {
   return withBoundary("review", "createFromQuestionSet", async () => {
     const { title, questionSet } = validate(createFromSetSchema, input);
