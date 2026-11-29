@@ -131,7 +131,7 @@ test("FR-4: Flytt ned, Flytt opp and Slett reorder and remove with focus followi
     page.getByRole("button", { name: "Flytt ned spørsmål 1" }),
   ).toBeFocused();
   await page.reload();
-  expect(await texts(page)).toEqual(["C", "B", "A"]);
+  await expect.poll(() => texts(page)).toEqual(["C", "B", "A"]);
 
   // A destructive action reads as one: secondary-danger, not a ghost word.
   await expect(
@@ -141,14 +141,14 @@ test("FR-4: Flytt ned, Flytt opp and Slett reorder and remove with focus followi
   await expect.poll(() => texts(page)).toEqual(["C", "A"]);
   await expect(field(page, 2)).toBeFocused();
   await page.reload();
-  expect(await texts(page)).toEqual(["C", "A"]);
+  await expect.poll(() => texts(page)).toEqual(["C", "A"]);
 
   await addButton(page).click();
   await expect(field(page, 3)).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(row(page, 3).getByRole("status")).toHaveText("");
   await page.reload();
-  expect(await texts(page)).toEqual(["C", "A"]);
+  await expect.poll(() => texts(page)).toEqual(["C", "A"]);
 });
 
 test("FR-4: an aborted save shows Fikk ikke lagret. Prøv igjen. and keeps the text, and the Prøv igjen control saves it", async ({

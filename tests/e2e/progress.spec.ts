@@ -1,5 +1,6 @@
 import type { Browser, Locator } from "@playwright/test";
 import {
+  closeAndOpenReview,
   expect,
   localOnly,
   registerHost,
@@ -9,6 +10,7 @@ import {
 
 const QUESTION = "Hvem sovner først på hytta?";
 const FIXED = "Du ser bare antallet, aldri hvem som har svart.";
+const SHARED_QUESTION = "Hvem sovner først i gruppechatten?";
 
 test.use({ viewport: { width: 360, height: 740 } });
 
@@ -137,4 +139,77 @@ test("FR-8, UX-DR6, AD-17: at 360 px ProgressCount moves only on the 30 s refres
   // axe schedules its work on timers, which the paused clock would hold forever.
   await page.clock.resume();
   expect(await seriousViolations(page)).toEqual([]);
+});
+
+test("FR-5 to FR-8, FR-10, Story 8.7: one shared link sent to a group chat takes a set from each of three browsers, a device edits its own, the count shows K svar mottatt without av N, and close works", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  await registerHost(page);
+  await page.getByLabel("Navn på spillet").fill("Gruppechat");
+  await page.getByRole("button", { name: "Lag spill" }).click();
+  await expect(page.locator("h1")).toHaveText("Gruppechat");
+  await page.getByRole("button", { name: "Legg til spørsmål" }).click();
+  await page.getByLabel("Spørsmål 1", { exact: true }).fill(SHARED_QUESTION);
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("region", { name: "Spørsmål" }).getByRole("status"),
+  ).toHaveText("Lagret");
+  await expect(
+    page.getByText(
+      "En felles lenke deler du i gruppechatten, og alle svarer via den. Personlige lenker sender du til én og én.",
+    ),
+  ).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+  await page.getByRole("button", { name: "Lag felles lenke" }).click();
+  const dialog = page.getByRole("dialog", { name: "Åpne innsamlingen?" });
+  await expect(dialog).toContainText(
+    "Spørsmålene låses når du lager lenken, og kan ikke endres etterpå.",
+  );
+  await dialog.getByRole("button", { name: "Åpne innsamlingen" }).click();
+  await expect(page.locator("[data-link]")).toHaveCount(1);
+  await expect(
+    page.getByText(
+      "Del lenken bare med gruppa, for alle som har den, kan svare.",
+    ),
+  ).toBeVisible();
+  const [link] = await page.locator("[data-link]").allTextContents();
+  await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+
+  // Three phones in the group chat: one browser context each, so one edit secret each.
+  const phones = [];
+  for (const answer of ["Kari", "Ola", "Per"]) {
+    const context = await browser.newContext({ baseURL });
+    await localOnly(context);
+    const phone = await context.newPage();
+    await phone.goto(link);
+    await expect(phone.getByLabel("Svar 1", { exact: true })).toHaveValue("");
+    await phone.getByLabel("Svar 1", { exact: true }).fill(answer);
+    await phone.getByRole("button", { name: "Send inn svar" }).click();
+    await expect(
+      phone.getByRole("heading", { name: "Svarene dine er lagret." }),
+    ).toBeVisible();
+    phones.push(phone);
+  }
+  // The first phone reopens the link and gets its own set back, then changes it.
+  await phones[0].goto("/");
+  await phones[0].goto(link);
+  const own = phones[0].getByLabel("Svar 1", { exact: true });
+  await expect(own).toHaveValue("Kari");
+  await own.fill("Kari Nordmann");
+  await phones[0].getByRole("button", { name: "Lagre endringer" }).click();
+  await expect(
+    phones[0].getByRole("heading", { name: "Svarene dine er lagret." }),
+  ).toBeVisible();
+  for (const phone of phones) await phone.context().close();
+
+  await page.reload();
+  const count = page.getByRole("region", { name: "Innsamling" }).locator("p");
+  await expect(count.first()).toHaveText("3 svar mottatt");
+  await expect(page.getByText("1 av maks 50 lenker brukt.")).toBeVisible();
+
+  await closeAndOpenReview(page, new URL(page.url()).pathname);
+  await expect(page.getByText("Kari Nordmann").first()).toBeVisible();
+  await expect(page.getByText("Kari", { exact: true })).toHaveCount(0);
 });

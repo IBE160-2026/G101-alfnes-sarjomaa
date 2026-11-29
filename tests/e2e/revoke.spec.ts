@@ -11,7 +11,7 @@ import {
 const TITLE = "Hyttetur";
 const QUESTION = "Hvem sovner først på hytta?";
 const BODY =
-  "Alt som er sendt inn via den, slettes. Du får én ny lenke, som vises bare én gang.";
+  "Alle svar som er sendt inn via den, slettes. Du får én ny lenke, som vises bare én gang.";
 const ACTION = "Trekk tilbake og lag ny";
 const NETWORK = "Fikk ikke kontakt. Sjekk nettet og prøv igjen.";
 
