@@ -23,7 +23,7 @@ Play rules that hold on both views and must survive 8.6 unchanged:
 - Team setup only from *ready*: two to four Teams, names 1 to 14 characters, Scores start at zero, then the Game is *playing*. Play cannot start from any other state.
 - The room sees one Question at a time, Groups hidden with only the rank visible, the current Team and every Score. Question, labels, Counts, Team names and Scores are 48 px or more on a 1920x1080 view.
 - Never shown in play: raw Answers, discarded Groups, Groups below the Board limit, Contributor data. The Host's answer key is Board content only.
-- A click on a Group is a scored Reveal: label and Count appear and the Count goes to the current Team. A Score always equals the sum of its scored Reveals' Counts. A revealed Group is refused, enforced on the server.
+- A click on a Group is a scored Reveal: label and value appear and the value goes to the current Team. The value is the Count, or with percent scoring (Story 8.11) round(100 × Count ÷ respondents), at most 100. A Score always equals the sum of its scored Reveals' values. A revealed Group is refused, enforced on the server.
 - Undo removes only the latest Reveal on the current Question. Turns and Question changes are manual. Unscored Reveals change no Score. After the last Question the final Scores show and the Game moves to *played*.
 - Play state survives a reload, so either view can be reopened at any time and shows saved state.
 - The whole flow works with no model key and no network (FR-30, NFR-3). The Question-set source credit stays on the TV page. A Host action shows its result within 1 s (NFR-5). WCAG 2.1 AA is never cut (NFR-6). Bokmål (NFR-7).

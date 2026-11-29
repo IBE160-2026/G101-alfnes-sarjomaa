@@ -1734,7 +1734,7 @@ So that the Board says what I know about the group, also when an answer must not
 **AC3 (FR-20 · integration, e2e)**
 **Given** a Group
 **When** the Host sets its Count with "Endre antall"
-**Then** the Group shows that Count as "N (satt av deg)" and re-ranks, and setting it back to its number of people removes the mark
+**Then** the Group shows that Count as "N (justert av deg)" and re-ranks, and setting it back to its number of people removes the mark
 
 **AC4 (FR-20, AD-11 · integration)**
 **Given** Groups with Host-set Counts
@@ -1744,7 +1744,7 @@ So that the Board says what I know about the group, also when an answer must not
 **AC5 (FR-19, FR-21, AD-15 · integration, e2e)**
 **Given** Host-set and added Counts
 **When** the Board is locked and played
-**Then** the effective Count orders the Board, decides the line and is the Count the Host view and the TV page show, without "satt av deg"
+**Then** the effective Count orders the Board, decides the line and is the Count the Host view and the TV page show, without "justert av deg"
 
 ### Story 8.11: Score by count or by percent
 

@@ -25,7 +25,7 @@ ferdig spørsmålssett. Resten er lokalt, uten nøkkel.
 
 **Gjennomgangen.** Verten slår sammen, flytter, gir nytt navn og forkaster grupper. Verten kan
 også flytte en hel gruppe inn i en annen, legge til et svar med eget antall og endre antallet
-på en gruppe, og da står det «satt av deg» ved tallet. Her er to valgt. Dommeren hadde alt slått sammen «Ullsokker», «ullsokker» og «ullsokkar».
+på en gruppe, og da står det «justert av deg» ved tallet. Her er to valgt. Dommeren hadde alt slått sammen «Ullsokker», «ullsokker» og «ullsokkar».
 
 ![Gjennomgangen med to grupper valgt og valglinja nederst](docs-assets/skjermbilder/gjennomgang-valg.png)
 
@@ -161,7 +161,7 @@ Pilotdatabasen slettes når emnet er over.
     ganger fra to nettlesere, og alle som har lenken, kan svare. Del den derfor bare i gruppa.
 11. Antall som verten har satt eller lagt til i gjennomgangen, er ikke svar fra deltakerne. Et
     brett med slike tall viser altså ikke bare hva gjengen svarte. Gjennomgangen merker tallene
-    «satt av deg», men TV-en viser bare tallet. Justeringen er ett tall på gruppen og er ikke
+    «justert av deg», men TV-en viser bare tallet. Justeringen er ett tall på gruppen og er ikke
     knyttet til noe svar eller svarsett.
 
 Bakgrunn: [endringsforslaget fra 23. november](.docs/planning-artifacts/sprint-change-proposal-2026-11-23.md).

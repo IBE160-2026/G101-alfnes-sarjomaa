@@ -91,3 +91,12 @@ deferred: []
 ## Auto Run Result
 
 Status: done. See the commit for the files; gates as under Verification.
+
+## Review fixes
+
+From the three reviews of Stories 8.8 to 8.11 (`reviews/story-8-8-til-8-11-{bmad-code-review,ponytail-review,impeccable-audit}.md`), committed in `5f03688`.
+
+- **bmad 5 (FR-25 still says a Score is the sum of the Counts):** done in the docs commit "Gjennomgangsrettinger i PRD, UX, epics, spesifikasjoner og sporing (story 8.8–8.11)". The two FR-25 bullets now say "value" (the Count, or the percentage with percent scoring), marked as amended 2026-11-29, Story 8.11, and `epic-8-context.md` says the same; `./scripts/sync-brief.sh` refreshed `PRD.md`.
+- **bmad 4 (no test for an unscored tile in percent mode):** done in `55874ae`. The AC2 test reveals "Per" unscored and expects "Per 25 % uten poeng" on the TV page; the test was checked to fail with the unscored `%` removed. `SlotValue` was not reused there, because its count branch adds a screen-reader " poeng" that would read "5 poeng uten poeng".
+- **impeccable N5 (the scoring sentence reads as applying to both radios and mixes units):** done in `55874ae`. The line sits directly under the percent radio, indented to its label, and only that radio has `aria-describedby`; the wording is "Med prosent kan summen av svarene på ett spørsmål bli over 100 %, fordi hver deltaker kan gi opptil fem svar.", with a no-break space before "%". The legend stays "Poeng" (the optional rename was not needed).
+- **bmad 6 (FR IDs in test titles):** done in `55874ae`: FR-23 for AC1, FR-25 and FR-24 for AC2 and AC3, and FR-23, FR-24 in the e2e title.

@@ -77,3 +77,10 @@ deferred: []
 ## Auto Run Result
 
 Status: done. One `onChange` in `CreateGameForm.tsx`; the FR-33 e2e test adjusted to the fill and a new e2e test for AC1 to AC3.
+
+## Review fixes
+
+From the three reviews of Stories 8.8 to 8.11 (`reviews/story-8-8-til-8-11-{bmad-code-review,ponytail-review,impeccable-audit}.md`), committed in `5f03688`.
+
+- **ponytail 2, impeccable N4 (title autofill loses its chain after "Jeg skriver egne"):** done in `55874ae`. Verified first: "Hjemme", then "Jeg skriver egne", then "Mat og drikke" left the title "Hjemme", because the previous set was `""`. The title is now compared with the name of any set (`questionSets.some((s) => s.name === title)`), which also removed the `name` helper. The Story 8.8 e2e test adds the detour. A typed title that exactly equals a set's name is replaced on a switch, which the Design Notes already accept for the previous set.
+- **bmad 6 (FR ID in the test title):** done in `55874ae`; the e2e title names FR-33.

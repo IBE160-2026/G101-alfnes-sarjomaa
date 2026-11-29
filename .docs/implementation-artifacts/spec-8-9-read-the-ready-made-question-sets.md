@@ -81,3 +81,12 @@ deferred: []
 ## Auto Run Result
 
 Status: done. New page and component, a link on the create form, one e2e test.
+
+## Review fixes
+
+From the three reviews of Stories 8.8 to 8.11 (`reviews/story-8-8-til-8-11-{bmad-code-review,ponytail-review,impeccable-audit}.md`), committed in `5f03688`.
+
+- **bmad 4, ponytail 5a (no test for `/spill/sett` logged out):** done in `55874ae`. The e2e test opens `/spill/sett` before registering and expects `/logg-inn`.
+- **bmad 4 (the "no Board content" check is thin):** done in `55874ae`. Each set's region must also have no element whose whole text is a Question's first Group label (a set name, such as "Mat og drikke", is skipped, since the heading carries it).
+- **impeccable N3 (the button's position depends on the set name and jumps on failure):** done in `55874ae`. "Lag spill" now sits after each Question list, so the Host reads, then acts, and the button and its Notice sit in the same place for every set and state. Checked in the 360 px screenshot.
+- **bmad 6 (FR ID in the test title):** done in `55874ae`.
