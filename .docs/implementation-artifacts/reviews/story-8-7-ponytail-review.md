@@ -61,3 +61,17 @@ Verdict: Ship. Finding 1 is a one-line fix worth doing before the PR. Findings 2
 Lean: -38 lines possible (about 33 in repeated tests, about 5 in revoke).
 
 Not checked: the Vitest and Playwright runs (read-only review), the migration on the real Neon database, concurrent submits on a real Postgres (PGlite has one connection), and whether `PRD.md` is in sync with `prd.md` (`scripts/sync-brief.sh` was not run).
+
+## Fixes
+
+Fix round on 2026-11-29, on `epic-8-felles-lenke`. Every finding was checked against the code and tests it names before it was changed. None was rejected.
+
+| # | Finding | Result | Commit |
+|---|---|---|---|
+| 1 | Two creation buttons can run at the same time | Fixed: `if (pending) return;` first in `create()`. The idle button gets `aria-disabled` rather than `pending`, so its label stays, as the review warned. E2e test with a delayed POST. | `3f5c6a2` |
+| 2 | Duplicate integration tests | Fixed: the three blocks are gone and TRACE points to the tests that remain. | `6f6f03c` |
+| 3 | Revoke reads, then deletes | Fixed: one `delete … returning({ shared })`. The order of errors is unchanged. | `6f6f03c` |
+| 4 | Stale names and shapes in TRACE and a test comment | Fixed: `shared: false` in the shapes, `findLink` for `linkExists`. | `6e0e13b` |
+| 5 | Pilot submits fail between migration and deploy | Fixed in the spec, the manual checklist and the PR text: migrate and merge back to back at a quiet time, then check the pilot. | `6e0e13b` |
+
+Net result in `tests/` for 2: 31 lines removed from `collection.test.ts` and 7 from `anonymity.test.ts`. The new concurrency and UI tests from the other two reviews add more than that back.

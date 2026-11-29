@@ -220,3 +220,19 @@ The layers raised 30 findings: Blind Hunter 12, Edge Case Hunter 7, Verification
   - 5 is a choice the group can make in the PR description;
   - 8 is four documentation fixes;
   - 9 is deferred.
+
+## Fixes
+
+Fix round on 2026-11-29, on `epic-8-felles-lenke`. Every finding was checked against the code first. None was rejected. The spec's "Review fixes" section has the details.
+
+| # | Finding | Result | Commit |
+|---|---|---|---|
+| 1 | Deploy order | Decided: migrate on Neon and merge back to back at a quiet time, check the pilot, fix forward. The spec's note is corrected (the old text is struck through, not deleted), `tests/manual/checklist.md` says the same, and the PR text gives the steps. | `6e0e13b` |
+| 2 | Resubmits without storage add sets | Fixed with a `useRef` fallback for the edit secret, and an e2e browser with `localStorage` blocked. | `cc4f596` |
+| 3 | Two create calls at once | Fixed: `if (pending) return;` in `create()`, the idle button `aria-disabled`, and an e2e test with a delayed POST. | `3f5c6a2` |
+| 4 | No concurrent submit test | Fixed: three `Promise.all` tests. On Postgres 17 they fail without the Game row lock. | `3e41f4c` |
+| 5 | Count in the cap message | Decided: the number goes. "Spillet tar ikke imot flere svar. Si fra til den som delte lenken." | `546c9ef`, `6e0e13b` |
+| 6 | Focus after a shared link | Fixed: focus returns to "Lag felles lenke". | `1a74a60` |
+| 7 | Shared UI paths untested | Fixed: aborted shared create in *draft* and *collecting*, shared revoke in the UI, `toHaveLength(1)` in `sharedGame`. | `3e41f4c`, `1a74a60` |
+| 8 | Documents out of step | Fixed: epics.md ACs and coverage rows, the full stop, PRD §1, TRACE shapes. | `6e0e13b` |
+| 9 | Cap refusal not tested on the form | Deferred, as recommended. | — |

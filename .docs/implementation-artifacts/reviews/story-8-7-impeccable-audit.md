@@ -118,3 +118,17 @@ Noted, not findings:
 5. S4: make both link buttons secondary in *collecting*.
 6. N2: split the panel sentence, and do not relabel the personal controls.
 7. N1, N3, N4: copy and focus polish, as time allows.
+
+## Fixes
+
+Fix round on 2026-11-29, on `epic-8-felles-lenke`. None was rejected. The panel was photographed afterwards at 360 and 1280 px in *draft*, with the once-shown list for a shared link, and in *collecting*.
+
+- **M1, fixed in `3f5c6a2`.** `create()` returns while a call is pending. The idle button is `aria-disabled` and keeps its label; `pending` was not passed to it, because `Button` hides the label while pending. An e2e test delays the POST by 1.5 s and sees one POST and one list.
+- **S1, fixed in `546c9ef`.** The helper line reads "Utkastet lagres bare på denne enheten. Svarene du sender, kan du bare se og endre herfra." `EXPERIENCE.md` follows, both wireframe columns included (`6e0e13b`).
+- **S2, fixed in `546c9ef`.** The group chose to drop the number as well: "Spillet tar ikke imot flere svar. Si fra til den som delte lenken."
+- **S3, fixed in `546c9ef`.** ProgressCount adds "Spillet tar ikke imot flere svar." at 50, static, no live region.
+- **S4, fixed in `1a74a60`.** "Lag felles lenke" is primary only in *draft*.
+- **N1, fixed in `1a74a60`.** Singular copy with one link, and "Del lenken bare med gruppa. Alle som har den, kan svare."
+- **N2, fixed in `1a74a60`.** No relabel. The paragraph is split, with "Personlige lenker sender du til én og én." right above "Antall lenker" (`mt-6` above, `mt-3` below).
+- **N3, fixed in `1a74a60`.** After a shared list, focus returns to "Lag felles lenke".
+- **N4, fixed in `546c9ef`.** With an active shared link the close gate ends "Del lenken med flere, vent litt, eller slett spillet."
