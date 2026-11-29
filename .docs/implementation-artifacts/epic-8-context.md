@@ -15,6 +15,7 @@ Add the Stage 2 features on top of the finished Stage 1 loop. Done: ready-made N
 - Story 8.5: Separate TV view and host view with answer key, done
 - Story 8.6: Play needs two views: host view and TV view, implemented (spec: `.docs/implementation-artifacts/spec-8-6-play-needs-two-views-host-view-and-tv-view.md`)
 - Story 8.7: Shared Invite link for a group chat, implemented (spec: `.docs/implementation-artifacts/spec-8-7-shared-invite-link-for-a-group-chat.md`). Not a Stage 2 feature: it repairs Collection after the group-chat test of 2026-11-29, so it touches `collection`, not `play`.
+- Stories 8.8 to 8.11, from the same pilot test of 2026-11-29, implemented: 8.8 fills the Game title from a Question set, 8.9 adds the page `/spill/sett` with the sets' Questions, 8.10 lets Review move a whole Group, add an answer and set a Count (`answer_group.extra`, migration 0017), and 8.11 lets Team setup choose scoring by Count or by percent (`game.scoring`, `board_slot.respondents`, migration 0018). Both migrations are additive. Specs: `spec-8-8-…` to `spec-8-11-…` in `.docs/implementation-artifacts/`.
 
 ## Requirements & Constraints
 
