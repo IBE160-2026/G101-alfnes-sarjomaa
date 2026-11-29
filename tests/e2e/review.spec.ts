@@ -194,7 +194,7 @@ test("FR-17 (AC4), FR-19 (AC3), UX-DR10, UX-DR11, UX-DR17 (AC5), NFR-4, NFR-6: a
   expect(await seriousViolations(page)).toEqual([]);
 });
 
-test("FR-20 (AC3), UX-DR12, UX-DR18, NFR-6: ticking one Group shows the hint, two the merge button; a failed merge keeps Groups and selection with the message in the bar; the merge re-sorts the list, focuses the merged heading and announces it; Esc clears; bar controls have the white focus ring and axe is clean with the bar open; a merge from a stale tab refreshes the list and clears the selection", async ({
+test("FR-20 (AC3), UX-DR12, UX-DR18, NFR-6: ticking one Group shows the whole-Group move without the hint, two the merge button; a failed merge keeps Groups and selection with the message in the bar; the merge re-sorts the list, focuses the merged heading and announces it; Esc clears; bar controls have the white focus ring and axe is clean with the bar open; a merge from a stale tab refreshes the list and clears the selection", async ({
   page,
   browser,
   baseURL,
@@ -233,12 +233,12 @@ test("FR-20 (AC3), UX-DR12, UX-DR18, NFR-6: ticking one Group shows the hint, tw
   await expect(bar).toHaveCount(0);
   await page.setViewportSize({ width: 1280, height: 900 });
 
-  // One Group: the hint, no merge button. Per sits below the line, rank 9.
+  // One Group: the whole-Group move, no merge hint and no merge button (Story 8.10
+  // review). Per sits below the line, rank 9.
   await box("Per").check();
   await expect(bar).toContainText("1 gruppe valgt");
-  await expect(
-    bar.getByText("Velg minst to grupper for å slå sammen.", { exact: true }),
-  ).toBeVisible();
+  await expect(bar.getByLabel("Flytt til gruppe")).toBeVisible();
+  await expect(bar).not.toContainText("Velg minst to grupper");
   await expect(bar.getByRole("button", { name: /Slå sammen/ })).toHaveCount(0);
   const plain = await card("Frida").evaluate(
     (el) => el.getBoundingClientRect().height,
