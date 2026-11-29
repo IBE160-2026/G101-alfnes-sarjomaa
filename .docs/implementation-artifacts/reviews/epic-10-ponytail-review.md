@@ -83,3 +83,54 @@ Verdict: Ship. There is no bug that must be fixed first. Fix 2 before the PR (it
 Lean: -95 lines of code and tests possible (about 13 in 2, 40 in 3, 7 in 4, 18 of test lines in 6, 16 in 7), and about -770 lines of data in 6.
 
 Not checked: the e2e suite (asked not to run it), a real browser for finding 2 (the React rule is from the React docs, not reproduced), the CI Postgres job, the deployed pilot, and whether the English question and group texts read well (only their shape, length and Counts were checked, not the wording).
+
+## Second pass (final diff, before merge)
+
+Scope: `git diff origin/main...HEAD` on `epic-10-to-sprak` at `f41e390` (the PR #25 head), read fresh, with extra attention to the fix commits `bf5bded..2df7628`. Assumed load: the same as the first pass (a handful of Hosts, groups of 10 to 30 phones, one examiner, CI). Nothing was changed except this section.
+
+What this change does: The branch still adds Norwegian and English to the whole app, the one-sentence Family Feud comparison to the landing page, and English ProtoQA question sets. The fix commits since the first pass replaced the language button's Server Action with a browser-written cookie and a page refresh, made the `locale` argument required everywhere, stored the English question sets as texts only and merged them with the Norwegian file at load, made the ProtoQA credit follow the Game's language, merged the landing demo's words into the real keys, and reworded some English copy.
+
+Checked: `npm run test` gives 50 files, 870 passed, 1 skipped (first pass: 864 passed). `tsc --noEmit` and `npm run lint` are clean. I did not run the e2e suite as asked. CI on this head ran it on Node 22 and 26 and passed, and the Postgres integration job passed too.
+
+### The fixes, one by one
+
+- **Language switch** (`src/components/LanguageSwitch.tsx:L20-L25`). Correct. The cookie value is one of two constants, so nothing a user types reaches `document.cookie`. `getLocale` still validates it through `isLocale`, so a hand-edited cookie falls back to the browser language. A failed refresh cannot reach an error boundary, because no promise is thrown from the transition. The root layout reads `cookies()` on every request, so `router.refresh()` renders the new language, and the Participant e2e test proves the typed Answer survives with no reload. `src/app/locale-actions.ts` is gone and nothing in `src` or `tests` still names `setLocale`. I checked one risk specifically: `GlobalError` renders the chrome with this button, and `useRouter()` throws when no router is mounted. In Next 16.4.6 the root error boundary sits inside `AppRouterContext.Provider` (`node_modules/next/dist/client/components/app-router.js:L415-L453`), so the button works there. The unit test mocks `useRouter`, so it would not have shown a problem either way.
+- **`setLocaleOf`** (`src/lib/question-sets.ts:L46-L52`, `src/app/spill/[id]/play-page.tsx:L192-L194`). Correct for every Game that can exist today. A Game from a set is born in `ready`, and `questions.save` locks the questions after draft, so the stored text is exactly one of the file's texts. `view.question` is never empty. No text is equal in both files (I compared all 25). One unit test and one integration test (Norwegian set to an English viewer and the reverse) cover it. See finding 1 for the one weak spot, which is only in a comment.
+- **`protoqa-en.json` merged at load** (`src/lib/question-sets.ts:L20-L36`). Correct. I checked the data directly: the English file has the same 5 sets, 25 questions and every cluster of the Norwegian file, no extra keys, and 320 lines instead of 1092. A missing key would throw when the module loads, and the unit test compares the key sets exactly, so CI would catch it before a user does. The four edits that `data/protoqa/ATTRIBUTION.md` lists (r1q5, r2q6, r1q17, r2q7) are exactly the four differences between the English texts and the source file's `question.original`, so the licence note is accurate.
+- **Required `locale` parameters** (`toFailure`, `formatDate`, `fallbackNotice`, `createFromQuestionSet`, `people`, `groups`, `answers`, `groupCount`, `place`). Correct. `tsc` finds no caller without one, and the test calls that used the defaults now pass `"nb"`. `groupCount` also lost its default for `adjusted`, and its callers compile.
+- **Dictionary and key changes.** Correct. The four dead items from the first pass are gone (`common.loading`, `LOCALES`, `TOO_FEW_ANSWER_SETS_SHARED`, `QUESTION_SET_CREDIT`). All 405 keys are used: 396 appear literally in `src`, and the other nine are the `error.*` codes built as `` `error.${code}` `` (`AnswerForm.tsx:L253`, `InviteLinkView.tsx:L42`, `errors.ts:L33`). The thirteen landing demo twins now read the real keys, and no `landing.*` key is left unused. The unit test that keeps one Norwegian text on one English text still passes with the new `games.setCreditEn`.
+- **English copy against tests.** Correct. The English e2e spec builds every label with `en("key")`, so a reworded text cannot go stale in it. The only literals left are the two buttons "English" and "Norsk" and the user's own input. The Norwegian specs were not touched by the copy changes. The reworded error texts still pass through `localize`, because their Norwegian side did not change.
+
+### Must fix
+
+None.
+
+### Should fix
+
+None.
+
+### Nice to have
+
+1. **The `setLocaleOf` shortcut names the wrong trigger** (`src/lib/question-sets.ts:L46`)
+   - **What this is:** The `shortcut:` comment says to store the set's language on the Game "if a text ever reads the same in both files".
+   - **Problem:** The more likely way to break it is the opposite. A Game keeps its own copy of the question texts for up to 14 days. If someone fixes a typo in `protoqa-en.json` and deploys while an English set Game exists, that Game's texts match neither file. `setLocaleOf` then answers `"nb"`, and the TV page credit says "translated and adapted" for a Game that was only adapted. It is a small mis-credit, never a missing credit, and Norwegian Games are not affected because `"nb"` is also the fallback.
+   - **Fix:** Add "or a text in either file is edited while Games from it exist" to the comment. No code change.
+   - **If we skip it:** The next person who edits a question text does not know this reads the Game's language from the text.
+
+2. **A cookie written by the page can expire early in Safari** (`src/components/LanguageSwitch.tsx:L23`)
+   - **What this is:** The first version let the server set the cookie. The fix writes it with `document.cookie`.
+   - **Problem:** Safari limits cookies written by page scripts to 7 days (this is WebKit's tracking-prevention rule; I did not reproduce it). A Host with a Norwegian iPhone who pressed "English" sees Norwegian again after a week without visiting, and presses the button once more. Participants stay for minutes, so only a returning Host can notice it.
+   - **Fix:** None needed. Going back to a server-set cookie would bring back the failure the fix removed. If it is ever reported, note it in the README's language section.
+   - **If we skip it:** Nothing breaks. At most one extra press per week on Safari.
+
+3. **Three texts still exist three times each** (`src/lib/i18n/games.ts:L24-L25, L34`, `play.ts:L10-L11`, `review.ts:L11-L13`, `collect.ts:L19`, `answer.ts:L26`)
+   - **What this is:** "Brødsmulesti" (and "Breadcrumb"), "Vi finner ikke dette spillet" and "Feil:" each have a key in three areas. This is the part of first-pass finding 3 that was left, on purpose, because the unit test pins each triple together.
+   - **Problem:** Six keys per language that must change together.
+   - **Fix:** Three `common.*` keys instead of nine (about 12 lines in both languages). Optional.
+   - **If we skip it:** Nothing breaks. A reword is made in three places, and the unit test fails if one is missed.
+
+Verdict: Ship. Every first-pass finding is fixed or deliberately left (3, the triples), and the fixes added no bug, no new dependency and no dead code. The three notes above are a comment, a browser quirk to accept and an optional cleanup.
+
+Lean: -12 lines possible (finding 3, optional); the fix commits themselves left the branch about 470 lines smaller (mostly the English data file).
+
+Not checked: the language switch pressed on the global error screen in a real browser (no test triggers it, and I only read the router code), whether the English question and label wording is good (shape, limits and Counts only), and Safari's cookie cap (from WebKit's published behavior).
