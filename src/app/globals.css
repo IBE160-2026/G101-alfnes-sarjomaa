@@ -6,7 +6,8 @@
   --text-*: initial;
 
   --font-display:
-    "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif;
+    var(--font-bricolage), "Bricolage Grotesque Variable",
+    "Bricolage Grotesque", system-ui, sans-serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* Light surfaces */
