@@ -11,10 +11,12 @@ import {
 } from "react";
 import { startPlay } from "@/app/spill/[id]/actions";
 import { Button } from "@/components/Button";
+import { useLocale, useT } from "@/components/LocaleProvider";
 import { Notice } from "@/components/Notice";
 import { TextField } from "@/components/TextField";
-import { callAction, NETWORK } from "@/components/useFormAction";
+import { callAction } from "@/components/useFormAction";
 import { postToTv } from "@/components/usePlay";
+import { localize, type MessageKey } from "@/lib/i18n";
 import { TEAMS_MAX, TEAMS_MIN } from "@/lib/limits";
 import { teamNameSchema, type Scoring } from "@/lib/play";
 
@@ -23,14 +25,16 @@ type Row = { key: number; name: string; error?: string };
 type Failure = { started: true } | { message: string };
 
 // Story 8.11: how a revealed slot scores.
-const SCORING: [Scoring, string][] = [
-  ["count", "Antall som svarte"],
-  ["percent", "Prosent av dem som svarte"],
+const SCORING: [Scoring, MessageKey][] = [
+  ["count", "play.scoringCount"],
+  ["percent", "play.scoringPercent"],
 ];
 
 // FR-23, UX-DR22: two to four named Teams, then play starts on the server and the Host
 // goes to the Game page, which opens the Host view and the TV page.
 export function TeamSetup({ gameId }: { gameId: string }) {
+  const t = useT();
+  const locale = useLocale();
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
@@ -39,8 +43,8 @@ export function TeamSetup({ gameId }: { gameId: string }) {
   // The field (by key) or the add button to focus once the render it waits for is done.
   const focusAfter = useRef<number | "add" | null>(null);
   const [rows, setRows] = useState<Row[]>([
-    { key: 0, name: "Lag 1" },
-    { key: 1, name: "Lag 2" },
+    { key: 0, name: t("play.teamDefault", { n: 1 }) },
+    { key: 1, name: t("play.teamDefault", { n: 2 }) },
   ]);
   const [scoring, setScoring] = useState<Scoring>("count");
   const [failure, setFailure] = useState<Failure>();
@@ -65,7 +69,10 @@ export function TeamSetup({ gameId }: { gameId: string }) {
     const key = nextKey.current++;
     focusAfter.current = key;
     // From the key, not the row count, so a default name never repeats after a removal.
-    setRows((rs) => [...rs, { key, name: `Lag ${key + 1}` }]);
+    setRows((rs) => [
+      ...rs,
+      { key, name: t("play.teamDefault", { n: key + 1 }) },
+    ]);
   }
 
   function remove(key: number) {
@@ -84,7 +91,10 @@ export function TeamSetup({ gameId }: { gameId: string }) {
     if (pending) return;
     const checked = rows.map((r) => {
       const result = teamNameSchema.safeParse(r.name);
-      return { ...r, error: result.error?.issues[0].message };
+      return {
+        ...r,
+        error: result.error && localize(locale, result.error.issues[0].message),
+      };
     });
     const firstInvalid = checked.find((r) => r.error);
     setRows(checked);
@@ -115,7 +125,7 @@ export function TeamSetup({ gameId }: { gameId: string }) {
                 ? (result.fieldErrors?.teams ??
                   result.fieldErrors?.scoring ??
                   result.message)
-                : NETWORK,
+                : t("common.network"),
             },
       );
     });
@@ -123,7 +133,7 @@ export function TeamSetup({ gameId }: { gameId: string }) {
 
   return (
     <>
-      <h1 className="text-display">Hvem spiller?</h1>
+      <h1 className="text-display">{t("play.whoPlays")}</h1>
       <form ref={formRef} noValidate onSubmit={submit} className="mt-6">
         <ol className="flex max-w-md flex-col gap-4">
           {rows.map((row, i) => (
@@ -131,7 +141,7 @@ export function TeamSetup({ gameId }: { gameId: string }) {
               <TextField
                 name={`lag-${i + 1}`}
                 data-key={row.key}
-                label={`Navn på lag ${i + 1}`}
+                label={t("play.teamName", { n: i + 1 })}
                 value={row.name}
                 error={row.error}
                 autoComplete="off"
@@ -146,7 +156,10 @@ export function TeamSetup({ gameId }: { gameId: string }) {
                   className="mt-6 min-h-12"
                   onClick={() => remove(row.key)}
                 >
-                  Fjern<span className="sr-only"> lag {i + 1}</span>
+                  {t("play.removeTeam")}
+                  <span className="sr-only">
+                    {t("play.removeTeamSr", { n: i + 1 })}
+                  </span>
                 </Button>
               )}
             </li>
@@ -160,13 +173,13 @@ export function TeamSetup({ gameId }: { gameId: string }) {
             className="mt-4"
             onClick={add}
           >
-            Legg til lag
+            {t("play.addTeam")}
           </Button>
         )}
         <fieldset className="mt-8 max-w-md">
-          <legend className="text-label">Poeng</legend>
+          <legend className="text-label">{t("play.points")}</legend>
           <div className="mt-1 flex flex-col">
-            {SCORING.map(([value, label]) => (
+            {SCORING.map(([value, labelKey]) => (
               <label
                 key={value}
                 className="flex min-h-11 cursor-pointer items-center gap-3"
@@ -182,13 +195,12 @@ export function TeamSetup({ gameId }: { gameId: string }) {
                   }
                   className="size-5 shrink-0 cursor-pointer accent-primary"
                 />
-                {label}
+                {t(labelKey)}
               </label>
             ))}
             {/* Under the percent choice, which it is about; indented to its label. */}
             <p id="poeng-hjelp" className="pl-8 text-body-sm text-ink-muted">
-              Med prosent kan summen av svarene på ett spørsmål bli over
-              100&nbsp;%, fordi hver deltaker kan gi opptil fem svar.
+              {t("play.percentHelp")}
             </p>
           </div>
         </fieldset>
@@ -201,9 +213,9 @@ export function TeamSetup({ gameId }: { gameId: string }) {
           >
             {"started" in failure ? (
               <>
-                Spillet har allerede startet.{" "}
+                {t("play.alreadyStarted")}{" "}
                 <Link href={`/spill/${gameId}`} className="underline">
-                  Gå til spillet
+                  {t("play.goToGame")}
                 </Link>
               </>
             ) : (
@@ -216,9 +228,9 @@ export function TeamSetup({ gameId }: { gameId: string }) {
             type="submit"
             variant="primary"
             pending={pending}
-            pendingLabel={"Starter …"}
+            pendingLabel={t("play.starting")}
           >
-            Start spillet
+            {t("play.startGame")}
           </Button>
         </div>
       </form>

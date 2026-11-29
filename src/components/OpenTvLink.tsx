@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/components/LocaleProvider";
+
 // Opens the TV page in its own window, so it can be dragged to the TV; one window per
 // browser, reused (not reloaded) on the next click. Without script it is an ordinary new-tab link.
 export function OpenTvLink({
@@ -9,6 +11,7 @@ export function OpenTvLink({
   gameId: string;
   className: string;
 }) {
+  const t = useT();
   const href = `/spill/${gameId}/tv`;
   return (
     <a
@@ -30,7 +33,8 @@ export function OpenTvLink({
         tv.focus();
       }}
     >
-      Åpne TV-visning<span className="sr-only"> i et nytt vindu</span>
+      {t("play.openTv")}
+      <span className="sr-only">{t("play.openTvSr")}</span>
     </a>
   );
 }

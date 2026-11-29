@@ -2,12 +2,8 @@ import { unstable_rethrow } from "next/navigation";
 import { useActionState, useEffect, useRef } from "react";
 import { useT } from "@/components/LocaleProvider";
 import type { ActionResult, Failure } from "@/lib/errors";
-import { nb } from "@/lib/i18n/messages";
 
 type State = Pick<Failure, "message" | "fieldErrors"> | null;
-
-// TEMP until every caller uses t("common.network").
-export const NETWORK = nb["common.network"];
 
 // Calls an object-input Server Action. null means the request never made it (show
 // common.network); Next's login redirect still propagates.

@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
 import { DomainError, validate } from "@/lib/errors";
 import { PERMITTED } from "@/lib/game-state";
+import { nb } from "@/lib/i18n/messages";
 import { RETENTION_PLAYED_MS } from "@/lib/limits";
 import {
   nextQuestionSchema,
@@ -106,7 +107,7 @@ export function start(hostId: string, input: unknown): Promise<void> {
         const board = await review.getBoard(tx, gameId);
         if (board.some((s) => s.respondents === null))
           throw new DomainError("INVALID_INPUT", {
-            scoring: "Dette brettet ble låst før prosent fantes. Velg antall.",
+            scoring: nb["play.scoringLocked"],
           });
         await games.setScoring(tx, gameId, scoring);
       }

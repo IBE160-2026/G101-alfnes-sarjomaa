@@ -14,9 +14,10 @@ import { ScoreList } from "@/components/ScoreList";
 import { TeamSetup } from "@/components/TeamSetup";
 import { DomainError } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
-import { QUESTION_SET_CREDIT } from "@/lib/question-sets";
+import { makeT, type Locale, type MessageKey, type T } from "@/lib/i18n";
 import * as auth from "@/server/auth";
 import * as games from "@/server/games";
+import { getLocale, getT } from "@/server/locale";
 import * as play from "@/server/play";
 
 // lag: Team setup; tv: the room's Board only; vert: the Host view with the answer key
@@ -49,10 +50,10 @@ const ownedGame = cache(async (gameId: string) => {
 });
 
 // The TV and Host view titles tell the two windows apart when the Host drags or shares one.
-const TITLE_PREFIX: Record<View, string> = {
-  lag: "Lagoppsett – ",
-  tv: "TV – ",
-  vert: "Vertsvisning – ",
+const TITLE: Record<View, MessageKey> = {
+  lag: "play.titleTeamSetup",
+  tv: "play.titleTv",
+  vert: "play.titleHost",
 };
 
 // A foreign Game gets the not-found title too, so its title never leaks (AD-5).
@@ -61,10 +62,11 @@ export async function playMetadata(
   view: View,
 ): Promise<Metadata> {
   const { id } = await params;
+  const t = await getT();
   try {
-    return { title: TITLE_PREFIX[view] + (await ownedGame(id)).title };
+    return { title: t(TITLE[view], { title: (await ownedGame(id)).title }) };
   } catch (error) {
-    if (isNotFound(error)) return { title: "Vi finner ikke dette spillet" };
+    if (isNotFound(error)) return { title: t("play.notFoundTitle") };
     throw error;
   }
 }
@@ -74,6 +76,8 @@ export async function playMetadata(
 // in played, the Game page otherwise.
 export async function playPage(params: Promise<{ id: string }>, view: View) {
   const { id } = await params;
+  const locale = await getLocale();
+  const t = makeT(locale);
   let game;
   try {
     game = await ownedGame(id);
@@ -87,21 +91,21 @@ export async function playPage(params: Promise<{ id: string }>, view: View) {
     if (game.state !== "ready") redirect(`/spill/${game.id}`);
     return (
       <>
-        <LagBreadcrumb gameId={game.id} title={game.title} />
+        <LagBreadcrumb t={t} gameId={game.id} title={game.title} />
         <TeamSetup gameId={game.id} />
       </>
     );
   }
   if (game.state === "ready") {
     if (view === "vert") redirect(`/spill/${game.id}/lag`);
-    return <TvWaiting gameId={game.id} title={game.title} />;
+    return <TvWaiting t={t} gameId={game.id} title={game.title} />;
   }
   if (game.state === "played") {
     const final = await orReread(play.finalScores(game.hostId, game.id), path);
     return view === "vert" ? (
-      <HostFinal gameId={game.id} {...final} />
+      <HostFinal t={t} locale={locale} gameId={game.id} {...final} />
     ) : (
-      <FinalScores {...final} />
+      <FinalScores t={t} {...final} />
     );
   }
   if (game.state !== "playing") redirect(`/spill/${game.id}`);
@@ -113,11 +117,12 @@ export async function playPage(params: Promise<{ id: string }>, view: View) {
       />
     );
   return (
-    <Suspense fallback={<StageLoading />}>
+    <Suspense fallback={<StageLoading t={t} />}>
       <PlayStage
+        t={t}
         hostId={game.hostId}
         gameId={game.id}
-        credit={game.questionSet ? QUESTION_SET_CREDIT : undefined}
+        credit={game.questionSet ? t("games.setCredit") : undefined}
         path={path}
       />
     </Suspense>
@@ -125,16 +130,24 @@ export async function playPage(params: Promise<{ id: string }>, view: View) {
 }
 
 // The Game pages' breadcrumb, as on Review: the way back to the Game page.
-function LagBreadcrumb({ gameId, title }: { gameId: string; title: string }) {
+function LagBreadcrumb({
+  t,
+  gameId,
+  title,
+}: {
+  t: T;
+  gameId: string;
+  title: string;
+}) {
   return (
-    <nav aria-label="Brødsmulesti" className="mb-2">
+    <nav aria-label={t("play.breadcrumb")} className="mb-2">
       <ol className="flex flex-wrap items-center gap-x-2 text-body-sm">
         <li>
           <Link
             href="/spill"
             className="inline-flex min-h-11 items-center text-primary underline"
           >
-            Mine spill
+            {t("common.myGames")}
           </Link>
         </li>
         <li className="flex min-w-0 items-center gap-2">
@@ -152,7 +165,7 @@ function LagBreadcrumb({ gameId, title }: { gameId: string; title: string }) {
           <span aria-hidden="true" className="text-ink-muted">
             ›
           </span>
-          <span aria-current="page">Lagoppsett</span>
+          <span aria-current="page">{t("play.teamSetup")}</span>
         </li>
       </ol>
     </nav>
@@ -161,11 +174,13 @@ function LagBreadcrumb({ gameId, title }: { gameId: string; title: string }) {
 
 // credit: the FR-33 source credit, for a Game made from a Question set only.
 async function PlayStage({
+  t,
   hostId,
   gameId,
   credit,
   path,
 }: {
+  t: T;
   hostId: string;
   gameId: string;
   credit?: string;
@@ -173,6 +188,7 @@ async function PlayStage({
 }) {
   return (
     <PlayView
+      t={t}
       gameId={gameId}
       credit={credit}
       {...await orReread(play.load(hostId, gameId), path)}
@@ -182,24 +198,28 @@ async function PlayStage({
 
 // FR-27: the Host view's final standing, highest Score first, on the light Host page.
 function HostFinal({
+  t,
+  locale,
   gameId,
   teams,
   deleteAfter,
-}: play.FinalScores & { gameId: string }) {
+}: play.FinalScores & { t: T; locale: Locale; gameId: string }) {
   return (
     <>
       <h1 id="sluttstilling" className="text-display">
-        Sluttstilling
+        {t("play.finalScores")}
       </h1>
       {/* The answer key and its controls unmounted with the last move. */}
       <FocusOnMount id="sluttstilling" />
       <ScoreList teams={teams} />
-      <p className="mt-6">{`Spillet slettes automatisk ${formatDate(deleteAfter)}.`}</p>
+      <p className="mt-6">
+        {t("play.deletedOn", { date: formatDate(deleteAfter, locale) })}
+      </p>
       <Link
         href={`/spill/${gameId}`}
         className="mt-6 inline-flex min-h-11 items-center text-primary underline"
       >
-        Tilbake til spillet
+        {t("play.backToGame")}
       </Link>
     </>
   );
