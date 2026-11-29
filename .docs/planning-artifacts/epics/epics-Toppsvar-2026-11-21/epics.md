@@ -2,7 +2,7 @@
 title: Toppsvar Epics and Stories
 status: final
 created: 2026-11-21
-updated: 2026-11-25
+updated: 2026-11-29
 stepsCompleted: [1, 2, 3, 4]
 inputDocuments:
   - .docs/planning-artifacts/prds/prd-Toppsvar-2026-10-12/prd.md
@@ -123,7 +123,7 @@ From `DESIGN.md` (tokens, components) and `EXPERIENCE.md` (behaviour). Copy stri
 - UX-DR9: AnswerFieldset. `<fieldset>` with legend "Spørsmål N av M: {text}"; "Svar 1" and "Svar 2 (valgfritt)"; "Legg til svar" up to five (focus to the new field), "Fjern" on fields 3 to 5 with `aria-label="Fjern svar N"` (focus to the previous field); error state with error text first and `aria-invalid` on the first field.
 - UX-DR10: GroupCard. Checkbox labelled "Velg gruppen «{label}», N personer"; rank, label, Count "1 person" / "N personer"; always-visible overflow menu "Gi nytt navn", "Forkast fra brettet"; label click starts rename; selected style.
 - UX-DR11: AnswerChip. Checkbox with the Answer text; same normalised text in one Group collapses into one chip with the most common written form plus "· N svar"; chips sorted alphabetically, never by arrival or rank; chip selection and Group selection are mutually exclusive.
-- UX-DR12: SelectionBar. Sticky to the Review main pane, visible only with a selection; ≥2 Groups → "Slå sammen N grupper"; 1 Group → "Velg minst to grupper for å slå sammen."; ≥1 Answer → "Flytt til gruppe" (native `<select>` of non-discarded Groups sorted by Count as "label (N)" + "Flytt") and "Ny gruppe"; "Fjern valg" or Esc clears; selection clears on Question change.
+- UX-DR12: SelectionBar. Sticky to the Review main pane, visible only with a selection; ≥2 Groups → "Slå sammen N grupper"; 1 Group → "Flytt til gruppe" for the whole Group, or "Velg minst to grupper for å slå sammen." when it has nothing to move (amended 2026-11-29, Story 8.10); ≥1 Answer → "Flytt til gruppe" (native `<select>` of non-discarded Groups sorted by Count as "label (N)" + "Flytt") and "Ny gruppe"; "Fjern valg" or Esc clears; selection clears on Question change.
 - UX-DR13: BoardTile. Hidden `<button>` "Avslør plass N" showing only the rank (rank slot 56 px); while "Vis resten uten poeng" is on, hidden tiles get a `2px dashed stage-line` border, and while a click waits for the server the border is `2px solid stage-ink` (pending); revealed static label and Count in `stage-ink` digits on a `count-badge` (forest) pill, `min-width` 96 px, no berry anywhere on the stage; unscored dashed with "uten poeng" in its accessible name; a revealed label is never truncated: it wraps to two lines (line-height 1.05) and the row grows to 112 px; row height `clamp(80px, (696px − 8px × (n − 1)) / n, 104px)`.
 - UX-DR14: TeamScore. Team name 48 px (1 to 14 characters), Score 80 px tabular figures; the active Team is a card filled `stage-accent` (mint) with all text in `stage-on-accent` and the words "Svarer nå" at 48 px above the name, no badge and no side border; on "Sluttstilling" the winner takes the same look with "Vinner" replacing "Svarer nå" and every Score is 120 px (`tv-score-final`); Score counts up over 400 ms with digits in `stage-accent`, instant with reduced motion.
 - UX-DR15: Host chrome. Top bar (wordmark linking `/spill`, "Mine spill", "Logg ut"), breadcrumb `Mine spill › {Game title}`, no sidebar; skip link "Hopp til innhold"; landmarks; one `<h1>`; focus to `<h1>` after route change; Participant pages have no navigation; play view has no top bar.
@@ -214,8 +214,8 @@ The examiner clones the repository, runs three commands, logs in as the demo Hos
 **FRs covered:** FR-14 (README), FR-31, FR-32. **Also:** SM-1, SM-2, SM-3, NFR-1, NFR-2 (pilot, first to cut), NFR-3, NFR-5 (manual timing), NFR-6 (manual), NFR-8; AD-19, AD-20, AD-22, AD-24; UX-DR26.
 
 ### Epic 8: Stage 2 - only after SM-1 passes
-Do not start any story here until SM-1 passes in full on `main` (PRD §6.5). FR-33 comes first. Stories carry acceptance criteria only; design detail is decided when Stage 2 starts, inside AD-4, AD-13, AD-15 and AD-16. *Amended 2026-11-24:* Story 8.5 started before SM-1 passed, by the group's decision after the pilot test. *Amended 2026-11-25:* so did Story 8.6, by the group's decision after testing Story 8.5.
-**FRs covered:** FR-33, FR-22, FR-28, FR-29, and (Story 8.5) a second surface for FR-23 to FR-27, which (Story 8.6) becomes the only one.
+Do not start any story here until SM-1 passes in full on `main` (PRD §6.5). FR-33 comes first. Stories carry acceptance criteria only; design detail is decided when Stage 2 starts, inside AD-4, AD-13, AD-15 and AD-16. *Amended 2026-11-24:* Story 8.5 started before SM-1 passed, by the group's decision after the pilot test. *Amended 2026-11-25:* so did Story 8.6, by the group's decision after testing Story 8.5. *Amended 2026-11-29:* Stories 8.7 to 8.11 come from the Host's own test of the pilot.
+**FRs covered:** FR-33, FR-22, FR-28, FR-29, and (Story 8.5) a second surface for FR-23 to FR-27, which (Story 8.6) becomes the only one; (Stories 8.7 to 8.11, 2026-11-29) amendments to FR-5 to FR-9, FR-19 to FR-21, FR-23 to FR-25 and FR-33.
 
 ## Story Conventions
 
@@ -1655,6 +1655,130 @@ So that everyone can answer through it without my making and sending one link pe
 **When** three browsers submit through it and one changes its own Answer
 **Then** the Game page reads "3 svar mottatt", close works, and axe finds no serious violation on the panel
 
+### Story 8.8: Fill the Game title from a Question set
+
+As a Host,
+I want the Game's name filled in when I choose a ready-made Question set,
+So that I can create the Game without making up a title.
+
+*Added 2026-11-29, after the Host tested the pilot:* «hvis navn på spillet er tomt. Så la den autofilles når jeg velger "ferdig sets"». PRD FR-33 and EXPERIENCE.md are amended in the same change. The spec is `.docs/implementation-artifacts/spec-8-8-fill-the-game-title-from-a-question-set.md`.
+
+**Architecture:** none; a client change in the create form.
+
+**Acceptance Criteria:**
+
+**AC1 (FR-33 · e2e)**
+**Given** an empty or whitespace-only "Navn på spillet"
+**When** the Host chooses a set
+**Then** the title is the set's name, and choosing another set while the name is untouched gives the other set's name
+
+**AC2 (FR-33 · e2e)**
+**Given** a title the Host typed
+**When** a set is chosen
+**Then** the title is unchanged, and choosing "Jeg skriver egne" never changes the title
+
+**AC3 (FR-33 · e2e)**
+**Given** a filled title
+**When** the Host presses "Lag spill"
+**Then** the Game is created in *ready* with that title
+
+### Story 8.9: Read the ready-made Question sets
+
+As a Host,
+I want a page that shows every ready-made Question set with its Questions,
+So that I can read them before I choose one.
+
+*Added 2026-11-29, after the Host tested the pilot:* «Lag en egen side for å se ferdig sets sånn at man kan lese på spørsmålene før også.» PRD FR-33 and EXPERIENCE.md are amended in the same change. The spec is `.docs/implementation-artifacts/spec-8-9-read-the-ready-made-question-sets.md`.
+
+**Architecture:** AD-5 (behind login); no new server entry point. **Route:** `/spill/sett`.
+
+**Acceptance Criteria:**
+
+**AC1 (FR-33 · e2e)**
+**Given** a logged-in Host on `/spill`
+**When** they follow "Les spørsmålene i settene"
+**Then** `/spill/sett` shows every set as a region named by the set, with exactly its Questions, and the source credit
+
+**AC2 (FR-33, NFR-6 · e2e)**
+**Given** the set page
+**Then** no Group label or Count of a set's Board is shown, and axe finds no serious violation
+
+**AC3 (FR-33 · e2e)**
+**Given** the set page
+**When** the Host presses "Lag spill" for a set
+**Then** a new Game named after the set opens in *ready*
+
+### Story 8.10: Move a whole Group, add an answer and set a Count in Review
+
+As a Host,
+I want to move a one-answer Group into another Group, add an answer myself and change a Group's Count,
+So that the Board says what I know about the group, also when an answer must not be shown as written.
+
+*Added 2026-11-29, after the Host tested the pilot:* a one-answer Group could not be moved, only discarded («Men kunne ikke flytte den, bare slette den»), and «Burde også være mulig for meg å legge til tall, svaralternativ osv selv». PRD §1.1, §3, FR-19 and FR-20, the spine (AD-10, AD-11, AD-15) and EXPERIENCE.md are amended in the same change. The spec is `.docs/implementation-artifacts/spec-8-10-move-a-whole-group-add-an-answer-and-set-a-count.md`.
+
+**Architecture:** AD-11 (effective Count = distinct keys + `answer_group.extra`), AD-15 (Review writers `grouping.addGroup` and `grouping.setCount`). **Tables:** `answer_group` gains `extra`; migration `0017` (additive).
+
+**Acceptance Criteria:**
+
+**AC1 (FR-20 · integration, e2e)**
+**Given** a one-answer Group ticked alone
+**When** the Host moves it to another Group
+**Then** that Group holds the Answer under its own label, the source is gone and the Count is recomputed from distinct Contributor keys
+
+**AC2 (FR-20, FR-18 · integration, e2e)**
+**Given** a Question in Review
+**When** the Host adds an answer with a label and a Count of 1 to 999
+**Then** a Group with origin host, that label and Count and no Answers ranks by the Count, `groups_created` goes up and the reviewed mark is cleared
+**And** a bad label or Count gives the field message, and a foreign Question is `NOT_FOUND`, with nothing changed
+
+**AC3 (FR-20 · integration, e2e)**
+**Given** a Group
+**When** the Host sets its Count with "Endre antall"
+**Then** the Group shows that Count as "N (justert av deg)" and re-ranks, and setting it back to its number of people removes the mark
+
+**AC4 (FR-20, AD-11 · integration)**
+**Given** Groups with Host-set Counts
+**When** they are merged or moved
+**Then** a merge adds the adjustments up, a whole-Group move carries its adjustment to the target, a partial move keeps it on the source, and no Group is left with a Count below 1
+
+**AC5 (FR-19, FR-21, AD-15 · integration, e2e)**
+**Given** Host-set and added Counts
+**When** the Board is locked and played
+**Then** the effective Count orders the Board, decides the line and is the Count the Host view and the TV page show, without "justert av deg"
+
+### Story 8.11: Score by count or by percent
+
+As a Host,
+I want to choose whether a revealed answer scores its number of people or their share in percent,
+So that the Game can be played the way the group prefers.
+
+*Added 2026-11-29, after the Host tested the pilot:* «La det også være mulig for spill lager for å velge om poeng deles som "poeng stemt" eller "% antall"». PRD §3, FR-23, FR-25 and FR-33, the spine (AD-11, AD-15, AD-16) and EXPERIENCE.md are amended in the same change. The spec is `.docs/implementation-artifacts/spec-8-11-score-by-count-or-by-percent.md`.
+
+**Architecture:** AD-11 (a slot's value in SQL in `review.getBoard`), AD-15 (`board_slot.respondents` frozen at the lock), AD-16 (`game.scoring` saved by `play.start`). **Tables:** `game` gains `scoring`, `board_slot` gains `respondents`; migration `0018` (additive).
+
+**Acceptance Criteria:**
+
+**AC1 (FR-23 · integration, e2e)**
+**Given** Team setup
+**Then** "Poeng" offers "Antall som svarte" (checked) and "Prosent av dem som svarte", and starting saves the choice
+**And** an unknown mode, or percent on a Board locked before this story, is refused with nothing written
+
+**AC2 (FR-25, AD-11 · integration)**
+**Given** percent mode
+**Then** each slot is worth round(100 × Count ÷ respondents), at most 100, in the answer key, the Reveal, the Score and Undo, and the Score may pass 100
+
+**AC3 (FR-24 · integration, e2e)**
+**Given** percent mode
+**Then** the TV page and the Host view show slot values with "%", and Team Scores in points
+
+**AC4 (FR-33 · integration)**
+**Given** a Game from a Question set
+**Then** every slot has 100 respondents, so percent mode leaves every value equal to its Count
+
+**AC5 (FR-13, FR-21 · integration)**
+**Given** a locked Board
+**Then** each slot holds its Question's respondent count, one number per Question
+
 ## FR Coverage by Story
 
 Every Stage 1 FR maps to at least one Stage 1 story; every Stage 2 FR maps to one story in Epic 8. Story numbers below are the stories whose acceptance criteria cite the requirement.
@@ -1662,23 +1786,23 @@ Every Stage 1 FR maps to at least one Stage 1 story; every Stage 2 FR maps to on
 | FR | Stories | FR | Stories |
 |----|---------|----|---------|
 | FR-1 | 1.3, 1.4, 2.3 | FR-17 | 3.1, 4.1, 4.2, 5.1 |
-| FR-2 | 1.4 | FR-18 | 4.3 (Review counters in 5.2 to 5.4) |
-| FR-3 | 1.5, 2.3, 4.3, 6.4 | FR-19 | 5.1 |
-| FR-4 | 2.1, 2.2 | FR-20 | 5.2, 5.3, 5.4 |
-| FR-5 | 2.2, 8.7 | FR-21 | 5.4, 5.5 |
-| FR-6 | 2.3, 2.4, 2.5, 8.7 | FR-23 | 6.1, 8.5, 8.6 |
-| FR-7 | 2.4, 2.5, 8.7 | FR-24 | 6.2, 8.5, 8.6 |
-| FR-8 | 2.6, 8.7 | FR-25 | 6.2, 6.3, 8.5, 8.6 |
+| FR-2 | 1.4 | FR-18 | 4.3 (Review counters in 5.2 to 5.4, 8.10) |
+| FR-3 | 1.5, 2.3, 4.3, 6.4 | FR-19 | 5.1, 8.10 |
+| FR-4 | 2.1, 2.2 | FR-20 | 5.2, 5.3, 5.4, 8.10 |
+| FR-5 | 2.2, 8.7 | FR-21 | 5.4, 5.5, 8.10, 8.11 |
+| FR-6 | 2.3, 2.4, 2.5, 8.7 | FR-23 | 6.1, 8.5, 8.6, 8.11 |
+| FR-7 | 2.4, 2.5, 8.7 | FR-24 | 6.2, 8.5, 8.6, 8.11 |
+| FR-8 | 2.6, 8.7 | FR-25 | 6.2, 6.3, 8.5, 8.6, 8.11 |
 | FR-9 | 2.3, 2.7, 8.7 | FR-26 | 6.3, 8.5, 8.6 |
 | FR-10 | 2.3, 3.1, 8.7 | FR-27 | 6.2, 6.3, 6.4, 8.5, 8.6 |
 | FR-11 | 1.3, 2.3, 2.4, 3.2, 3.3, 6.5 | FR-30 | 6.5 |
 | FR-12 | 2.2, 2.5, 2.6, 3.3, 4.3, 5.1 | FR-31 | 7.1, 7.4 |
-| FR-13 | 3.1, 3.2, 5.5, 8.7 | FR-32 | 7.2 |
+| FR-13 | 3.1, 3.2, 5.5, 8.7, 8.11 | FR-32 | 7.2 |
 | FR-14 | 2.4, 7.4 | FR-22 *(Stage 2)* | 8.2 |
 | FR-15 | 4.1, 4.2, 4.4, 7.1 | FR-28 *(Stage 2)* | 8.3 |
-| FR-16 | 5.1, 5.3 | FR-29, FR-33 *(Stage 2)* | 8.4, 8.1 |
+| FR-16 | 5.1, 5.3 | FR-29, FR-33 *(Stage 2)* | 8.4; 8.1, 8.8, 8.9, 8.11 |
 
-**NFRs:** NFR-1 in 1.1, 7.1, 7.4; NFR-2 in 1.1 (configuration only) and 7.5; NFR-3 in 1.1 and every story with unit or integration proof; NFR-4 in 2.4, 5.1, 6.2; NFR-5 in 5.2, 6.2, 7.3 (manual); NFR-6 in 1.2, 1.3, 2.1, 2.4, 5.1, 5.5, 6.5, 7.3, 8.5, 8.6; NFR-7 in 1.2 and every screen story; NFR-8 in 1.1, 7.4.
+**NFRs:** NFR-1 in 1.1, 7.1, 7.4; NFR-2 in 1.1 (configuration only) and 7.5; NFR-3 in 1.1 and every story with unit or integration proof; NFR-4 in 2.4, 5.1, 6.2; NFR-5 in 5.2, 6.2, 7.3 (manual); NFR-6 in 1.2, 1.3, 2.1, 2.4, 5.1, 5.5, 6.5, 7.3, 8.5, 8.6, 8.9, 8.10, 8.11; NFR-7 in 1.2 and every screen story; NFR-8 in 1.1, 7.4.
 
 **Anonymity guarantees (FR-11 to FR-13, SM-3):** schema and data inspection after close (3.2) and after confirm (5.5 AC4); Host-session tests during Collection at integration and e2e level (3.3 AC1, AC2); server-output capture (3.3 AC3, 6.5 AC3); manual SM-3 audit (7.3 AC4).
 

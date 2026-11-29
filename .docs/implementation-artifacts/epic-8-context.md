@@ -15,6 +15,7 @@ Add the Stage 2 features on top of the finished Stage 1 loop. Done: ready-made N
 - Story 8.5: Separate TV view and host view with answer key, done
 - Story 8.6: Play needs two views: host view and TV view, implemented (spec: `.docs/implementation-artifacts/spec-8-6-play-needs-two-views-host-view-and-tv-view.md`)
 - Story 8.7: Shared Invite link for a group chat, implemented (spec: `.docs/implementation-artifacts/spec-8-7-shared-invite-link-for-a-group-chat.md`). Not a Stage 2 feature: it repairs Collection after the group-chat test of 2026-11-29, so it touches `collection`, not `play`.
+- Stories 8.8 to 8.11, from the same pilot test of 2026-11-29, implemented: 8.8 fills the Game title from a Question set, 8.9 adds the page `/spill/sett` with the sets' Questions, 8.10 lets Review move a whole Group, add an answer and set a Count (`answer_group.extra`, migration 0017), and 8.11 lets Team setup choose scoring by Count or by percent (`game.scoring`, `board_slot.respondents`, migration 0018). Both migrations are additive. Specs: `spec-8-8-…` to `spec-8-11-…` in `.docs/implementation-artifacts/`.
 
 ## Requirements & Constraints
 
@@ -22,7 +23,7 @@ Play rules that hold on both views and must survive 8.6 unchanged:
 - Team setup only from *ready*: two to four Teams, names 1 to 14 characters, Scores start at zero, then the Game is *playing*. Play cannot start from any other state.
 - The room sees one Question at a time, Groups hidden with only the rank visible, the current Team and every Score. Question, labels, Counts, Team names and Scores are 48 px or more on a 1920x1080 view.
 - Never shown in play: raw Answers, discarded Groups, Groups below the Board limit, Contributor data. The Host's answer key is Board content only.
-- A click on a Group is a scored Reveal: label and Count appear and the Count goes to the current Team. A Score always equals the sum of its scored Reveals' Counts. A revealed Group is refused, enforced on the server.
+- A click on a Group is a scored Reveal: label and value appear and the value goes to the current Team. The value is the Count, or with percent scoring (Story 8.11) round(100 × Count ÷ respondents), at most 100. A Score always equals the sum of its scored Reveals' values. A revealed Group is refused, enforced on the server.
 - Undo removes only the latest Reveal on the current Question. Turns and Question changes are manual. Unscored Reveals change no Score. After the last Question the final Scores show and the Game moves to *played*.
 - Play state survives a reload, so either view can be reopened at any time and shows saved state.
 - The whole flow works with no model key and no network (FR-30, NFR-3). The Question-set source credit stays on the TV page. A Host action shows its result within 1 s (NFR-5). WCAG 2.1 AA is never cut (NFR-6). Bokmål (NFR-7).

@@ -5,6 +5,7 @@ import {
 } from "@/lib/question-sets";
 import {
   expect,
+  hydrated,
   registerHost,
   seriousViolations,
   test,
@@ -12,6 +13,7 @@ import {
 } from "./fixtures";
 
 const [home] = QUESTION_SETS;
+const NBSP = "\u00a0";
 
 test("FR-33 (AC1, AC2, AC3), NFR-6: a Game from a Question set lands in Klar, plays its Board from the data and credits ProtoQA under the Question count, clear of the Question and the Teams on the TV page at 1920×1080 and 1280×720, while the Host view plays it", async ({
   page,
@@ -23,8 +25,11 @@ test("FR-33 (AC1, AC2, AC3), NFR-6: a Game from a Question set lands in Klar, pl
   expect(await seriousViolations(page)).toEqual([]);
 
   // The chosen set survives a failed submit (React 19 resets the form after the
-  // action), so the retry below takes the set path, not the draft one.
+  // action), so the retry below takes the set path, not the draft one. The set filled the
+  // empty title (Story 8.8), so it is cleared to make the submit fail.
   const title = page.getByLabel("Navn på spillet");
+  await expect(title).toHaveValue(home.name);
+  await title.fill("");
   await page.getByRole("button", { name: "Lag spill" }).click();
   await expect(title).toHaveAttribute("aria-invalid", "true");
   await expect(set).toHaveValue(home.id);
@@ -132,4 +137,127 @@ test("FR-33 (AC1, AC2, AC3), NFR-6: a Game from a Question set lands in Klar, pl
       .getByRole("region", { name: "Sluttstilling" })
       .getByText(/^Spillet slettes automatisk /),
   ).toBeVisible();
+});
+
+test("Story 8.8 (AC1, AC2, AC3), FR-33: choosing a set fills an empty title with its name, follows a later set while untouched, also after Jeg skriver egne, and never replaces what the Host typed", async ({
+  page,
+}) => {
+  const [first, second] = QUESTION_SETS;
+  await registerHost(page);
+  const set = page.getByLabel("Spørsmål", { exact: true });
+  const title = page.getByLabel("Navn på spillet");
+
+  // Whitespace counts as empty.
+  await title.fill("   ");
+  await set.selectOption({ label: first.name });
+  await expect(title).toHaveValue(first.name);
+  await set.selectOption({ label: second.name });
+  await expect(title).toHaveValue(second.name);
+  // "Jeg skriver egne" keeps the title.
+  await set.selectOption({ label: "Jeg skriver egne" });
+  await expect(title).toHaveValue(second.name);
+  // The untouched name still follows the next set after that detour.
+  await set.selectOption({ label: first.name });
+  await expect(title).toHaveValue(first.name);
+
+  await title.fill("Fredag");
+  await set.selectOption({ label: first.name });
+  await expect(title).toHaveValue("Fredag");
+
+  // The filled title creates the Game.
+  await title.fill("");
+  await set.selectOption({ label: "Jeg skriver egne" });
+  await set.selectOption({ label: first.name });
+  await page.getByRole("button", { name: "Lag spill" }).click();
+  await expect(page.locator("h1")).toHaveText(first.name);
+});
+
+test("Story 8.9 (AC1, AC2, AC3), FR-33, NFR-6: the set page is behind login, lists every set with all its Questions and the credit but no Group label or Count, and its button makes a Game named after the set", async ({
+  page,
+}) => {
+  await page.goto("/spill/sett");
+  await expect(page).toHaveURL(/\/logg-inn/);
+  await registerHost(page);
+  await page.getByRole("link", { name: "Les spørsmålene i settene" }).click();
+  await expect(page).toHaveURL("/spill/sett");
+  await expect(page).toHaveTitle(/^Ferdige sett/);
+  await expect(page.locator("h1")).toHaveText("Ferdige sett");
+  await expect(page.getByText(CREDIT, { exact: true })).toBeVisible();
+  // Exactly the Questions, so no Group label or Count (the Board) is listed. A plain text
+  // scan cannot prove it, since a set name ("Mat og drikke") is also a label.
+  for (const set of QUESTION_SETS) {
+    const section = page.getByRole("region", { name: set.name });
+    await expect(section.getByRole("listitem")).toHaveText(
+      set.questions.map((q) => q.text),
+    );
+    await expect(section).not.toContainText(
+      String(set.questions[0].groups[0].count),
+    );
+    // No element reads as a Group label (the heading may share the set's name).
+    for (const label of set.questions
+      .map((q) => q.groups[0].label)
+      .filter((l) => l !== set.name))
+      await expect(section.getByText(label, { exact: true })).toHaveCount(0);
+  }
+  expect(await seriousViolations(page)).toEqual([]);
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({
+      path: test.info().outputPath(`question-set-page-${width}.png`),
+    });
+  }
+
+  await page
+    .getByRole("button", { name: `Lag spill med «${home.name}»` })
+    .click();
+  await expect(page.locator("h1")).toHaveText(home.name);
+  await expect(page.getByText("Klar", { exact: true })).toBeVisible();
+  await expect(page.getByText("5 spørsmål er klare.")).toBeVisible();
+});
+
+test("Story 8.11 (AC1, AC3), FR-23, FR-24, NFR-6: Team setup offers Poeng; with Prosent av dem som svarte the Host view and the TV page show each slot as a percentage while the Team Score stays points", async ({
+  page,
+}) => {
+  await registerHost(page);
+  await page
+    .getByLabel("Spørsmål", { exact: true })
+    .selectOption({ label: home.name });
+  await page.getByRole("button", { name: "Lag spill" }).click();
+  await expect(page.locator("h1")).toHaveText(home.name);
+  const gamePath = new URL(page.url()).pathname;
+  await page.getByRole("link", { name: "Start spillet" }).click();
+
+  const poeng = page.getByRole("group", { name: "Poeng" });
+  await expect(poeng.getByLabel("Antall som svarte")).toBeChecked();
+  await poeng.getByLabel("Prosent av dem som svarte").check();
+  expect(await seriousViolations(page)).toEqual([]);
+  await page.screenshot({
+    path: test.info().outputPath("team-setup-scoring.png"),
+  });
+  await page.getByRole("button", { name: "Start spillet" }).click();
+  await expect(page).toHaveURL(gamePath);
+
+  // A Question set's Counts are out of 100 respondents, so the percentage is the Count.
+  const [top] = home.questions[0].groups;
+  const shown = `${top.count}${NBSP}%`;
+  await page.goto(`${gamePath}/vert`);
+  const key = page.getByRole("list", { name: "Fasit" }).getByRole("listitem");
+  await expect(key.nth(0)).toContainText(shown);
+  const tv = await page.context().newPage();
+  await tv.setViewportSize({ width: 1920, height: 1080 });
+  await tv.goto(`${gamePath}/tv`);
+  await hydrated(tv, ".stage-canvas");
+  await hydrated(page, `[aria-labelledby="fasit"]`);
+  await page.keyboard.press("1");
+  const stage = tv.locator("[data-stage]");
+  const tile = stage.locator(".stage-canvas > ol > li").nth(0);
+  await expect(tile.locator(".reveal-count")).toHaveText(shown);
+  await expect(stage.getByRole("list", { name: "Lag" })).toContainText(
+    `${top.count} poeng`,
+  );
+  await tv.screenshot({
+    path: test.info().outputPath("tv-percent.png"),
+    animations: "disabled",
+  });
+  expect(await seriousViolations(tv)).toEqual([]);
 });

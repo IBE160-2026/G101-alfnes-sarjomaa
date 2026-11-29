@@ -14,6 +14,7 @@ import {
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
 import { DomainError, validate } from "@/lib/errors";
 import { createGameSchema } from "@/lib/game";
+import type { Scoring } from "@/lib/play";
 import { canTransition, PERMITTED, type GameState } from "@/lib/game-state";
 import {
   GROUPING_LEASE_MS,
@@ -111,6 +112,7 @@ export function getOwned(
     leaseExpired: boolean;
     playedAt: Date | null;
     questionSet: string | null;
+    scoring: Scoring;
   }
 > {
   return withBoundary("games", "getOwned", async () => {
@@ -122,6 +124,7 @@ export function getOwned(
         inviteLinksIssued: game.inviteLinksIssued,
         playedAt: game.playedAt,
         questionSet: game.questionSet,
+        scoring: game.scoring,
         // DB time, as the Grouping runner compares the lease (AD-9).
         leaseExpired: sql<boolean>`coalesce(${game.groupingLeaseUntil} < now(), false)`,
       })
@@ -233,6 +236,15 @@ export async function transition(
     .returning({ playedAt: game.playedAt });
   if (!row) throw new DomainError("WRONG_STATE");
   return row;
+}
+
+// Story 8.11: the scoring mode, saved by play.start under the caller's lock.
+export async function setScoring(
+  tx: Tx,
+  gameId: string,
+  scoring: Scoring,
+): Promise<void> {
+  await tx.update(game).set({ scoring }).where(eq(game.id, gameId));
 }
 
 // The one cap check (AD-8): every link creation reserves here, under the caller's lock.

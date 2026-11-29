@@ -3,6 +3,7 @@
 import { Button } from "@/components/Button";
 import { Notice } from "@/components/Notice";
 import { OpenTvLink } from "@/components/OpenTvLink";
+import { SlotValue } from "@/components/TvBoard";
 import { SHORTCUTS, usePlay } from "@/components/usePlay";
 import type { AnswerKey } from "@/server/play";
 
@@ -15,6 +16,7 @@ export function HostPlay({
   total,
   teams,
   board,
+  percent,
   lastReveal,
 }: AnswerKey & { gameId: string }) {
   const {
@@ -76,8 +78,7 @@ export function HostPlay({
               </span>
               <span className="text-title break-words">{slot.label}</span>
               <span className="text-title tabular-nums">
-                {slot.count}
-                <span className="sr-only"> poeng</span>
+                <SlotValue value={slot.count} percent={percent} />
               </span>
               {slot.revealed ? (
                 <span

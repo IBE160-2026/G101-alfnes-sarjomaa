@@ -119,6 +119,18 @@ export async function renameGroup(
   return hostAction(review.rename, input, "gjennomgang");
 }
 
+export async function addGroup(
+  input: unknown,
+): Promise<ActionResult<review.MergeResult>> {
+  return hostAction(review.addGroup, input, "gjennomgang");
+}
+
+export async function setGroupCount(
+  input: unknown,
+): Promise<ActionResult<review.MergeResult>> {
+  return hostAction(review.setCount, input, "gjennomgang");
+}
+
 export async function discardGroup(
   input: unknown,
 ): Promise<ActionResult<review.LabelResult>> {

@@ -16,11 +16,17 @@ import { TextField } from "@/components/TextField";
 import { callAction, NETWORK } from "@/components/useFormAction";
 import { postToTv } from "@/components/usePlay";
 import { TEAMS_MAX, TEAMS_MIN } from "@/lib/limits";
-import { teamNameSchema } from "@/lib/play";
+import { teamNameSchema, type Scoring } from "@/lib/play";
 
 // key: stable across removals, so a field keeps its input and focus when a row above goes.
 type Row = { key: number; name: string; error?: string };
 type Failure = { started: true } | { message: string };
+
+// Story 8.11: how a revealed slot scores.
+const SCORING: [Scoring, string][] = [
+  ["count", "Antall som svarte"],
+  ["percent", "Prosent av dem som svarte"],
+];
 
 // FR-23, UX-DR22: two to four named Teams, then play starts on the server and the Host
 // goes to the Game page, which opens the Host view and the TV page.
@@ -36,6 +42,7 @@ export function TeamSetup({ gameId }: { gameId: string }) {
     { key: 0, name: "Lag 1" },
     { key: 1, name: "Lag 2" },
   ]);
+  const [scoring, setScoring] = useState<Scoring>("count");
   const [failure, setFailure] = useState<Failure>();
   const [pending, startTransition] = useTransition();
 
@@ -88,7 +95,7 @@ export function TeamSetup({ gameId }: { gameId: string }) {
     setFailure(undefined);
     startTransition(async () => {
       const result = await callAction(() =>
-        startPlay({ gameId, teams: rows.map((r) => r.name) }),
+        startPlay({ gameId, teams: rows.map((r) => r.name), scoring }),
       );
       if (result?.ok) {
         // A waiting TV page in this browser follows into play; RouteFocus moves focus.
@@ -105,7 +112,9 @@ export function TeamSetup({ gameId }: { gameId: string }) {
           : // No field is marked for a server INVALID_INPUT, so its reason shows here.
             {
               message: result
-                ? (result.fieldErrors?.teams ?? result.message)
+                ? (result.fieldErrors?.teams ??
+                  result.fieldErrors?.scoring ??
+                  result.message)
                 : NETWORK,
             },
       );
@@ -154,6 +163,35 @@ export function TeamSetup({ gameId }: { gameId: string }) {
             Legg til lag
           </Button>
         )}
+        <fieldset className="mt-8 max-w-md">
+          <legend className="text-label">Poeng</legend>
+          <div className="mt-1 flex flex-col">
+            {SCORING.map(([value, label]) => (
+              <label
+                key={value}
+                className="flex min-h-11 cursor-pointer items-center gap-3"
+              >
+                <input
+                  type="radio"
+                  name="scoring"
+                  value={value}
+                  checked={scoring === value}
+                  onChange={() => setScoring(value)}
+                  aria-describedby={
+                    value === "percent" ? "poeng-hjelp" : undefined
+                  }
+                  className="size-5 shrink-0 cursor-pointer accent-primary"
+                />
+                {label}
+              </label>
+            ))}
+            {/* Under the percent choice, which it is about; indented to its label. */}
+            <p id="poeng-hjelp" className="pl-8 text-body-sm text-ink-muted">
+              Med prosent kan summen av svarene på ett spørsmål bli over
+              100&nbsp;%, fordi hver deltaker kan gi opptil fem svar.
+            </p>
+          </div>
+        </fieldset>
         {failure && (
           <Notice
             tone="danger"

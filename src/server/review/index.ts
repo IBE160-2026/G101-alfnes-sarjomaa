@@ -11,9 +11,11 @@ import {
 } from "drizzle-orm";
 import { DomainError, validate } from "@/lib/errors";
 import { PERMITTED } from "@/lib/game-state";
+import { QUESTION_SET_RESPONDENTS } from "@/lib/play";
 import { createFromSetSchema, QUESTION_SETS } from "@/lib/question-sets";
 import { boardCut, rankGroups } from "@/lib/ranking";
 import {
+  addGroupSchema,
   collapseChips,
   confirmBoardSchema,
   groupRefSchema,
@@ -22,6 +24,7 @@ import {
   mostCommon,
   moveAnswersSchema,
   renameGroupSchema,
+  setCountSchema,
 } from "@/lib/review";
 import { withBoundary } from "@/server/boundary";
 import { getDb, type Db, type Tx } from "@/server/db/client";
@@ -29,6 +32,7 @@ import {
   answer,
   answerGroup,
   boardSlot,
+  game,
   groupingResult,
   question,
 } from "@/server/db/schema";
@@ -39,27 +43,38 @@ import * as questions from "@/server/questions";
 export type ReviewGroup = {
   id: string;
   label: string;
+  // The effective Count; adjusted when the Host set it or added the Group (Story 8.10).
   count: number;
+  adjusted: boolean;
+  // Distinct Contributor keys, for "Svarene gir N personer." under "Endre antall": the
+  // number an unadjusted Group already shows, so it reveals nothing new.
+  people: number;
   // ids: the chip's Answer IDs (random v4, no order signal), for moving them (FR-20).
   chips: { text: string; n: number; ids: string[] }[];
 };
 
 // One Question's Groups in Board order (AD-11), discarded ones included. Every query
 // selects aggregates or text only, never contributor_key or rank (FR-12, AD-10).
+// Story 8.10: the Count is the effective one, distinct keys + the Host's extra, and a
+// left join keeps a Host-added Group, which has no Answers.
 async function rankedGroups(db: Db | Tx, questionId: string) {
   const groups = await db
     .select({
       groupId: answerGroup.id,
       customLabel: answerGroup.customLabel,
       discarded: answerGroup.discarded,
-      count: countDistinct(answer.contributorKey),
+      extra: answerGroup.extra,
+      count:
+        sql<number>`count(distinct ${answer.contributorKey}) + ${answerGroup.extra}`.mapWith(
+          Number,
+        ),
       rank1Count:
         sql<number>`count(distinct ${answer.contributorKey}) filter (where ${answer.rank} = 1)`.mapWith(
           Number,
         ),
     })
     .from(answerGroup)
-    .innerJoin(answer, eq(answer.groupId, answerGroup.id))
+    .leftJoin(answer, eq(answer.groupId, answerGroup.id))
     .where(eq(answerGroup.questionId, questionId))
     .groupBy(answerGroup.id);
   const candidates = await db
@@ -120,6 +135,8 @@ async function groupsOf(questionId: string) {
     id: g.groupId,
     label: g.label,
     count: g.count,
+    adjusted: g.extra !== 0,
+    people: g.count - g.extra,
     chips: collapseChips(answers.filter((a) => a.groupId === g.groupId)),
   });
   const { board, below, discarded } = boardCut(ranked);
@@ -169,6 +186,7 @@ export type MergeResult = {
   groupId: string;
   label: string;
   count: number;
+  adjusted: boolean;
   position: number;
 };
 
@@ -236,6 +254,7 @@ async function placeOf(
     groupId,
     label: kept[i].label,
     count: kept[i].count,
+    adjusted: kept[i].extra !== 0,
     position: i + 1,
   };
 }
@@ -323,6 +342,56 @@ export function moveAnswers(
         await questions.setReviewed(tx, questionId, false);
       }
       return { ...(await placeOf(tx, questionId, target)), moved, created };
+    });
+  });
+}
+
+// Story 8.10: adds an answer the Host types, a Group with origin host, the label and the
+// Count as its extra and no Answers, in one transaction with groups_created and the
+// cleared reviewed mark (AD-15). The Question must be in the owned Game, else NOT_FOUND.
+export function addGroup(hostId: string, input: unknown): Promise<MergeResult> {
+  return withBoundary("review", "addGroup", async () => {
+    const { gameId, questionId, label, count } = validate(
+      addGroupSchema,
+      input,
+    );
+    const db = await getDb();
+    return db.transaction(async (tx) => {
+      await games.lockForMutation(tx, {
+        hostId,
+        gameId,
+        states: PERMITTED.editReview,
+      });
+      if (!UUID.test(questionId)) throw new DomainError("NOT_FOUND");
+      const [owned] = await tx
+        .select({ id: question.id })
+        .from(question)
+        .where(and(eq(question.id, questionId), eq(question.gameId, gameId)));
+      if (!owned) throw new DomainError("NOT_FOUND");
+      const groupId = await grouping.addGroup(tx, { questionId, label, count });
+      await games.bumpCounters(tx, gameId, { groupsCreated: 1 });
+      await questions.setReviewed(tx, questionId, false);
+      return placeOf(tx, questionId, groupId);
+    });
+  });
+}
+
+// Story 8.10: sets the Count a non-discarded Group shows (1 to 999), stored as the
+// Host's extra over its distinct keys, with edit_count and the cleared reviewed mark.
+export function setCount(hostId: string, input: unknown): Promise<MergeResult> {
+  return withBoundary("review", "setCount", async () => {
+    const { gameId, groupId, count } = validate(setCountSchema, input);
+    const db = await getDb();
+    return db.transaction(async (tx) => {
+      await games.lockForMutation(tx, {
+        hostId,
+        gameId,
+        states: PERMITTED.editReview,
+      });
+      const questionId = await ownedGroup(tx, gameId, groupId);
+      await grouping.setCount(tx, { groupId, count });
+      await questions.setReviewed(tx, questionId, false);
+      return placeOf(tx, questionId, groupId);
     });
   });
 }
@@ -472,12 +541,18 @@ export function confirmBoard(
       for (const q of all) {
         const { board } = boardCut(await rankedGroups(tx, q.id));
         if (board.length === 0) throw new DomainError("NO_GROUPS_ON_BOARD");
+        // Story 8.11: the Answer sets that answered this Question, for percent scoring.
+        const [{ respondents }] = await tx
+          .select({ respondents: countDistinct(answer.contributorKey) })
+          .from(answer)
+          .where(eq(answer.questionId, q.id));
         await tx.insert(boardSlot).values(
           board.map((g, i) => ({
             questionId: q.id,
             position: i + 1,
             label: g.label,
             count: g.count,
+            respondents,
             groupId: g.groupId,
           })),
         );
@@ -532,6 +607,7 @@ export function createFromQuestionSet(
             position: j + 1,
             label: g.label,
             count: g.count,
+            respondents: QUESTION_SET_RESPONDENTS,
           }));
         }),
       );
@@ -543,6 +619,9 @@ export function createFromQuestionSet(
 // AD-15: the locked Board of one Game, the only way play reads board_slot. Returned
 // un-awaited, so play can await the rows or use it as a subquery (`.as("board")`) for
 // the Score sum (AD-11). Takes an owner-checked gameId: it checks nothing itself.
+// Story 8.11: `count` is what the slot is worth and shows: the frozen Count, or in percent
+// mode round(100 × Count ÷ respondents), at most 100 (a Host-set Count can exceed them).
+// play.start refuses percent while a slot has no respondents.
 export function getBoard(db: Db, gameId: string) {
   return db
     .select({
@@ -550,10 +629,16 @@ export function getBoard(db: Db, gameId: string) {
       questionId: boardSlot.questionId,
       position: boardSlot.position,
       label: boardSlot.label,
-      count: boardSlot.count,
+      respondents: boardSlot.respondents,
+      count: sql<number>`case when ${game.scoring} = 'percent'
+        then least(100, round(100.0 * ${boardSlot.count} / ${boardSlot.respondents}))::int
+        else ${boardSlot.count} end`
+        .mapWith(Number)
+        .as("count"),
     })
     .from(boardSlot)
     .innerJoin(question, eq(question.id, boardSlot.questionId))
+    .innerJoin(game, eq(game.id, question.gameId))
     .where(eq(question.gameId, gameId))
     .orderBy(asc(question.position), asc(boardSlot.position));
 }

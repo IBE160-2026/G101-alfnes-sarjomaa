@@ -3,7 +3,7 @@ import { BOARD_SIZE, LABEL_MAX } from "@/lib/limits";
 
 export type RankInput = {
   groupId: string;
-  // Distinct Contributor keys (FR-15).
+  // The Count: distinct Contributor keys (FR-15) plus the Host's extra (Story 8.10).
   count: number;
   rank1Count: number;
   // Each normalised text of the Group with its distinct Contributor keys, and the

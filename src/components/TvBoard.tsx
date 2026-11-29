@@ -80,11 +80,34 @@ export function TvRefresh({ gameId }: { gameId: string }) {
 }
 
 // The TV's list: hidden tiles show only their rank.
+// A percent slot shows "38 %" (Story 8.11); a count slot reads "N poeng" to a screen reader.
+export function SlotValue({
+  value,
+  percent,
+}: {
+  value: number;
+  percent: boolean;
+}) {
+  return percent ? (
+    <>
+      {value}
+      {"\u00a0%"}
+    </>
+  ) : (
+    <>
+      {value}
+      <span className="sr-only"> poeng</span>
+    </>
+  );
+}
+
 function BoardTiles({
   board,
+  percent,
   revealing,
 }: {
   board: PlayView["board"];
+  percent: boolean;
   revealing: (id: string) => boolean;
 }) {
   const height = rowHeight(board.length);
@@ -111,13 +134,13 @@ function BoardTiles({
               </span>
               {slot.scored ? (
                 <span className="reveal-count ml-6 min-w-24 shrink-0 rounded-full bg-count-badge px-4 py-2 text-center text-tv-count tabular-nums text-stage-ink">
-                  {slot.count}
-                  <span className="sr-only"> poeng</span>
+                  <SlotValue value={slot.count} percent={percent} />
                 </span>
               ) : (
                 <span className="reveal-count ml-6 flex shrink-0 items-baseline gap-4">
                   <span className="text-tv-count tabular-nums text-stage-muted">
                     {slot.count}
+                    {percent && "\u00a0%"}
                   </span>
                   <span className="font-sans text-tv-control text-stage-muted">
                     uten poeng
@@ -154,10 +177,12 @@ function BomPanel({ miss }: { miss: number }) {
 export function TvBoard({
   gameId,
   board,
+  percent,
   version,
 }: {
   gameId: string;
   board: PlayView["board"];
+  percent: boolean;
   version: string;
 }) {
   const miss = useTvSync(gameId, version);
@@ -175,7 +200,11 @@ export function TvBoard({
 
   return (
     <>
-      <BoardTiles board={board} revealing={(id) => seen.revealing.has(id)} />
+      <BoardTiles
+        board={board}
+        percent={percent}
+        revealing={(id) => seen.revealing.has(id)}
+      />
       <BomPanel miss={miss} />
       <FullscreenKey />
     </>

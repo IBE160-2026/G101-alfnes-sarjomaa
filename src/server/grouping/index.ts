@@ -43,8 +43,39 @@ export async function insertAnswers(tx: Tx, rows: AnswerRow[]): Promise<void> {
   await tx.insert(answer).values(rows);
 }
 
+// Distinct Contributor keys of the answer_group row in scope (AD-11). Raw SQL, so the
+// outer table reference can never resolve to answer.id inside the subquery.
+const PEOPLE = sql.raw(
+  "(select count(distinct a.contributor_key) from answer a where a.group_id = answer_group.id)",
+);
+
+// Story 8.10: a Group's effective Count (keys + extra) never drops below 1. When an edit
+// would take it there, its Host-set extra gives way just enough to leave 1.
+async function keepCountPositive(tx: Tx, groupIds: string[]): Promise<void> {
+  await tx
+    .update(answerGroup)
+    .set({ extra: sql`1 - ${PEOPLE}` })
+    .where(
+      and(
+        inArray(answerGroup.id, groupIds),
+        sql`${answerGroup.extra} + ${PEOPLE} < 1`,
+      ),
+    );
+}
+
+const sumExtra = (tx: Tx, groupIds: string[]) =>
+  tx
+    .select({
+      extra: sql<number>`coalesce(sum(${answerGroup.extra}), 0)`.mapWith(
+        Number,
+      ),
+    })
+    .from(answerGroup)
+    .where(inArray(answerGroup.id, groupIds));
+
 // Review's merge (FR-20, AD-11). The caller holds the Game lock and resolved every ID in
 // one Question. Answers move before the delete, since deleting a Group cascades to its Answers.
+// The sources' Host-set extras add up on the target (Story 8.10).
 export async function mergeGroups(
   tx: Tx,
   {
@@ -53,6 +84,7 @@ export async function mergeGroups(
     label,
   }: { targetId: string; sourceIds: string[]; label: string },
 ): Promise<void> {
+  const [{ extra }] = await sumExtra(tx, sourceIds);
   await tx
     .update(answer)
     .set({ groupId: targetId })
@@ -60,14 +92,21 @@ export async function mergeGroups(
   await tx.delete(answerGroup).where(inArray(answerGroup.id, sourceIds));
   await tx
     .update(answerGroup)
-    .set({ customLabel: label, editCount: sql`${answerGroup.editCount} + 1` })
+    .set({
+      customLabel: label,
+      editCount: sql`${answerGroup.editCount} + 1`,
+      extra: sql`${answerGroup.extra} + ${extra}`,
+    })
     .where(eq(answerGroup.id, targetId));
+  await keepCountPositive(tx, [targetId]);
 }
 
 // Review's move and split (FR-20). The caller holds the Game lock and resolved every ID in
 // one non-discarded part of the Question. No targetId makes a new Group with origin host
 // (AD-12, never judge). Answers already in the target stay, so moved can be 0: then
 // nothing is written. Emptied sources are deleted only after the move (the delete cascades).
+// Story 8.10: a source keeps its extra while it keeps an Answer; an emptied source's extra
+// goes to the target with its last Answers, so moving a whole Group moves its whole Count.
 export async function moveAnswers(
   tx: Tx,
   {
@@ -96,8 +135,9 @@ export async function moveAnswers(
     .set({ groupId })
     .where(moving)
     .returning({ id: answer.id });
-  await tx
-    .delete(answerGroup)
+  const emptied = await tx
+    .select({ id: answerGroup.id })
+    .from(answerGroup)
     .where(
       and(
         inArray(answerGroup.id, sourceIds),
@@ -109,11 +149,58 @@ export async function moveAnswers(
         ),
       ),
     );
+  const gone = emptied.map((g) => g.id);
+  if (gone.length > 0) {
+    const [{ extra }] = await sumExtra(tx, gone);
+    await tx.delete(answerGroup).where(inArray(answerGroup.id, gone));
+    await tx
+      .update(answerGroup)
+      .set({ extra: sql`${answerGroup.extra} + ${extra}` })
+      .where(eq(answerGroup.id, groupId));
+  }
   await tx
     .update(answerGroup)
     .set({ editCount: sql`${answerGroup.editCount} + 1` })
     .where(inArray(answerGroup.id, [groupId, ...sourceIds]));
+  await keepCountPositive(tx, [groupId, ...sourceIds]);
   return { groupId, moved: moved.length };
+}
+
+// Story 8.10: a Host-added answer, a Group with origin host, a label, the Count as its
+// extra and no Answers. The caller holds the Game lock and resolved the Question.
+export async function addGroup(
+  tx: Tx,
+  {
+    questionId,
+    label,
+    count,
+  }: { questionId: string; label: string; count: number },
+): Promise<string> {
+  const id = randomUUID();
+  await tx.insert(answerGroup).values({
+    id,
+    questionId,
+    origin: "host",
+    customLabel: label,
+    extra: count,
+    editCount: 1,
+  });
+  return id;
+}
+
+// Story 8.10: sets the Count a Group shows, as extra = count - distinct keys. The caller
+// holds the Game lock and resolved the Group.
+export async function setCount(
+  tx: Tx,
+  { groupId, count }: { groupId: string; count: number },
+): Promise<void> {
+  await tx
+    .update(answerGroup)
+    .set({
+      extra: sql`${count} - ${PEOPLE}`,
+      editCount: sql`${answerGroup.editCount} + 1`,
+    })
+    .where(eq(answerGroup.id, groupId));
 }
 
 // Review's rename (FR-20). The caller holds the Game lock and resolved the Group.
@@ -421,7 +508,8 @@ export function usage(gameId: string) {
   });
 }
 
-// A Group's Count: distinct Contributor keys, in SQL only (AD-11).
+// Distinct Contributor keys per Group, in SQL only (AD-11). Ignores the Host's extra
+// (Story 8.10), so it is not the effective Count that ranks the Board.
 export async function countsOf(
   questionId: string,
 ): Promise<{ groupId: string; count: number }[]> {
