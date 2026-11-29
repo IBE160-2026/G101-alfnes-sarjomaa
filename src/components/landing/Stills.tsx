@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/LocaleProvider";
 import { Stage } from "@/components/stageshow/stage";
 import { StageBox } from "./StageBox";
 import "./landing.css";
@@ -10,6 +11,7 @@ import "./landing.css";
 // TV shows the merged Group at rank 2.
 
 export function ReviewStill() {
+  const t = useT();
   return (
     <StageBox className="fd-review">
       <Stage
@@ -23,16 +25,19 @@ export function ReviewStill() {
               <div className="fr-head">
                 <span className="fr-box" />
                 <span>1.</span>
-                <span>Ullsokker</span>
-                <span className="fr-count">4 personer</span>
+                <span>{t("landing.demoAnswer")}</span>
+                <span className="fr-count">
+                  {t("landing.stillPeople", { n: 4 })}
+                </span>
               </div>
               <div
                 className="fr-chips"
                 style={layout === "compact" ? { paddingLeft: 0 } : undefined}
               >
-                <span className="fr-chip">ullsokkar</span>
+                <span className="fr-chip">{t("landing.stillDialect")}</span>
                 <span className="fr-chip">
-                  Ullsokker <span className="fr-muted">· 3 svar</span>
+                  {t("landing.demoAnswer")}{" "}
+                  <span className="fr-muted">{t("landing.stillAnswers")}</span>
                 </span>
               </div>
             </div>
@@ -40,21 +45,23 @@ export function ReviewStill() {
               <div className="fr-head">
                 <span className="fr-box" data-checked="true" />
                 <span>2.</span>
-                <span>Kortstokk</span>
-                <span className="fr-count">2 personer</span>
+                <span>{t("landing.stillCards")}</span>
+                <span className="fr-count">
+                  {t("landing.stillPeople", { n: 2 })}
+                </span>
               </div>
             </div>
             <div className="fr-card" data-selected="true">
               <div className="fr-head">
                 <span className="fr-box" data-checked="true" />
                 <span>3.</span>
-                <span>Kortspill</span>
-                <span className="fr-count">1 person</span>
+                <span>{t("landing.stillCardGames")}</span>
+                <span className="fr-count">{t("landing.stillPerson")}</span>
               </div>
             </div>
             <div className="fr-selection">
-              <span>2 grupper valgt</span>
-              <span className="fd-button">Slå sammen 2 grupper</span>
+              <span>{t("landing.stillSelected")}</span>
+              <span className="fd-button">{t("landing.stillMerge")}</span>
             </div>
           </div>
         )}
@@ -63,16 +70,16 @@ export function ReviewStill() {
   );
 }
 
-const TILES: { label?: string; count?: number }[] = [
-  { label: "Ullsokker", count: 4 },
-  { label: "Kortstokk", count: 3 },
-  {},
-  {},
-  {},
-  {},
-];
-
 export function BoardStill() {
+  const t = useT();
+  const tiles: { label?: string; count?: number }[] = [
+    { label: t("landing.demoAnswer"), count: 4 },
+    { label: t("landing.stillCards"), count: 3 },
+    {},
+    {},
+    {},
+    {},
+  ];
   return (
     <StageBox className="fd-board">
       <Stage
@@ -84,9 +91,9 @@ export function BoardStill() {
         {(_s, _rect, layout) => (
           <div className="fb-tv" data-layout={layout}>
             <div>
-              <div className="fb-question">Hva tar du alltid med på hytta?</div>
+              <div className="fb-question">{t("landing.demoQuestion")}</div>
               <div className="fb-list">
-                {TILES.map((tile, i) => (
+                {tiles.map((tile, i) => (
                   <div key={i} className="fb-tile" data-revealed={!!tile.label}>
                     <span>{i + 1}</span>
                     <span>{tile.label}</span>
@@ -98,20 +105,20 @@ export function BoardStill() {
               </div>
             </div>
             <div className="fb-side">
-              <div className="fb-round">Spørsmål 1 av 5</div>
+              <div className="fb-round">{t("landing.stillRound")}</div>
               <div className="fb-team">
-                <span>Hyttegjengen</span>
+                <span>{t("landing.stillTeam1")}</span>
                 <span className="fb-score">4</span>
               </div>
               <div className="fb-team" data-active="true">
                 <span>
-                  <span className="fb-turn">Svarer nå</span>
-                  Byfolket
+                  <span className="fb-turn">{t("landing.stillTurn")}</span>
+                  {t("landing.stillTeam2")}
                 </span>
                 <span className="fb-score">3</span>
               </div>
               <div className="fb-team">
-                <span>Søskenbarna</span>
+                <span>{t("landing.stillTeam3")}</span>
                 <span className="fb-score">0</span>
               </div>
             </div>
