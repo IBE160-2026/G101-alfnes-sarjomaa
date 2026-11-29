@@ -23,8 +23,9 @@ Et oppdiktet spill, «Hyttetur 2026». Gjennomgang, låst brett og lagoppsett er
 dommeren grupperte live. Spillet på TV-en og i vertsvisningen er tatt lokalt i demomodus, med et
 ferdig spørsmålssett. Resten er lokalt, uten nøkkel.
 
-**Gjennomgangen.** Verten slår sammen, flytter, gir nytt navn og forkaster grupper. Her er to
-valgt. Dommeren hadde alt slått sammen «Ullsokker», «ullsokker» og «ullsokkar».
+**Gjennomgangen.** Verten slår sammen, flytter, gir nytt navn og forkaster grupper. Verten kan
+også flytte en hel gruppe inn i en annen, legge til et svar med eget antall og endre antallet
+på en gruppe, og da står det «satt av deg» ved tallet. Her er to valgt. Dommeren hadde alt slått sammen «Ullsokker», «ullsokker» og «ullsokkar».
 
 ![Gjennomgangen med to grupper valgt og valglinja nederst](docs-assets/skjermbilder/gjennomgang-valg.png)
 
@@ -158,6 +159,10 @@ Pilotdatabasen slettes når emnet er over.
    lese det.
 10. På en felles lenke hindres dobbeltsvar per enhet, ikke per person. Én person kan svare to
     ganger fra to nettlesere, og alle som har lenken, kan svare. Del den derfor bare i gruppa.
+11. Antall som verten har satt eller lagt til i gjennomgangen, er ikke svar fra deltakerne. Et
+    brett med slike tall viser altså ikke bare hva gjengen svarte. Gjennomgangen merker tallene
+    «satt av deg», men TV-en viser bare tallet. Justeringen er ett tall på gruppen og er ikke
+    knyttet til noe svar eller svarsett.
 
 Bakgrunn: [endringsforslaget fra 23. november](.docs/planning-artifacts/sprint-change-proposal-2026-11-23.md).
 
@@ -165,8 +170,10 @@ Bakgrunn: [endringsforslaget fra 23. november](.docs/planning-artifacts/sprint-c
 
 ## Ferdige spørsmålssett
 
-Velg et sett under «Spørsmål» når du lager spillet. Da er brettet klart med en gang, uten
-innsamling og gjennomgang (FR-33, trinn 2). Spørsmålene og tellingene kommer fra
+Velg et sett under «Spørsmål» når du lager spillet. Er navnet tomt, får spillet navnet på
+settet. Da er brettet klart med en gang, uten innsamling og gjennomgang (FR-33, trinn 2).
+Lenken «Les spørsmålene i settene» viser alle spørsmålene først, uten svarene, og hvert sett
+kan startes derfra. Spørsmålene og tellingene kommer fra
 [ProtoQA](https://github.com/iesl/protoqa-data) av ProtoQA-forfatterne (IESL, UMass Amherst),
 lisensiert under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), oversatt og
 tilpasset av oss. TV-visningen viser kilden.
@@ -182,6 +189,15 @@ tilpasset av oss. TV-visningen viser kilden.
 - **Blandet drops:** Nevn et dyr man kan lære å gjøre triks. Nevn noe som er vanskelig å gjette om en person du nettopp har møtt. Nevn en grunn til at noen går med hansker. Nevn noe folk gjør mens tannlegen undersøker dem. Nevn noe du kan finne på å ødelegge med vilje.
 
 </details>
+
+## Poeng som antall eller prosent
+
+På lagoppsettet velger verten «Poeng»: «Antall som svarte» (standard) eller «Prosent av dem som
+svarte». Med prosent er et avslørt svar verdt andelen av svarsettene som svarte på spørsmålet,
+avrundet og høyst 100, og TV-en viser for eksempel «43 %». Lagenes poeng er vanlige poeng, og
+summen på ett spørsmål kan bli over 100 fordi hver deltaker kan gi opptil fem svar. Ferdige sett
+regnes som svar fra 100 personer, så der er prosenten lik tallet. Et brett som ble låst før
+denne funksjonen kom, kan bare spilles med antall.
 
 ## Medlemmer
 
