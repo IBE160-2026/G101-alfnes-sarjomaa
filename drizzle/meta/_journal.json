@@ -127,6 +127,13 @@
       "when": 1795983620549,
       "tag": "0017_hard_legion",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795984380679,
+      "tag": "0018_skinny_night_nurse",
+      "breakpoints": true
     }
   ]
 }

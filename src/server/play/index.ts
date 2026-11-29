@@ -24,6 +24,8 @@ import * as review from "@/server/review";
 export type PlayView = {
   question: { position: number; text: string };
   total: number;
+  // Story 8.11: slot values are percentages; Team Scores stay plain points.
+  percent: boolean;
   teams: { id: string; name: string; score: number; current: boolean }[];
   // A hidden slot carries no label or Count, so the client cannot leak it (FR-24).
   board: (
@@ -91,7 +93,7 @@ function teamsWithScores(db: Db, gameId: string) {
 // transaction under the Game lock, so the owner and state checks hold to the end.
 export function start(hostId: string, input: unknown): Promise<void> {
   return withBoundary("play", "start", async () => {
-    const { gameId, teams } = validate(startPlaySchema, input);
+    const { gameId, teams, scoring } = validate(startPlaySchema, input);
     const db = await getDb();
     await db.transaction(async (tx) => {
       await games.lockForMutation(tx, {
@@ -99,6 +101,15 @@ export function start(hostId: string, input: unknown): Promise<void> {
         gameId,
         states: PERMITTED.startPlay,
       });
+      // A Board locked before Story 8.11 has no respondents to divide by.
+      if (scoring === "percent") {
+        const board = await review.getBoard(tx, gameId);
+        if (board.some((s) => s.respondents === null))
+          throw new DomainError("INVALID_INPUT", {
+            scoring: "Dette brettet ble låst før prosent fantes. Velg antall.",
+          });
+        await games.setScoring(tx, gameId, scoring);
+      }
       const rows = await tx
         .insert(team)
         .values(teams.map((name, i) => ({ gameId, name, position: i + 1 })))
@@ -123,7 +134,7 @@ export function start(hostId: string, input: unknown): Promise<void> {
 // answerKey. Reads the Board only through review.getBoard (AD-15), never answer or
 // answer_group.
 async function readPlay(hostId: string, gameId: string) {
-  const { state } = await games.getOwned(hostId, gameId);
+  const { state, scoring } = await games.getOwned(hostId, gameId);
   if (state !== "playing") throw new DomainError("WRONG_STATE");
   const db = await getDb();
   const [current] = await db
@@ -152,6 +163,7 @@ async function readPlay(hostId: string, gameId: string) {
   return {
     question: { position: current.position, text: current.text },
     total,
+    percent: scoring === "percent",
     teams: teams.map((t) => ({ ...t, current: t.id === current.teamId })),
     board: slots.map(({ id, position, label, count }) => ({
       id,

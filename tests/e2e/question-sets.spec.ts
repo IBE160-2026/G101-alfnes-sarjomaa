@@ -5,6 +5,7 @@ import {
 } from "@/lib/question-sets";
 import {
   expect,
+  hydrated,
   registerHost,
   seriousViolations,
   test,
@@ -12,6 +13,7 @@ import {
 } from "./fixtures";
 
 const [home] = QUESTION_SETS;
+const NBSP = "\u00a0";
 
 test("FR-33 (AC1, AC2, AC3), NFR-6: a Game from a Question set lands in Klar, plays its Board from the data and credits ProtoQA under the Question count, clear of the Question and the Teams on the TV page at 1920×1080 and 1280×720, while the Host view plays it", async ({
   page,
@@ -201,4 +203,51 @@ test("Story 8.9 (AC1, AC2, AC3), NFR-6: the set page lists every set with all it
   await expect(page.locator("h1")).toHaveText(home.name);
   await expect(page.getByText("Klar", { exact: true })).toBeVisible();
   await expect(page.getByText("5 spørsmål er klare.")).toBeVisible();
+});
+
+test("Story 8.11 (AC1, AC3), NFR-6: Team setup offers Poeng; with Prosent av dem som svarte the Host view and the TV page show each slot as a percentage while the Team Score stays points", async ({
+  page,
+}) => {
+  await registerHost(page);
+  await page
+    .getByLabel("Spørsmål", { exact: true })
+    .selectOption({ label: home.name });
+  await page.getByRole("button", { name: "Lag spill" }).click();
+  await expect(page.locator("h1")).toHaveText(home.name);
+  const gamePath = new URL(page.url()).pathname;
+  await page.getByRole("link", { name: "Start spillet" }).click();
+
+  const poeng = page.getByRole("group", { name: "Poeng" });
+  await expect(poeng.getByLabel("Antall som svarte")).toBeChecked();
+  await poeng.getByLabel("Prosent av dem som svarte").check();
+  expect(await seriousViolations(page)).toEqual([]);
+  await page.screenshot({
+    path: test.info().outputPath("team-setup-scoring.png"),
+  });
+  await page.getByRole("button", { name: "Start spillet" }).click();
+  await expect(page).toHaveURL(gamePath);
+
+  // A Question set's Counts are out of 100 respondents, so the percentage is the Count.
+  const [top] = home.questions[0].groups;
+  const shown = `${top.count}${NBSP}%`;
+  await page.goto(`${gamePath}/vert`);
+  const key = page.getByRole("list", { name: "Fasit" }).getByRole("listitem");
+  await expect(key.nth(0)).toContainText(shown);
+  const tv = await page.context().newPage();
+  await tv.setViewportSize({ width: 1920, height: 1080 });
+  await tv.goto(`${gamePath}/tv`);
+  await hydrated(tv, ".stage-canvas");
+  await hydrated(page, `[aria-labelledby="fasit"]`);
+  await page.keyboard.press("1");
+  const stage = tv.locator("[data-stage]");
+  const tile = stage.locator(".stage-canvas > ol > li").nth(0);
+  await expect(tile.locator(".reveal-count")).toHaveText(shown);
+  await expect(stage.getByRole("list", { name: "Lag" })).toContainText(
+    `${top.count} poeng`,
+  );
+  await tv.screenshot({
+    path: test.info().outputPath("tv-percent.png"),
+    animations: "disabled",
+  });
+  expect(await seriousViolations(tv)).toEqual([]);
 });

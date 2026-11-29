@@ -11,6 +11,7 @@ import {
 } from "drizzle-orm";
 import { DomainError, validate } from "@/lib/errors";
 import { PERMITTED } from "@/lib/game-state";
+import { QUESTION_SET_RESPONDENTS } from "@/lib/play";
 import { createFromSetSchema, QUESTION_SETS } from "@/lib/question-sets";
 import { boardCut, rankGroups } from "@/lib/ranking";
 import {
@@ -31,6 +32,7 @@ import {
   answer,
   answerGroup,
   boardSlot,
+  game,
   groupingResult,
   question,
 } from "@/server/db/schema";
@@ -535,12 +537,18 @@ export function confirmBoard(
       for (const q of all) {
         const { board } = boardCut(await rankedGroups(tx, q.id));
         if (board.length === 0) throw new DomainError("NO_GROUPS_ON_BOARD");
+        // Story 8.11: the Answer sets that answered this Question, for percent scoring.
+        const [{ respondents }] = await tx
+          .select({ respondents: countDistinct(answer.contributorKey) })
+          .from(answer)
+          .where(eq(answer.questionId, q.id));
         await tx.insert(boardSlot).values(
           board.map((g, i) => ({
             questionId: q.id,
             position: i + 1,
             label: g.label,
             count: g.count,
+            respondents,
             groupId: g.groupId,
           })),
         );
@@ -595,6 +603,7 @@ export function createFromQuestionSet(
             position: j + 1,
             label: g.label,
             count: g.count,
+            respondents: QUESTION_SET_RESPONDENTS,
           }));
         }),
       );
@@ -606,6 +615,9 @@ export function createFromQuestionSet(
 // AD-15: the locked Board of one Game, the only way play reads board_slot. Returned
 // un-awaited, so play can await the rows or use it as a subquery (`.as("board")`) for
 // the Score sum (AD-11). Takes an owner-checked gameId: it checks nothing itself.
+// Story 8.11: `count` is what the slot is worth and shows: the frozen Count, or in percent
+// mode round(100 × Count ÷ respondents), at most 100 (a Host-set Count can exceed them).
+// play.start refuses percent while a slot has no respondents.
 export function getBoard(db: Db, gameId: string) {
   return db
     .select({
@@ -613,10 +625,16 @@ export function getBoard(db: Db, gameId: string) {
       questionId: boardSlot.questionId,
       position: boardSlot.position,
       label: boardSlot.label,
-      count: boardSlot.count,
+      respondents: boardSlot.respondents,
+      count: sql<number>`case when ${game.scoring} = 'percent'
+        then least(100, round(100.0 * ${boardSlot.count} / ${boardSlot.respondents}))::int
+        else ${boardSlot.count} end`
+        .mapWith(Number)
+        .as("count"),
     })
     .from(boardSlot)
     .innerJoin(question, eq(question.id, boardSlot.questionId))
+    .innerJoin(game, eq(game.id, question.gameId))
     .where(eq(question.gameId, gameId))
     .orderBy(asc(question.position), asc(boardSlot.position));
 }

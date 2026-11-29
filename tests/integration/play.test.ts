@@ -41,6 +41,7 @@ import {
 } from "@/server/db/schema";
 import * as games from "@/server/games";
 import * as play from "@/server/play";
+import * as review from "@/server/review";
 import { cookieJar, nextCache, RedirectError } from "./next-mocks";
 import { sqlRows } from "./driver";
 
@@ -89,7 +90,8 @@ const BOARD = [
 
 // A Game in `state` with three Questions (inserted out of order, so start must sort),
 // each with its Board from BOARD (also inserted last first).
-async function gameIn(state: GameState = "ready") {
+// respondents: the Board's count per Question (Story 8.11); none, as on a Board locked before it.
+async function gameIn(state: GameState = "ready", respondents?: number) {
   const db = await getDb();
   const [{ id }] = await db
     .insert(game)
@@ -112,6 +114,7 @@ async function gameIn(state: GameState = "ready") {
           position: i + 1,
           label,
           count,
+          respondents,
         })),
       ).reverse(), // last first, so getBoard must sort
     )
@@ -248,6 +251,7 @@ describe("play.start", () => {
     expect(await play.load(hostId, id)).toEqual({
       question: { position: 1, text: QUESTIONS[0] },
       total: 3,
+      percent: false,
       teams: [
         { id: rows.teams[0].id, name: "Hyttegjengen", score: 0, current: true },
         { id: rows.teams[1].id, name: "Lag 2", score: 0, current: false },
@@ -1431,5 +1435,110 @@ describe("Sluttstilling (AC3)", () => {
     );
     // Static page text, not a status message (EXPERIENCE.md: one polite region per page).
     expect(html).not.toMatch(/role="status"[^>]*>Spillet og alle svarene/);
+  });
+});
+
+describe("Story 8.11: scoring by percent", () => {
+  const scoringOf = async (id: string) =>
+    (
+      await (
+        await getDb()
+      )
+        .select({ scoring: game.scoring })
+        .from(game)
+        .where(eq(game.id, id))
+    )[0].scoring;
+
+  it("Story 8.11 (AC1): startPlay saves percent on the Game, count is the default, an unknown mode or percent on a Board locked without respondents is INVALID_INPUT with nothing written", async () => {
+    const counted = await gameIn("ready", 8);
+    await startPlay({ gameId: counted.id, teams: ["A", "B"] });
+    expect(await scoringOf(counted.id)).toBe("count");
+    expect((await play.load(hostId, counted.id)).percent).toBe(false);
+
+    const g = await gameIn("ready", 8);
+    expect(
+      await startPlay({ gameId: g.id, teams: ["A", "B"], scoring: "share" }),
+    ).toMatchObject({
+      code: "INVALID_INPUT",
+      fieldErrors: { scoring: "Velg hvordan poengene telles." },
+    });
+    expect(
+      await startPlay({ gameId: g.id, teams: ["A", "B"], scoring: "percent" }),
+    ).toEqual({ ok: true, data: undefined });
+    expect(await scoringOf(g.id)).toBe("percent");
+    expect((await play.load(hostId, g.id)).percent).toBe(true);
+
+    const old = await gameIn();
+    expect(
+      await startPlay({
+        gameId: old.id,
+        teams: ["A", "B"],
+        scoring: "percent",
+      }),
+    ).toMatchObject({
+      code: "INVALID_INPUT",
+      fieldErrors: {
+        scoring: "Dette brettet ble låst før prosent fantes. Velg antall.",
+      },
+    });
+    const rows = await rowsOf(old.id);
+    expect([rows.state, rows.teams, await scoringOf(old.id)]).toEqual([
+      "ready",
+      [],
+      "count",
+    ]);
+  });
+
+  it("Story 8.11 (AC2), AD-11: in percent mode a slot is worth round(100 × Count ÷ respondents), at most 100; the answer key, the Reveal and the Score use it, and the Score may pass 100", async () => {
+    // Eight respondents: Kari 5 → 62.5 → 63, Ola 3 → 37.5 → 38, Per 2 → 25,
+    // Oslo 4 → 50, Bergen 1 → 12.5 → 13; Molde 6 of 4 respondents → 150 → 100.
+    const g = await gameIn("ready", 8);
+    await (
+      await getDb()
+    )
+      .update(boardSlot)
+      .set({ respondents: 4 })
+      .where(eq(boardSlot.questionId, g.questionIds[2]));
+    await play.start(hostId, {
+      gameId: g.id,
+      teams: ["A", "B"],
+      scoring: "percent",
+    });
+    const board = await review.getBoard(await getDb(), g.id);
+    expect(board.map((s) => s.count)).toEqual([63, 38, 25, 50, 13, 100]);
+    expect(
+      (await play.answerKey(hostId, g.id)).board.map((s) => s.count),
+    ).toEqual([63, 38, 25]);
+    const [kari, ola] = g.slotIds[0];
+    expect(
+      await play.reveal(hostId, {
+        gameId: g.id,
+        boardSlotId: kari,
+        scored: true,
+      }),
+    ).toMatchObject({ label: "Kari", count: 63 });
+    await play.reveal(hostId, { gameId: g.id, boardSlotId: ola, scored: true });
+    expect(await scoresOf(g.id)).toEqual([101, 0]);
+    await play.undo(hostId, { gameId: g.id, boardSlotId: ola });
+    expect(await scoresOf(g.id)).toEqual([63, 0]);
+
+    // The TV page and the Host view show the percent sign; Team Scores stay points.
+    const html = text(await tv(g.id));
+    expect(html).toContain("Kari 63 %");
+    expect(html).toContain("63 poeng");
+    expect(text(await hostView(g.id))).toContain("Kari 63 %");
+  });
+
+  it("Story 8.11 (AC1), NFR-6: Team setup offers Poeng as two radio buttons, Antall som svarte checked, with the line on sums over 100 tied to the group", async () => {
+    const { id } = await gameIn("ready", 8);
+    const html = await lag(id);
+    expect(html).toMatch(
+      /<fieldset aria-describedby="poeng-hjelp"[^>]*><legend[^>]*>Poeng<\/legend>/,
+    );
+    expect(text(html)).toContain(
+      "Antall som svarte Prosent av dem som svarte Med prosent kan svarene på ett spørsmål til sammen gi over 100 poeng",
+    );
+    expect(html).toContain('name="scoring" checked="" value="count"');
+    expect(html).toContain('name="scoring" value="percent"');
   });
 });
