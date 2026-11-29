@@ -81,12 +81,13 @@ export function CreateGameForm({
             value={questionSet}
             onChange={(event) => {
               const id = event.target.value;
-              const name = (key: string) =>
-                questionSets.find((s) => s.id === key)?.name;
-              // Story 8.8: an empty title, or the previous set's untouched name, takes the
-              // set's name; text the Host typed is never replaced.
-              const next = name(id);
-              if (next && (!title.trim() || title === name(questionSet)))
+              const next = questionSets.find((s) => s.id === id)?.name;
+              // Story 8.8: an empty title, or a set's untouched name (also after "Jeg
+              // skriver egne"), takes the set's name; typed text is never replaced.
+              if (
+                next &&
+                (!title.trim() || questionSets.some((s) => s.name === title))
+              )
                 setTitle(next);
               setQuestionSet(id);
             }}

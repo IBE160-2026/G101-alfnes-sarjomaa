@@ -163,7 +163,7 @@ export function TeamSetup({ gameId }: { gameId: string }) {
             Legg til lag
           </Button>
         )}
-        <fieldset aria-describedby="poeng-hjelp" className="mt-8 max-w-md">
+        <fieldset className="mt-8 max-w-md">
           <legend className="text-label">Poeng</legend>
           <div className="mt-1 flex flex-col">
             {SCORING.map(([value, label]) => (
@@ -177,16 +177,20 @@ export function TeamSetup({ gameId }: { gameId: string }) {
                   value={value}
                   checked={scoring === value}
                   onChange={() => setScoring(value)}
+                  aria-describedby={
+                    value === "percent" ? "poeng-hjelp" : undefined
+                  }
                   className="size-5 shrink-0 cursor-pointer accent-primary"
                 />
                 {label}
               </label>
             ))}
+            {/* Under the percent choice, which it is about; indented to its label. */}
+            <p id="poeng-hjelp" className="pl-8 text-body-sm text-ink-muted">
+              Med prosent kan summen av svarene på ett spørsmål bli over
+              100&nbsp;%, fordi hver deltaker kan gi opptil fem svar.
+            </p>
           </div>
-          <p id="poeng-hjelp" className="mt-1 text-body-sm text-ink-muted">
-            Med prosent kan svarene på ett spørsmål til sammen gi over 100
-            poeng, fordi hver deltaker kan gi opptil fem svar.
-          </p>
         </fieldset>
         {failure && (
           <Notice

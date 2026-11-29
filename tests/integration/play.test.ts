@@ -1449,7 +1449,7 @@ describe("Story 8.11: scoring by percent", () => {
         .where(eq(game.id, id))
     )[0].scoring;
 
-  it("Story 8.11 (AC1): startPlay saves percent on the Game, count is the default, an unknown mode or percent on a Board locked without respondents is INVALID_INPUT with nothing written", async () => {
+  it("Story 8.11 (AC1), FR-23: startPlay saves percent on the Game, count is the default, an unknown mode or percent on a Board locked without respondents is INVALID_INPUT with nothing written", async () => {
     const counted = await gameIn("ready", 8);
     await startPlay({ gameId: counted.id, teams: ["A", "B"] });
     expect(await scoringOf(counted.id)).toBe("count");
@@ -1489,7 +1489,7 @@ describe("Story 8.11: scoring by percent", () => {
     ]);
   });
 
-  it("Story 8.11 (AC2), AD-11: in percent mode a slot is worth round(100 × Count ÷ respondents), at most 100; the answer key, the Reveal and the Score use it, and the Score may pass 100", async () => {
+  it("Story 8.11 (AC2, AC3), FR-25, FR-24, AD-11: in percent mode a slot is worth round(100 × Count ÷ respondents), at most 100; the answer key, the Reveal and the Score use it, and the Score may pass 100", async () => {
     // Eight respondents: Kari 5 → 62.5 → 63, Ola 3 → 37.5 → 38, Per 2 → 25,
     // Oslo 4 → 50, Bergen 1 → 12.5 → 13; Molde 6 of 4 respondents → 150 → 100.
     const g = await gameIn("ready", 8);
@@ -1509,7 +1509,7 @@ describe("Story 8.11: scoring by percent", () => {
     expect(
       (await play.answerKey(hostId, g.id)).board.map((s) => s.count),
     ).toEqual([63, 38, 25]);
-    const [kari, ola] = g.slotIds[0];
+    const [kari, ola, per] = g.slotIds[0];
     expect(
       await play.reveal(hostId, {
         gameId: g.id,
@@ -1521,24 +1521,31 @@ describe("Story 8.11: scoring by percent", () => {
     expect(await scoresOf(g.id)).toEqual([101, 0]);
     await play.undo(hostId, { gameId: g.id, boardSlotId: ola });
     expect(await scoresOf(g.id)).toEqual([63, 0]);
+    // An unscored tile keeps its percent sign apart from the scored pill.
+    await play.reveal(hostId, {
+      gameId: g.id,
+      boardSlotId: per,
+      scored: false,
+    });
 
     // The TV page and the Host view show the percent sign; Team Scores stay points.
     const html = text(await tv(g.id));
     expect(html).toContain("Kari 63 %");
+    expect(html).toContain("Per 25 % uten poeng");
     expect(html).toContain("63 poeng");
     expect(text(await hostView(g.id))).toContain("Kari 63 %");
   });
 
-  it("Story 8.11 (AC1), NFR-6: Team setup offers Poeng as two radio buttons, Antall som svarte checked, with the line on sums over 100 tied to the group", async () => {
+  it("Story 8.11 (AC1), FR-23, NFR-6: Team setup offers Poeng as two radio buttons, Antall som svarte checked, with the line on sums over 100 % under the percent choice and tied to it", async () => {
     const { id } = await gameIn("ready", 8);
     const html = await lag(id);
-    expect(html).toMatch(
-      /<fieldset aria-describedby="poeng-hjelp"[^>]*><legend[^>]*>Poeng<\/legend>/,
-    );
+    expect(html).toMatch(/<fieldset[^>]*><legend[^>]*>Poeng<\/legend>/);
     expect(text(html)).toContain(
-      "Antall som svarte Prosent av dem som svarte Med prosent kan svarene på ett spørsmål til sammen gi over 100 poeng",
+      "Antall som svarte Prosent av dem som svarte Med prosent kan summen av svarene på ett spørsmål bli over 100 %",
     );
     expect(html).toContain('name="scoring" checked="" value="count"');
-    expect(html).toContain('name="scoring" value="percent"');
+    expect(html).toMatch(
+      /<input type="radio" aria-describedby="poeng-hjelp"[^>]*value="percent"/,
+    );
   });
 });

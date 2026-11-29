@@ -43,17 +43,18 @@ export default async function QuestionSetsPage() {
           aria-labelledby={`sett-${set.id}`}
           className="mt-10 border-t border-line pt-6"
         >
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
-            <h2 id={`sett-${set.id}`} className="text-heading">
-              {set.name}
-            </h2>
-            <CreateFromSet action={createGame} id={set.id} name={set.name} />
-          </div>
+          <h2 id={`sett-${set.id}`} className="text-heading">
+            {set.name}
+          </h2>
           <ol className="mt-4 flex max-w-prose list-decimal flex-col gap-2 pl-6">
             {set.questions.map((q) => (
               <li key={q.sourceId}>{q.text}</li>
             ))}
           </ol>
+          {/* After the Questions, so the Host reads, then acts, and every set's button sits alike. */}
+          <div className="mt-4">
+            <CreateFromSet action={createGame} id={set.id} name={set.name} />
+          </div>
         </section>
       ))}
     </>

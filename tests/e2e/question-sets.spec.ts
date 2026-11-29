@@ -139,7 +139,7 @@ test("FR-33 (AC1, AC2, AC3), NFR-6: a Game from a Question set lands in Klar, pl
   ).toBeVisible();
 });
 
-test("Story 8.8 (AC1, AC2, AC3): choosing a set fills an empty title with its name, follows a later set while untouched, and never replaces what the Host typed", async ({
+test("Story 8.8 (AC1, AC2, AC3), FR-33: choosing a set fills an empty title with its name, follows a later set while untouched, also after Jeg skriver egne, and never replaces what the Host typed", async ({
   page,
 }) => {
   const [first, second] = QUESTION_SETS;
@@ -156,6 +156,9 @@ test("Story 8.8 (AC1, AC2, AC3): choosing a set fills an empty title with its na
   // "Jeg skriver egne" keeps the title.
   await set.selectOption({ label: "Jeg skriver egne" });
   await expect(title).toHaveValue(second.name);
+  // The untouched name still follows the next set after that detour.
+  await set.selectOption({ label: first.name });
+  await expect(title).toHaveValue(first.name);
 
   await title.fill("Fredag");
   await set.selectOption({ label: first.name });
@@ -169,9 +172,11 @@ test("Story 8.8 (AC1, AC2, AC3): choosing a set fills an empty title with its na
   await expect(page.locator("h1")).toHaveText(first.name);
 });
 
-test("Story 8.9 (AC1, AC2, AC3), NFR-6: the set page lists every set with all its Questions and the credit but no Group label, and its button makes a Game named after the set", async ({
+test("Story 8.9 (AC1, AC2, AC3), FR-33, NFR-6: the set page is behind login, lists every set with all its Questions and the credit but no Group label or Count, and its button makes a Game named after the set", async ({
   page,
 }) => {
+  await page.goto("/spill/sett");
+  await expect(page).toHaveURL(/\/logg-inn/);
   await registerHost(page);
   await page.getByRole("link", { name: "Les spørsmålene i settene" }).click();
   await expect(page).toHaveURL("/spill/sett");
@@ -188,6 +193,11 @@ test("Story 8.9 (AC1, AC2, AC3), NFR-6: the set page lists every set with all it
     await expect(section).not.toContainText(
       String(set.questions[0].groups[0].count),
     );
+    // No element reads as a Group label (the heading may share the set's name).
+    for (const label of set.questions
+      .map((q) => q.groups[0].label)
+      .filter((l) => l !== set.name))
+      await expect(section.getByText(label, { exact: true })).toHaveCount(0);
   }
   expect(await seriousViolations(page)).toEqual([]);
   for (const width of [360, 1280]) {
@@ -205,7 +215,7 @@ test("Story 8.9 (AC1, AC2, AC3), NFR-6: the set page lists every set with all it
   await expect(page.getByText("5 spørsmål er klare.")).toBeVisible();
 });
 
-test("Story 8.11 (AC1, AC3), NFR-6: Team setup offers Poeng; with Prosent av dem som svarte the Host view and the TV page show each slot as a percentage while the Team Score stays points", async ({
+test("Story 8.11 (AC1, AC3), FR-23, FR-24, NFR-6: Team setup offers Poeng; with Prosent av dem som svarte the Host view and the TV page show each slot as a percentage while the Team Score stays points", async ({
   page,
 }) => {
   await registerHost(page);
