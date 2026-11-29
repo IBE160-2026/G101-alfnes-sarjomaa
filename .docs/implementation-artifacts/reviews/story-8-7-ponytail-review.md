@@ -75,3 +75,45 @@ Fix round on 2026-11-29, on `epic-8-felles-lenke`. Every finding was checked aga
 | 5 | Pilot submits fail between migration and deploy | Fixed in the spec, the manual checklist and the PR text: migrate and merge back to back at a quiet time, then check the pilot. | `6e0e13b` |
 
 Net result in `tests/` for 2: 31 lines removed from `collection.test.ts` and 7 from `anonymity.test.ts`. The new concurrency and UI tests from the other two reviews add more than that back.
+
+## Second pass (final diff, before PR)
+
+Scope: `git diff main...HEAD` on `epic-8-felles-lenke` at `b79ebc3`, after the fix round `3f5c6a2..07bfcf3`. A fresh read of the final code, not of the first report. Same assumed load: the pilot, a few Hosts, one group chat of 10 to 30 phones each, one examiner and CI. Nothing was changed. This section is the only edit, and it is not committed.
+
+What this change does: A Host can make one shared Invite link for a group chat, and each phone that answers through it gets its own Answer set. A Game takes at most 50 Answer sets, the count drops "av N" when a shared link is active, and revoking a shared link deletes all its sets and returns a shared replacement. The fix round added a guard against two creation buttons running at once, a fallback that keeps the edit secret while the page is open, a one-statement revoke, concurrency tests, and copy changes.
+
+I ran `npm run test`: 49 files passed, 844 tests passed, 1 skipped (845). The skip is the older `it.skipIf(onPostgres)` at `tests/integration/collection.test.ts:L1364`, not new in this branch. `npm run typecheck` and `npm run lint` are clean. The added lines hold no `.only`, `.skip`, `TODO`, `console` or `debugger` in code.
+
+Checked and found clean, one by one, for the fix commits:
+
+- **Double-create guard** (`src/components/InviteLinkPanel.tsx:L81-L83, L174-L176`). `create()` returns first when `pending` is true. Both buttons share one `useTransition`, and each click is its own browser event, so React has already re-rendered with `pending = true` before a second click arrives. The idle button gets `aria-disabled`, not `pending`, so it keeps its label. `Button` blocks only on its own `pending` prop, so a click on the `aria-disabled` button still runs `onClick`, and the guard in `create()` is what stops it. That is the right place. In the draft dialogs only one dialog is open at a time, so the guard is not needed there and does no harm. The shared button always sends `count: 1`, so the `fieldErrors.count` branch (L103-L108) cannot fire for it. At the 50-link cap the server answers `LINK_CAP_REACHED`, which is not a field error, and the failure notice shows under the right button.
+- **Failure notice per button** (L42-L43, L114-L119, L206-L208, L239-L241). `failure` carries its kind, so only one `Notice` renders at a time and the single `noticeRef` is always the right one. `beforeOpen` clears it when a dialog opens again.
+- **Edit secret fallback** (`src/components/AnswerForm.tsx:L113-L115, L226-L231`). Order is stored secret, then `secretRef`, then a new secret, and the result is written back to the ref before the call. With working storage the first submit stores the secret, so the ref and the store agree. With blocked storage the ref keeps one secret for the life of the page, so a second submit updates the same set. The token cannot change under a mounted form, because `InviteLinkView.tsx:L55` reloads the page on `hashchange`. A reload with blocked storage still gives a new secret and so a new set. That is the documented limit (README, point 10).
+- **Revoke with `delete … returning`** (`src/server/collection/index.ts:L103-L125`). The delete returns `shared`, `issueLinks` runs with that kind, and `LINK_UNKNOWN` is thrown when nothing was deleted. The cap error still comes from `issueLinks` before `LINK_UNKNOWN`. Both throws roll the transaction back, so the early delete is undone at the cap, as the old reservation was. A foreign Host still gets `NOT_FOUND` from the lock first. The delete is scoped by `gameId`, so a link of another Game is never touched. Without `noUncheckedIndexedAccess`, TypeScript types `deleted` as always set, so `deleted?.shared` and `!deleted` look odd, but both are right at runtime and lint accepts them.
+- **Submit** (L278-L308). Lock, link lookup, update, count, insert, all in one transaction. A personal link updates by `token_hash` only and still replaces from a device without the secret (FR-7). A shared link updates by `(token_hash, edit_secret_hash)`. The cap throws only on the insert path, after the update matched nothing, so nothing is written on refusal and an existing set can always change. READ COMMITTED gives each statement a fresh snapshot, so the second of two serialised submits sees the first one's row.
+- **Progress** (L139-L162). `countDistinct` for links and `count(submission.id)` for sets are right after the join multiplies rows, and `bool_or` gives `shared`. A shared link is always replaced by a shared link, so the flag cannot turn off by a revoke.
+- **Copy and counts.** `OnceLinkList` picks singular or plural from `links.length === 1`, and its effect depends on `one`, which is stable for the life of the list. `ProgressCount` shows the cap line only at exactly 50 sets, and the count is already exact from three. `TOO_FEW_ANSWER_SETS_SHARED` is used only when fewer than three sets exist. The form helper line no longer says that a second device replaces the first set on a personal link. EXPERIENCE records why (the form cannot tell the kinds apart without leaking the kind) and README point 8 carries the warning. That is a decision, not a finding.
+- **Migration and schema.** Unchanged since the first pass. The new unique index starts with `token_hash`, so it also serves the join and the cascade.
+- **PR text.** Its numbers match this run (844 passed, 1 skipped). Its other numbers (Postgres 489, e2e 108) were not re-run here.
+
+## Must fix
+
+None.
+
+## Should fix
+
+1. **The concurrency test for a shared link cannot fail when the lock is removed** (`tests/integration/collection.test.ts:L1807-L1814`; `tests/TRACE.md:L76`)
+   - **What this is:** The fix round added three tests that send submits at the same time. On PGlite (one connection) they run one after another. On the CI Postgres job they run for real, and the PR text and TRACE say they fail without the Game row lock.
+   - **Problem:** That is true for two of the three. The "two concurrent first submits on one shared link leave two sets" test sends two different new secrets (`newToken()` per call). With no lock, both updates match nothing, both inserts pass the count, and the result is still two sets, so the test passes either way. The real shared-link race is one device sending twice with the same secret, for example two tabs in one browser or a retry that overlaps. Without the lock, both inserts then use the same `(token_hash, edit_secret_hash)`, and the second one hits the unique index and fails with an internal error. With the lock, the second submit updates the first one's set. No test covers this.
+   - **Fix:** In that test, create one secret and send both submits with it. Expect both to be `ok` and `setsOf(token)` to have length 1. Rename the test to say "with the same secret leave one set". Change the TRACE sentence at L76 to say "the same on one shared link with one secret leaves one set". It is the same number of lines.
+   - **If we skip it:** Nothing breaks today, because the lock is there and the other two tests would catch its removal. A later change to the lock or the unique index would not be caught for the shared link, and the TRACE and PR text claim more than the test proves.
+
+## Nice to have
+
+None.
+
+Verdict: Ship. No code change is needed. Finding 1 is a two-line test fix and is optional before the PR.
+
+Lean: no lean findings. The fix round removed what the first pass named, and added nothing that the requirements do not need.
+
+Not checked: the Playwright e2e suite, the CI Postgres job (not run here, so the concurrency tests ran only on PGlite), the migration on the real Neon database, and whether `PRD.md` matches `prd.md` (`scripts/sync-brief.sh` was not run).
