@@ -1,10 +1,16 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import ErrorPage from "@/app/error";
 import GlobalError from "@/app/global-error";
 import SpillError from "@/app/spill/error";
 import SvarError from "@/app/svar/error";
+
+// The language switch in the chrome asks for the router, which a static render has not mounted.
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ refresh() {} }),
+}));
 
 const SENTENCE = "Noe gikk galt hos oss. Prøv igjen om litt.";
 const render = (Page: typeof ErrorPage) =>

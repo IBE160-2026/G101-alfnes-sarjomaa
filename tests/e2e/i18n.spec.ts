@@ -1,10 +1,12 @@
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { translate, type MessageKey, type Vars } from "@/lib/i18n";
 import {
+  collectingGame,
   expect,
   hydrated,
   localOnly,
   PASSWORD,
+  registerHost,
   seriousViolations,
   test,
   uniqueEmail,
@@ -78,6 +80,51 @@ test('Story 10.1 (AC2, AC5): the switch on the landing page turns it English wit
   await toNorwegian.click();
   await expect(page.locator("h1")).toHaveText("Logg inn");
   await expect(page.locator("html")).toHaveAttribute("lang", "nb");
+});
+
+test("Story 10.1 (AC2): the switch in the Host chrome turns My games English and back", async ({
+  page,
+}) => {
+  await registerHost(page);
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: "English" })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(
+    page.getByRole("link", { name: en("common.myGames") }),
+  ).toBeVisible();
+  await page.getByRole("banner").getByRole("button", { name: "Norsk" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "nb");
+  await expect(page.getByRole("link", { name: "Mine spill" })).toBeVisible();
+});
+
+test("Story 10.1 (AC2): the switch in the Participant chrome keeps an unsent Answer and the page", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const { links } = await collectingGame(page);
+  const context = await browser.newContext({ baseURL });
+  await localOnly(context);
+  const phone = await context.newPage();
+  await phone.goto(links[0]);
+  await phone.getByLabel("Svar 1", { exact: true }).fill("Jonas");
+  // A marker on window shows the page was refreshed in place, not reloaded, so the field
+  // keeps its text by itself and not through the stored draft.
+  await phone.evaluate(() => ((window as { kept?: boolean }).kept = true));
+  await phone
+    .getByRole("banner")
+    .getByRole("button", { name: "English" })
+    .click();
+  await expect(phone.locator("html")).toHaveAttribute("lang", "en");
+  await expect(
+    phone.getByLabel(en("answer.answerFirst"), { exact: true }),
+  ).toHaveValue("Jonas");
+  expect(await phone.evaluate(() => (window as { kept?: boolean }).kept)).toBe(
+    true,
+  );
+  await context.close();
 });
 
 test.describe("with an English browser", () => {
