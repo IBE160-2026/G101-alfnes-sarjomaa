@@ -64,6 +64,8 @@ test('Story 10.1 (AC2, AC5): the switch on the landing page turns it English wit
   await expect(page.locator("footer")).toContainText(
     en("landing.notAffiliated"),
   );
+  // Story 9.2 AC1 in English: the hero and the footer, nowhere else.
+  await expect(page.getByText(/family feud/i)).toHaveCount(2);
   expect(await seriousViolations(page)).toEqual([]);
   await page.setViewportSize({ width: 320, height: 800 });
   expect(await pastRightEdge(page)).toEqual([]);

@@ -132,7 +132,7 @@ type NoticeQuestion = {
 const NO_RULING = new Set(["NO_KEY", "NO_STORED_RULING"]);
 const LISTS: Record<Locale, Intl.ListFormat> = {
   nb: new Intl.ListFormat("nb", { type: "conjunction" }),
-  en: new Intl.ListFormat("en", { type: "conjunction" }),
+  en: new Intl.ListFormat("en-GB", { type: "conjunction" }),
 };
 
 // The warning Notice's text, or null when no fallback Question is left unreviewed.

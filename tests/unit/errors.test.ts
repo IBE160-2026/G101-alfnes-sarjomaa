@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { DomainError, MESSAGES, toFailure, validate } from "@/lib/errors";
+import { en, nb } from "@/lib/i18n/messages";
 
 describe("errors", () => {
   it("FR-1, AD-4: NOT_FOUND and WRONG_STATE have their exact bokmål messages", () => {
@@ -45,6 +46,20 @@ describe("errors", () => {
       ok: false,
       code: "INVALID_CREDENTIALS",
       message: "Feil e-post eller passord.",
+    });
+  });
+
+  it("NFR-7 (Story 10.1): toFailure gives the message and every field error in English for an English viewer", () => {
+    expect(
+      toFailure(
+        new DomainError("INVALID_INPUT", { title: nb["games.titleLength"] }),
+        "en",
+      ),
+    ).toEqual({
+      ok: false,
+      code: "INVALID_INPUT",
+      message: en["error.INVALID_INPUT"],
+      fieldErrors: { title: en["games.titleLength"] },
     });
   });
 

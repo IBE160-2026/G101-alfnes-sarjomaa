@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { groupCount, place } from "@/lib/format";
-import { makeT } from "@/lib/i18n";
+import { makeT, translate } from "@/lib/i18n";
 import { ANSWERS_PER_QUESTION_MAX, INVITE_LINKS_MAX } from "@/lib/limits";
 import {
   collapseChips,
@@ -125,6 +125,16 @@ describe("fallbackNotice", () => {
     ).toBe(
       "Det finnes ingen lagret avgjørelse for spørsmål 1, så det starter med én gruppe per ulikt svar. Dommeren fikk ikke gruppert spørsmål 4 og 7. De starter med én gruppe per ulikt svar.",
     );
+  });
+
+  it("NFR-7 (Story 10.1): in English the Notice joins its list in British English, without a serial comma", () => {
+    expect(
+      fallbackNotice(
+        [q(1, "TIMEOUT"), q(2, "ERROR"), q(3, "ERROR")],
+        false,
+        "en",
+      ),
+    ).toBe(translate("en", "review.failedMany", { names: "1, 2 and 3" }));
   });
 
   it("FR-17 (AC4): the Notice stays while any fallback Question is unreviewed and goes once all are reviewed", () => {
