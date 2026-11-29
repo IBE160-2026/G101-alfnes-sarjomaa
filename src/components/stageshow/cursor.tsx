@@ -1,18 +1,6 @@
 /* From Stageshow (benjitaylor/skills on GitHub, commit 299140f), MIT, Copyright (c) 2026 Benji Taylor. See LICENSE. */
 import type { ReactNode, Ref } from "react";
-import {
-  MacCrosshair,
-  MacGrab,
-  MacIbeam,
-  MacOpenHand,
-  MacPointer,
-  MacPointingHand,
-  MacResizeEW,
-  MacResizeNESW,
-  MacResizeNS,
-  MacResizeNWSE,
-  MacWait,
-} from "./cursors";
+import { MacIbeam, MacPointer, MacPointingHand } from "./cursors";
 import type { Point } from "./measure";
 import "./cursor.css";
 
@@ -46,33 +34,18 @@ export type CursorKind =
  */
 export type CursorStyle = "real" | "large" | "circle" | "touch" | "arrow";
 
-const GLYPHS: Record<CursorKind, () => ReactNode> = {
+// shortcut: trimmed copy, only the three glyphs the landing demo shows; every other kind draws the arrow. Copy the rest back from .claude/skills/stageshow/kit/cursor.tsx and cursors.tsx when a demo drags, resizes or waits.
+const GLYPHS: Partial<Record<CursorKind, () => ReactNode>> = {
   pointer: MacPointer,
   ibeam: MacIbeam,
-  crosshair: MacCrosshair,
   hand: MacPointingHand,
-  open: MacOpenHand,
-  grab: MacGrab,
-  wait: MacWait,
-  "resize-ns": MacResizeNS,
-  "resize-ew": MacResizeEW,
-  "resize-nwse": MacResizeNWSE,
-  "resize-nesw": MacResizeNESW,
 };
 
 // Where each glyph's hotspot sits inside its box, so the point is the click.
-const HOTSPOT: Record<CursorKind, Point> = {
+const HOTSPOT: Partial<Record<CursorKind, Point>> = {
   pointer: { x: 7.5, y: 5.25 },
   ibeam: { x: 5, y: 8 },
-  crosshair: { x: 8.5, y: 8.5 },
   hand: { x: 9.75, y: 3.25 },
-  open: { x: 11.7, y: 10.4 },
-  grab: { x: 12, y: 12 },
-  wait: { x: 8, y: 8 },
-  "resize-ns": { x: 10.5, y: 10.5 },
-  "resize-ew": { x: 10.5, y: 10.5 },
-  "resize-nwse": { x: 10.5, y: 10.5 },
-  "resize-nesw": { x: 10.5, y: 10.5 },
 };
 
 // The arrow style's pointer: one solid, rounded arrowhead, tip at the hotspot
@@ -120,9 +93,12 @@ export function Cursor({
             const arrow = style === "arrow";
             // The arrow style has two glyphs: the arrow, and the I-beam over text
             if (arrow && k !== "pointer" && k !== "ibeam") return null;
-            const Glyph = arrow && k === "pointer" ? SolidArrow : GLYPHS[k];
-            const hot = arrow && k === "pointer" ? ARROW_HOTSPOT : HOTSPOT[k];
-            const shown = arrow && kind !== "ibeam" ? "pointer" : kind;
+            const Glyph = arrow && k === "pointer" ? SolidArrow : GLYPHS[k]!;
+            const hot = arrow && k === "pointer" ? ARROW_HOTSPOT : HOTSPOT[k]!;
+            const shown =
+              (arrow && kind !== "ibeam") || !(kind in GLYPHS)
+                ? "pointer"
+                : kind;
             return (
               <div
                 key={k}
