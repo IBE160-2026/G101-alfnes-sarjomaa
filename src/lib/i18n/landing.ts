@@ -56,7 +56,7 @@ export const landing = dict({
     "landing.description":
       "A party game with questions about your friends. The host writes the questions, up to 50 people answer anonymously on their phones, and you play the top answers on the TV.",
     "landing.toMyGames": "Go to my games",
-    "landing.headline": "The party game with questions about your friends",
+    "landing.headline": "The party game about your friends",
     "landing.comparison":
       "Like Family Feud, but the answers come from your own friends.",
     "landing.lead":
@@ -66,17 +66,17 @@ export const landing = dict({
     "landing.anonymityMore":
       "It says so at the top of the answer form. The host still reads the answers as they were written, and they may be sent to an external AI service to be grouped.",
     "landing.reviewHeading":
-      "The AI groups matching answers, you have the last word",
+      "The AI groups similar answers, and you have the final say",
     "landing.reviewText":
-      "A language model can put “wool socks” and “woolly socks” together, and the groups are ranked by how many people gave them. Before the board is locked, you can merge groups, move answers, rename or discard.",
-    "landing.tvHeading": "You play the board on the TV",
+      "A language model can put “wool socks” and “woolly socks” in one group, and the groups are ranked by how many people gave them. Before the board is locked, you can merge groups, move answers, rename groups or discard them.",
+    "landing.tvHeading": "You play the top answers on the TV",
     "landing.tvText":
-      "The TV shows the question, the board and the scores. You run the game from your laptop with the answer key and reveal one slot at a time.",
+      "The TV shows the question, the board of top answers and the scores. You run the game from your computer, with the answer key, and reveal one slot at a time.",
     "landing.accountHeading": "Only the host needs an account",
     "landing.accountText":
       "Everyone else opens the link and answers in the browser, with no app and no login.",
     "landing.madeIn":
-      "Toppsvar was made in the course IBE160 at Molde University College, autumn 2026.",
+      "Toppsvar was made as part of the course IBE160 at Molde University College, autumn 2026.",
     "landing.sourceCode": "Source code on GitHub",
     "landing.notAffiliated":
       "Toppsvar is not affiliated with Family Feud or Fremantle.",
@@ -96,8 +96,8 @@ export const landing = dict({
     "landing.stillSelected": "2 groups selected",
     "landing.stillMerge": "Merge 2 groups",
     "landing.stillRound": "Question 1 of 5",
-    "landing.stillTeam1": "Cabin crew",
-    "landing.stillTeam2": "City folk",
+    "landing.stillTeam1": "The cabin gang",
+    "landing.stillTeam2": "The city crowd",
     "landing.stillTeam3": "The cousins",
   },
 });

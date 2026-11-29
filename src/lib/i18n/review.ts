@@ -132,7 +132,7 @@ export const review = dict({
     "review.progress": "{done} of {total} reviewed",
     "review.reviewed": "Reviewed",
     "review.notReviewed": "Not reviewed",
-    "review.manual": "Manual",
+    "review.manual": "By hand",
     "review.questionOf": "Question {n} of {total}",
     "review.show": "Show",
     "review.nextQuestion": "Next question",
@@ -207,7 +207,7 @@ export const review = dict({
 
     "review.addAnswer": "Add answer",
     "review.addHint":
-      "The answer goes on the board with the count you type, as if that many people had given it.",
+      "The answer goes on the board as if that many people had given it.",
     "review.answer": "Answer",
     "review.countRange": `From ${GROUP_COUNT_MIN} to ${GROUP_COUNT_MAX}`,
     "review.add": "Add",

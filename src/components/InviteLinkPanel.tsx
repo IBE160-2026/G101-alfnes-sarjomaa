@@ -123,7 +123,7 @@ export function InviteLinkPanel({
     );
 
   // The shared link is the primary choice in draft: one link for the whole group chat
-  // (Story 8.7). In collecting "Close answers" is the one primary.
+  // (Story 8.7). In collecting «Steng innsamlingen» is the one primary.
   function action(kind: Kind) {
     const shared = kind === "shared";
     const label = shared ? t("collect.createShared") : t("collect.createLinks");

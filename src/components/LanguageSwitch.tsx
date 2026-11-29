@@ -23,7 +23,7 @@ export function LanguageSwitch({ className = "" }: { className?: string }) {
         document.cookie = `${LOCALE_COOKIE}=${other}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
         startTransition(() => router.refresh());
       }}
-      className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-3 text-body-sm hover:bg-surface-sunken ${className}`}
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-3 hover:bg-surface-sunken ${className}`}
     >
       {other === "en" ? "English" : "Norsk"}
     </button>

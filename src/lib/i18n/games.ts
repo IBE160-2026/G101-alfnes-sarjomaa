@@ -108,12 +108,12 @@ export const games = dict({
     "games.errorLabel": "Error:",
     "games.breadcrumb": "Breadcrumb",
     "games.setsIntro":
-      "A game from a ready-made set is ready right away, with nothing to collect. The answers only show once you play.",
+      "A game from a ready-made set is ready right away. There's nothing to collect, and the answers are revealed as you play.",
     "games.deletedNotice": "“{title}” was deleted.",
     "games.loadFailed": "Couldn't load your games. Reload the page.",
     "games.empty":
       "You have no games yet. Name your first one above, for example “Cabin trip 2026”.",
-    "games.lastChanged": "Last changed",
+    "games.lastChanged": "Last updated",
     "games.notFoundTitle": "We can't find this game",
 
     "games.statusDraft": "Draft",
@@ -122,9 +122,9 @@ export const games = dict({
     "games.statusInReview": "In review",
     "games.statusReady": "Ready",
     "games.statusPlaying": "Playing",
-    "games.statusPlayed": "Played",
+    "games.statusPlayed": "Finished",
 
-    "games.makeInviteLinks": "Make invite links",
+    "games.makeInviteLinks": "Create invite links",
     "games.moreLinks": "More links",
     "games.collectingHeading": "Collecting answers",
     "games.replaceLostLink": "Replace a lost link",
@@ -155,9 +155,9 @@ export const games = dict({
       "Use the TV as an extended display, not mirrored, or everyone in the room sees the answer key.",
     "games.finalScores": "Final scores",
     "games.deletedAutomaticallySet":
-      "The game is deleted automatically on {date}.",
+      "The game will be deleted automatically on {date}.",
     "games.deletedAutomaticallyAll":
-      "The game and all the answers are deleted automatically on {date}.",
+      "The game and all the answers will be deleted automatically on {date}.",
 
     "games.cancel": "Cancel",
     "games.deleteGame": "Delete game",

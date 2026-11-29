@@ -58,10 +58,10 @@ export const answer = dict({
     "answer.loading": "Loading the questions …",
     "answer.closedTitle": "Answers are closed",
     "answer.closedBody":
-      "The host has closed answers, so answers can no longer be submitted or changed.",
+      "The host has stopped collecting answers, so nothing can be submitted or changed any more.",
     "answer.unknownTitle": "We can't find the link",
     "answer.unknownBody":
-      "It may have been mistyped or may no longer be valid. Ask whoever sent it to you for a new one.",
+      "It may have been mistyped, or it may no longer be valid. Ask whoever sent it to you for a new one.",
 
     "answer.notice":
       "Nobody can see who wrote which answer, not even the host. The host still reads all the answers as they were written, and the answers may be sent to an external AI service for grouping.",
@@ -70,7 +70,7 @@ export const answer = dict({
     "answer.draftNotice": "You have changes that haven't been submitted.",
     "answer.discardDraft": "Discard changes",
     "answer.instruction":
-      "Give 1–5 answers per question. Put the first thing that comes to mind in Answer 1.",
+      "Give 1–5 answers per question. Put the first thing that comes to mind in Answer\u00a01.",
     "answer.questionOf": "Question {n} of {total}:",
     "answer.errorPrefix": "Error:",
     "answer.answerFirst": "Answer 1",
@@ -84,22 +84,22 @@ export const answer = dict({
     "answer.saveChanges": "Save changes",
     "answer.submit": "Submit answers",
     "answer.draftHelper":
-      "Your draft is saved only on this device. You can view and change the answers you submit only from here.",
+      "Your draft stays on this device. After you submit, you can view or change your answers from this device only.",
 
     "answer.missing": "Questions missing an answer: {n}",
     "answer.questionJump": "Question {n}: {text}",
     "answer.submitFailed":
       "Couldn't send your answers. Check your connection and try again. Your draft is still on this device.",
     "answer.closedBeforeSave":
-      "Answers were closed before yours came through, so they weren't saved.",
+      "The host stopped collecting answers before yours came through, so they weren't saved.",
     "answer.savedHeading": "Your answers are saved.",
     "answer.savedBody":
-      "You can change them on this device and in this browser until the host closes answers.",
+      "You can change them on this device, in this browser, until the host stops collecting answers.",
     "answer.viewOrChange": "View or change your answers",
 
     "answer.answerMissing": "Write at least one answer.",
     "answer.answerTooLong": `Answers can be at most ${ANSWER_TEXT_MAX} characters.`,
     "answer.linkCount": `Enter a number from 1 to ${INVITE_LINKS_MAX}.`,
-    "answer.linkNotActive": "This link isn't an active link in this game.",
+    "answer.linkNotActive": "This link isn't active in this game.",
   },
 });

@@ -89,7 +89,7 @@ export const collect = dict({
   },
   en: {
     "collect.questionsEmpty":
-      "No questions yet. Write the first one, ideally about someone you all know, for example “What does Sam do when he oversleeps?”",
+      "No questions yet. Write the first one, preferably about someone you all know, for example “What does Sam do when he oversleeps?”",
     "collect.saveFailed": "Couldn't save. Try again.",
     "collect.saved": "Saved",
     "collect.addQuestion": "Add question",
@@ -108,10 +108,10 @@ export const collect = dict({
     "collect.personalIntro": "Send personal links to people one at a time.",
     "collect.countLabel": "Number of links",
     "collect.countRange": "Enter a number from 1 to {max}.",
-    "collect.createShared": "Make a shared link",
-    "collect.createLinks": "Make links",
-    "collect.creatingShared": "Making link …",
-    "collect.creatingLinks": "Making links …",
+    "collect.createShared": "Create a shared link",
+    "collect.createLinks": "Create links",
+    "collect.creatingShared": "Creating link …",
+    "collect.creatingLinks": "Creating links …",
     "collect.linksUsed": "{issued} of {max} links used.",
     "collect.openTitle": "Start collecting answers?",
     "collect.openButton": "Start collecting",
@@ -119,9 +119,9 @@ export const collect = dict({
     "collect.savedQuestionsOne": "You've saved 1 question.",
     "collect.savedQuestionsOther": "You've saved {n} questions.",
     "collect.lockNoteShared":
-      "The questions lock when you make the link and can't be edited afterward.",
+      "The questions lock when you create the link, and you can't edit them afterwards.",
     "collect.lockNotePersonal":
-      "The questions lock when you make the first links and can't be edited afterward.",
+      "The questions lock when you create the first links, and you can't edit them afterwards.",
 
     "collect.pasteLink": "Paste the link",
     "collect.revokeButton": "Revoke and replace",
@@ -153,18 +153,18 @@ export const collect = dict({
     "collect.leaveMany":
       "The links won't be shown again. Leave without copying them?",
 
-    "collect.closeButton": "Close answers",
-    "collect.closeTitle": "Close answers?",
-    "collect.closing": "Closing …",
+    "collect.closeButton": "Stop collecting",
+    "collect.closeTitle": "Stop collecting answers?",
+    "collect.closing": "Stopping …",
     "collect.closeBody":
       "This can't be undone. The links stop working, and the answers are grouped.",
     "collect.closeNoKey":
       "No AI key is set up, so you group the answers by hand in the review.",
 
     "collect.fewerThan3": "fewer than 3",
-    "collect.progressShared": "answers received",
-    "collect.progressOfOne": "of 1 answer received",
-    "collect.progressOf": "of {n} answers received",
+    "collect.progressShared": "responses received",
+    "collect.progressOfOne": "of 1 response received",
+    "collect.progressOf": "of {n} responses received",
     "collect.capReached": "This game isn't taking any more answers.",
     "collect.countOnly": "You only see the count, never who has answered.",
   },

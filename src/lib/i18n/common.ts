@@ -4,7 +4,7 @@ import { INVITE_LINKS_MAX, QUESTIONS_MAX, SUBMISSIONS_MIN } from "@/lib/limits";
 // Limits are written into the error texts here, not as {placeholders}, so a service's
 // Norwegian message is a dictionary value the action boundary can look up (localize).
 const TOO_FEW_NB = `Du trenger minst ${SUBMISSIONS_MIN} innsendte svar før du kan stenge. Det beskytter anonymiteten.`;
-const TOO_FEW_EN = `You need at least ${SUBMISSIONS_MIN} submitted answer sets before you can close. That protects everyone's anonymity.`;
+const TOO_FEW_EN = `You need at least ${SUBMISSIONS_MIN} responses before you can stop collecting. That protects everyone's anonymity.`;
 
 export const common = dict({
   nb: {
@@ -56,7 +56,7 @@ export const common = dict({
       "all content is made up, and the judge uses stored rulings.",
     "common.notFoundTitle": "Page not found",
     "common.notFoundHeading": "This page doesn't exist.",
-    "common.toFrontPage": "Go to the front page",
+    "common.toFrontPage": "Go to the home page",
     "common.serverErrorTitle": "Something went wrong",
     "common.retry": "Try again",
     "common.network": "Couldn't connect. Check your connection and try again.",
@@ -74,11 +74,11 @@ export const common = dict({
     "error.LINK_UNKNOWN": "We can't find this link.",
     "error.ANSWER_SET_CAP_REACHED":
       "This game isn't taking any more answers. Let the person who shared the link know.",
-    "error.COLLECTION_CLOSED": "Answers are closed.",
-    "error.TOO_FEW_ANSWER_SETS": `${TOO_FEW_EN} Make more links, wait a little, or delete the game.`,
-    "error.TOO_FEW_ANSWER_SETS_SHARED": `${TOO_FEW_EN} Share the link with more people, wait a little, or delete the game.`,
+    "error.COLLECTION_CLOSED": "This game is no longer collecting answers.",
+    "error.TOO_FEW_ANSWER_SETS": `${TOO_FEW_EN} Create more links, wait a little longer, or delete the game.`,
+    "error.TOO_FEW_ANSWER_SETS_SHARED": `${TOO_FEW_EN} Share the link with more people, wait a little longer, or delete the game.`,
     "error.NO_GROUPS_ON_BOARD":
-      "At least one group must be on the board before you can mark the question.",
+      "Put at least one group on the board before you mark this question as reviewed.",
     "error.QUESTIONS_UNREVIEWED": "Review all the questions first.",
     "error.WRONG_QUESTION": "The game is on another question now.",
     "error.ALREADY_REVEALED": "That slot is already revealed.",

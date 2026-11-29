@@ -103,11 +103,11 @@ export const play = dict({
     "play.removeTeam": "Remove",
     "play.removeTeamSr": " team {n}",
     "play.addTeam": "Add team",
-    "play.points": "Points",
+    "play.points": "Points are based on",
     "play.scoringCount": "Number of people who answered",
-    "play.scoringPercent": "Percent of people who answered",
+    "play.scoringPercent": "Percentage of people who answered",
     "play.percentHelp":
-      "With percent, the answers to one question can add up to more than 100%, because each person can give up to five answers.",
+      "With percentages, the answers to one question can add up to more than 100%, because each person can give up to five answers.",
     "play.alreadyStarted": "The game has already started.",
     "play.goToGame": "Go to the game",
     "play.starting": "Starting\u00a0…",
@@ -117,7 +117,7 @@ export const play = dict({
     "play.teamCount": "Choose two to four teams.",
     "play.scoringRequired": "Choose how points are counted.",
     "play.scoringLocked":
-      "This board was locked before percent scoring existed. Choose the number of people who answered.",
+      "Percentage scoring isn't available for this board, because it was locked before the option existed. Choose the number of people who answered.",
 
     "play.questionOf": "Question {n} of {total}",
     "play.answerKey": "Answer key",
@@ -138,14 +138,14 @@ export const play = dict({
     "play.shortcutHelp": "Show the keyboard shortcuts",
     "play.close": "Close",
     "play.teams": "Teams",
-    "play.answeringNow": "Answering now",
+    "play.answeringNow": "Up now",
     "play.openTv": "Open TV view",
     "play.openTvSr": " in a new window",
     "play.fullscreenHint": "Press F in the TV window for full screen.",
     "play.mirrorHint":
       "Use the TV as an extended display, not mirrored, or everyone in the room sees the answer key.",
 
-    "play.lostConnection": "Lost the connection.",
+    "play.lostConnection": "Connection lost.",
     "play.moveNotSaved": "Couldn't save the move. Try again.",
     "play.allRevealed": "All the answers are revealed.",
     "play.saidScored": "“{label}”, {points} to {team}.",
@@ -153,7 +153,7 @@ export const play = dict({
     "play.saidUndoneScored":
       "Undone. “{label}” is hidden again, {points} taken from {team}.",
     "play.saidUndone": "Undone. “{label}” is hidden again.",
-    "play.saidTeam": "{team} is answering now.",
+    "play.saidTeam": "{team} is up now.",
     "play.saidMiss": "Miss.",
     "play.saidScoring": "Revealing with points.",
 
@@ -167,7 +167,7 @@ export const play = dict({
     "play.tied": "Tied",
     "play.startsSoon": "The game starts soon",
     "play.loadingGame": "Loading the game\u00a0…",
-    "play.deletedOn": "The game is deleted automatically on {date}.",
+    "play.deletedOn": "The game will be deleted automatically on {date}.",
     "play.backToGame": "Back to the game",
   },
 });

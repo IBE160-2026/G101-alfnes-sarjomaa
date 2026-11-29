@@ -88,6 +88,9 @@ test("Story 10.1 (AC2): the switch in the Host chrome turns My games English and
   page,
 }) => {
   await registerHost(page);
+  // The switch is set like the links beside it; the row still fits at 320 px.
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(await noSideScroll(page)).toBe(true);
   await page
     .getByRole("banner")
     .getByRole("button", { name: "English" })
