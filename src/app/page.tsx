@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { FlowDemo } from "@/components/landing/FlowDemo";
@@ -15,11 +16,15 @@ const wrap = "mx-auto w-full max-w-320 px-4 sm:px-8";
 const h2 =
   "text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.15] font-bold text-balance";
 
+export const metadata: Metadata = {
+  description:
+    "Festspill med spørsmål om gjengen. Verten lager spørsmålene, opptil 50 svarer anonymt på mobilen, og dere spiller topplista på TV-en.",
+};
+
 // Rendered per request, so DEMO_MODE and the session cookie are read at run time.
 export default async function Home() {
   await connection();
-  // Cookie presence only, as on the 404 page: no DB read, so / renders with the DB
-  // down. A stale cookie still reaches /spill, which sends it on to log in.
+  // shortcut: cookie presence, not a valid session, so / renders with the DB down (as on the 404 page); a stale cookie shows "Gå til mine spill" until the next login, and /spill sends it on to log in. Upgrade when / must be right for expired sessions.
   const signedIn = await auth.hasSessionCookie();
   const mainAction = signedIn ? (
     <Link href="/spill" className={primary}>
@@ -33,6 +38,12 @@ export default async function Home() {
 
   return (
     <div className="overflow-x-clip">
+      {/* Without scripting the stages never measure themselves, so show them as drawn. */}
+      <noscript>
+        <style>
+          {".fd-stage:not([data-js]) .ss-stage{visibility:visible}"}
+        </style>
+      </noscript>
       <header
         className={`${wrap} flex min-h-18 items-center justify-between gap-4`}
       >
@@ -60,7 +71,7 @@ export default async function Home() {
               Opptil 50 svarer anonymt på mobilen, og dere spiller topplista på
               TV-en.
             </p>
-            {env.DEMO_MODE && (
+            {env.DEMO_MODE && !signedIn && (
               <Notice tone="info" live={false} className="mt-6">
                 <strong>Demomodus:</strong> logg inn som{" "}
                 <code className="font-mono whitespace-nowrap">
@@ -79,12 +90,14 @@ export default async function Home() {
         </section>
 
         <section className="border-y border-line bg-surface">
-          <div className={`${wrap} py-20 lg:py-28`}>
-            <h2 className={h2}>Svarene er anonyme, også for verten</h2>
-            <p className="mt-8 max-w-[24ch] font-display text-[clamp(1.75rem,4vw,3.25rem)] leading-[1.12] font-semibold text-balance text-primary">
-              «Ingen kan se hvem som skrev hvilket svar, heller ikke verten.»
-            </p>
-            <p className="mt-8 max-w-[60ch] text-pretty text-ink-muted lg:text-title lg:font-normal">
+          <div className={`${wrap} py-16 lg:py-20`}>
+            {/* The answer form's own notice, in the shape the form draws it. */}
+            <div className="rounded-md bg-primary-soft p-6 sm:p-10">
+              <h2 className="max-w-[30ch] text-[clamp(1.75rem,4vw,3.25rem)] leading-[1.12] font-semibold text-balance">
+                Ingen kan se hvem som skrev hvilket svar, heller ikke verten.
+              </h2>
+            </div>
+            <p className="mt-6 max-w-[60ch] text-pretty text-ink-muted lg:text-title lg:font-normal">
               Det står øverst i svarskjemaet. Verten leser likevel svarene slik
               de er skrevet, og de kan bli sendt til en ekstern KI-tjeneste for
               gruppering.
@@ -93,17 +106,20 @@ export default async function Home() {
         </section>
 
         <section
-          className={`${wrap} grid items-center gap-x-12 gap-y-10 py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-28`}
+          className={`${wrap} grid items-center gap-x-12 gap-y-10 py-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:py-28`}
         >
           <div className="max-w-140">
             <h2 className={h2}>KI-en samler like svar, du har siste ord</h2>
             <p className="mt-6 text-pretty lg:text-title lg:font-normal">
-              En språkmodell slår sammen «Ullsokker» og «ullsokkar» og rangerer
-              gruppene etter hvor mange som svarte. Før brettet låses, slår du
-              sammen, flytter, gir nytt navn eller forkaster.
+              En språkmodell kan slå sammen «Ullsokker» og «ullsokkar», og
+              gruppene rangeres etter hvor mange som svarte. Før topplista
+              låses, kan du slå sammen grupper, flytte svar, gi nytt navn eller
+              forkaste.
             </p>
           </div>
-          <ReviewStill />
+          <div className="lg:order-first">
+            <ReviewStill />
+          </div>
         </section>
 
         <section className="bg-stage text-stage-ink">
@@ -111,8 +127,8 @@ export default async function Home() {
             <div className="max-w-160">
               <h2 className={h2}>Topplista spilles på TV-en</h2>
               <p className="mt-6 text-pretty text-stage-muted lg:text-title lg:font-normal">
-                TV-en viser bare brettet og poengene. Du styrer fra PC-en med
-                fasit og avslører plass for plass.
+                TV-en viser spørsmålet, topplista og poengene. Du styrer fra
+                PC-en med fasit og avslører plass for plass.
               </p>
             </div>
             <div className="mt-12 overflow-hidden rounded-lg border border-stage-line">
@@ -121,20 +137,23 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className={`${wrap} py-20 lg:py-28`}>
-          <h2 className={h2}>Bare verten trenger konto</h2>
-          <p className="mt-6 max-w-[60ch] text-pretty lg:text-title lg:font-normal">
-            Deltakerne åpner lenken og svarer i nettleseren, uten app og uten
-            innlogging.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">{mainAction}</div>
+        <section className="bg-primary-soft">
+          <div className={`${wrap} py-24 lg:py-32`}>
+            <h2 className="text-[clamp(2.25rem,4.4vw,3.5rem)] leading-[1.08] font-bold tracking-[-0.01em] text-balance">
+              Bare verten trenger konto
+            </h2>
+            <p className="mt-6 max-w-[48ch] text-[clamp(1.125rem,1.6vw,1.375rem)] leading-normal text-pretty">
+              Deltakerne åpner lenken og svarer i nettleseren, uten app og uten
+              innlogging.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-3">{mainAction}</div>
+          </div>
         </section>
       </main>
 
+      {/* Stageshow's MIT notice ships with the copied kit (src/components/stageshow/LICENSE and each file header). */}
       <footer className="border-t border-line">
-        <div
-          className={`${wrap} flex flex-col gap-2 py-8 text-body-sm text-ink-muted`}
-        >
+        <div className={`${wrap} py-8 text-body-sm text-ink-muted`}>
           <p>
             Toppsvar er laget i emnet IBE160 ved Høgskolen i Molde, høsten 2026.{" "}
             <a
@@ -144,7 +163,6 @@ export default async function Home() {
               Kildekoden på GitHub
             </a>
           </p>
-          <p>Animasjonene er laget med Stageshow (MIT-lisens).</p>
         </div>
       </footer>
     </div>
