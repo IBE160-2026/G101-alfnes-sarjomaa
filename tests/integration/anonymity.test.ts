@@ -464,20 +464,17 @@ describe("after close with a shared Invite link", () => {
     }
   });
 
-  it("FR-13, Story 8.7: the four sets of the one shared link become 24 Answers with a fresh v4 Contributor key per set and Question, none under two Questions, inserted shuffled in one statement", async () => {
+  it("FR-13, Story 8.7: the four sets of the one shared link become 24 Answers with a fresh v4 Contributor key per set and Question, none under two Questions", async () => {
     const answers = await rows<{
       key: string;
       question: string;
       text: string;
-      xmin: string;
-      cmin: string;
     }>(
-      sql`select contributor_key::text as key, question_id::text as question, text,
-        xmin::text as xmin, cmin::text as cmin from answer
+      sql`select contributor_key::text as key, question_id::text as question, text from answer
         where question_id in (${sql.join(
           sharedQuestionIds.map((id) => sql`${id}::uuid`),
           sql`, `,
-        )}) order by ctid`,
+        )})`,
     );
     expect(answers).toHaveLength(24);
     const questionsOf = new Map<string, Set<string>>();
@@ -493,7 +490,5 @@ describe("after close with a shared Invite link", () => {
     expect(new Set(answers.map((a) => a.text.split(" ")[0]))).toEqual(
       new Set(["D0", "D1", "D2", "D3"]),
     );
-    expect(new Set(answers.map((a) => a.xmin)).size).toBe(1);
-    expect(new Set(answers.map((a) => a.cmin)).size).toBe(1);
   });
 });

@@ -104,21 +104,22 @@ export function revokeInviteLink(
         states: PERMITTED.revokeInviteLink,
       });
       const token = tokenOf(pasted, gameId);
-      const tokenHash = token ? sha256(token) : null;
-      const found = tokenHash ? await findLink(tx, tokenHash, gameId) : null;
-      const shared = found?.shared ?? false;
+      const [deleted] = token
+        ? await tx
+            .delete(inviteLink)
+            .where(
+              and(
+                eq(inviteLink.tokenHash, sha256(token)),
+                eq(inviteLink.gameId, gameId),
+              ),
+            )
+            .returning({ shared: inviteLink.shared })
+        : [];
+      const shared = deleted?.shared ?? false;
       const [link] = await issueLinks(tx, gameId, 1, shared);
-      // Throwing rolls back the lock's touch and the reservation too.
-      if (!tokenHash || !found)
+      // Throwing rolls back the delete, the lock's touch and the reservation too.
+      if (!deleted)
         throw new DomainError("LINK_UNKNOWN", { link: LINK_NOT_ACTIVE });
-      await tx
-        .delete(inviteLink)
-        .where(
-          and(
-            eq(inviteLink.tokenHash, tokenHash),
-            eq(inviteLink.gameId, gameId),
-          ),
-        );
       return { link, shared };
     });
   });

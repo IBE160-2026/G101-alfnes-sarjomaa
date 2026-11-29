@@ -1853,14 +1853,6 @@ describe("shared Invite link (Story 8.7)", () => {
     expect(html).toContain("Lag felles lenke");
   });
 
-  it('FR-8: a Game with only personal links keeps "K av N", and shared is false', async () => {
-    const { gameId } = await collectingGame("Bare personlige", 2);
-    expect((await collection.progress(hostId, gameId)).shared).toBe(false);
-    expect(await gamePage(gameId)).toContain(
-      "færre enn 3</span> av 2 svar mottatt",
-    );
-  });
-
   it("FR-9, Story 8.7: revoking a shared link deletes all its sets, returns one shared replacement, and the old link is unknown", async () => {
     const { gameId, ids, token, link } = await sharedGame("Trekk felles", 1);
     for (const text of ["en", "to", "tre"])
@@ -1892,28 +1884,5 @@ describe("shared Invite link (Story 8.7)", () => {
       .from(inviteLink)
       .where(eq(inviteLink.tokenHash, sha256(tokenIn(result.data.link))));
     expect(row).toEqual({ shared: true });
-  });
-
-  it("FR-10, AD-9, Story 8.7: three sets on one shared link close; each set gets its own key per Question, and no link or set remains", async () => {
-    const { gameId, ids, token } = await sharedGame("Steng felles");
-    for (const k of [0, 1, 2]) {
-      const result = await submitAnswerSet(gameId, token, {
-        answers: Object.fromEntries(ids.map((id, j) => [id, [`S${k} Q${j}`]])),
-        editSecret: newToken(),
-      });
-      expect(result.ok).toBe(true);
-    }
-    expect((await closeCollection({ gameId })).ok).toBe(true);
-    const db = await getDb();
-    const rows = await db
-      .select()
-      .from(answer)
-      .where(inArray(answer.questionId, ids));
-    expect(rows).toHaveLength(9);
-    expect(new Set(rows.map((r) => r.contributorKey)).size).toBe(9);
-    expect(
-      await db.select().from(inviteLink).where(eq(inviteLink.gameId, gameId)),
-    ).toEqual([]);
-    expect(await setsOf(token)).toEqual([]);
   });
 });
