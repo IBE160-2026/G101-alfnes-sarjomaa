@@ -14,6 +14,7 @@ Add the Stage 2 features on top of the finished Stage 1 loop. Done: ready-made N
 - Story 8.4: Strikes and steals (FR-29), gated by SM-1, rules decided by the group first
 - Story 8.5: Separate TV view and host view with answer key, done
 - Story 8.6: Play needs two views: host view and TV view, implemented (spec: `.docs/implementation-artifacts/spec-8-6-play-needs-two-views-host-view-and-tv-view.md`)
+- Story 8.7: Shared Invite link for a group chat, implemented (spec: `.docs/implementation-artifacts/spec-8-7-shared-invite-link-for-a-group-chat.md`). Not a Stage 2 feature: it repairs Collection after the group-chat test of 2026-11-29, so it touches `collection`, not `play`.
 
 ## Requirements & Constraints
 

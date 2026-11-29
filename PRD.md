@@ -12,6 +12,8 @@ On 2026-11-24 the group amended §4.7 (FR-24 to FR-27) after testing the pilot: 
 
 On 2026-11-25 the group amended §4.7 (FR-23 to FR-27) again after testing the two pages: the one-shared-screen view is removed, so play always runs as a TV page and a Host page. Those passages are marked "Amended 2026-11-25", and §11 lists the amendment.
 
+On 2026-11-29 the group amended §3 and §4.3 (FR-5 to FR-9) after testing the pilot: a Host who sends one Invite link to a group chat kept only the last Answer set. A shared Invite link now takes one Answer set per device, beside the personal Invite links. Those passages are marked "Amended 2026-11-29, Story 8.7", and §11 lists the amendment.
+
 ## 1. Vision
 
 Toppsvar is a party game in the shape of a TV survey show, where the Questions are about the people in the room. A Host writes Questions about a closed group, sends each Participant a personal Invite link, and collects anonymous free-text Answers in the days before a gathering. When the Host closes Collection, a language model acting as a Judge groups Answers that mean the same thing. The Host corrects that Grouping in Review, and the group plays live from one shared screen, guessing what most people said.
@@ -24,7 +26,7 @@ Stage 1 proves that loop end to end and keeps it stable: write, collect, group, 
 
 - **No moat.** Asking a language model whether two short Answers mean the same thing is a standard technique, and the Stage 2 Question set comes from a public dataset. The advantage is a continuous flow and careful execution, and both can be copied.
 - **The Judge's call is contestable.** Merging too eagerly kills the distinction that made a Question funny; merging too timidly splits one answer across three rows. Whether two Answers are "the same" often depends on the group's humour, which no model knows. A Host who disagrees with the Judge is frequently right, applying knowledge of the group rather than correcting an error; that is the substantive reason for Review, not merely a safety net. Slang, nicknames and near-misses that must stay apart make this harder than the general case.
-- **Anonymity has edges.** Nobody can see who wrote an Answer, but the Host reads every Answer as written, so writing style is not anonymised. Before Collection closes, someone with direct database access could correlate hashed Tokens with Answer sets. Duplicate Answer sets are prevented per Invite link, not per person: the Host decides who gets which link. The three-set minimum (FR-10) does not protect against a Host who answers through links they keep. When live Grouping is used, Answer text is sent to the model provider; Demo mode and the manual fallback send nothing. Changing Answers from another device means starting over (FR-7). The README states all of these.
+- **Anonymity has edges.** Nobody can see who wrote an Answer, but the Host reads every Answer as written, so writing style is not anonymised. Before Collection closes, someone with direct database access could correlate hashed Tokens with Answer sets. Duplicate Answer sets are prevented per Invite link, not per person: the Host decides who gets which link. On a shared Invite link they are prevented only per device, so one person can answer twice from two browsers, and anyone who holds the link can answer; it should be shared only in the group (amended 2026-11-29, Story 8.7). The three-set minimum (FR-10) does not protect against a Host who answers through links they keep. When live Grouping is used, Answer text is sent to the model provider; Demo mode and the manual fallback send nothing. Changing Answers from another device means starting over (FR-7). The README states all of these.
 - **One origin.** All evidence for the problem comes from one party. Whether it generalises is what the pilot goals (SM-6, SM-7) test first.
 
 ### 1.2 Beyond Stage 2 (non-binding)
@@ -99,9 +101,9 @@ The protagonists are invented. The housewarming party is the origin story and te
 - **Participant** — A person who answers a Game's Questions through an Invite link. Has no account and no stored identity.
 - **Game** — One Host's Questions, their Answers, the resulting Board and the play that follows. Its states are defined in §4.1.
 - **Question** — An open free-text prompt the Host writes, usually about named members of the group.
-- **Invite link** — A personal URL the Host creates for one Participant. It identifies the Game and carries a Token. One Invite link maps to exactly one Answer set.
+- **Invite link** — A URL the Host creates that identifies the Game and carries a Token. A personal Invite link is for one Participant and maps to exactly one Answer set. A shared Invite link is sent to the whole group, for example in a group chat, and maps to one Answer set per device that submits through it. (Amended 2026-11-29, Story 8.7: the shared kind is new.)
 - **Token** — The secret part of an Invite link. It is displayed once, when the Invite link is created, and is stored only as a one-way hash until Collection closes, when the hash is deleted.
-- **Answer set** — Everything one Invite link has submitted to one Game. It is stored only once it holds at least one Answer to every Question; an unfinished form is never stored on the server.
+- **Answer set** — Everything one personal Invite link, or one device on a shared Invite link, has submitted to one Game. It is stored only once it holds at least one Answer to every Question; an unfinished form is never stored on the server.
 - **Answer** — One free-text entry from one Answer set to one Question, with a rank (1 = given first).
 - **Collection** — The period in which Invite links accept Answers. It opens when the first Invite links are created, ends when the Host closes it, and cannot reopen.
 - **Judge** — The language-model component that decides which of a Question's Answers mean the same thing, or which Group a Guess matches: the technique known as LLM-as-a-judge. One Judge serves Grouping and Guess matching. (Amended 2026-11-23, instructor's PRD feedback 4.2: it partitions all of a Question's Answers at once, not pair by pair; see FR-15.)
@@ -180,14 +182,18 @@ A Host can add, edit, reorder and remove Questions while the Game is in *draft*.
 
 **Description:** The Host creates one Invite link per Participant and distributes them personally, outside the product: the product sends no invitations and stores no names, labels or contact details against Invite links. Each Invite link opens the answer form directly on any phone. A Participant can come back through the same Invite link to change their Answer set until the Host closes Collection. Realises UJ-1 and UJ-2.
 
+*Amended 2026-11-29, Story 8.7:* a Host can instead create one shared Invite link and send it to the group chat. Everyone who opens it answers through it, and each device keeps its own Answer set. Personal Invite links keep the behaviour described below.
+
 #### FR-5: Create Invite links — Stage 1
-A Host can create a chosen number of Invite links for a Game in *draft* or *collecting*. Creating the first Invite links opens Collection.
+A Host can create a chosen number of personal Invite links, or one shared Invite link, for a Game in *draft* or *collecting*. Creating the first Invite links opens Collection.
 
 **Consequences (testable):**
 - Creating Invite links for a Game with zero Questions is refused.
 - Each Token holds at least 128 bits from a cryptographically secure random source, and Tokens are unique across all Games.
 - The full Invite links are displayed once, at creation, in a list the Host can copy. They cannot be displayed again, because only a hash of each Token is stored.
-- A Game holds at most 50 Invite links, including revoked ones. (The brief expects 10 to 30 Participants.)
+- A Game holds at most 50 Invite links, including revoked ones, of either kind. (The brief expects 10 to 30 Participants.)
+- A Host can create more than one shared Invite link, for example after losing one. (Amended 2026-11-29, Story 8.7.)
+- A Game holds at most 50 Answer sets over all its Invite links. A new Answer set beyond that is refused with a message on the answer form, and nothing is stored; a stored Answer set can still be changed. (Amended 2026-11-29, Story 8.7: without it one shared link could collect any number of sets.)
 
 #### FR-6: Answer through an Invite link — Stage 1
 A Participant who opens a valid Invite link sees every Question and can give one to five Answers per Question, as separate ranked fields. (The form used at the housewarming party asked for "at least two", which is left to the Host's wording.)
@@ -202,8 +208,9 @@ A Participant who opens a valid Invite link sees every Question and can give one
 A Participant who opens the same Invite link again **on the device they submitted from** sees their earlier Answers and can add, change or remove Answers until Collection closes, keeping at least one Answer per Question. (Amended 2026-11-21: the Host holds every Invite link, so showing earlier Answers to anyone who opens the link would let the Host read Answers before close, against FR-12. Architecture AD-8 keeps an edit secret on the submitting device.)
 
 **Consequences (testable):**
-- Opening an Invite link a second time edits its one Answer set. No Invite link can produce two Answer sets.
-- Opening the Invite link without the submitting device's edit secret shows an empty form, exactly like an unused link, and submitting from there replaces the earlier Answer set.
+- Opening a personal Invite link a second time edits its one Answer set. No personal Invite link can produce two Answer sets.
+- Opening a personal Invite link without the submitting device's edit secret shows an empty form, exactly like an unused link, and submitting from there replaces the earlier Answer set.
+- On a shared Invite link, each device that submits without an edit secret for that link adds a new Answer set, and a device that submits with its edit secret changes its own Answer set. Opening the shared Invite link shows the device's own Answers only with its edit secret, and otherwise an empty form, so the Host who opens it reads no Answers (FR-12). (Amended 2026-11-29, Story 8.7.)
 - After submitting, the Participant is told that their Answers are saved and can be changed on this device until Collection closes.
 
 #### FR-8: Collection progress — Stage 1
@@ -212,6 +219,7 @@ While Collection is open, the Host sees how many Answer sets have been submitted
 **Consequences (testable):**
 - The Host sees a count only, never which Invite links have been used. (Showing which Invite links were used reveals who has answered, and with few Answer sets that is close to revealing what they answered.)
 - Until three Answer sets are submitted, the count reads "fewer than 3" instead of an exact number, so a Host cannot learn who answered by watching it change right after messaging one person.
+- While the Game has an active shared Invite link, the count reads as the number of Answer sets alone, without "out of" the active Invite links, which are then no ceiling. The "fewer than 3" rule is unchanged. (Amended 2026-11-29, Story 8.7.)
 
 #### FR-9: Revoke and replace an Invite link — Stage 1
 While Collection is open, a Host can revoke an Invite link by pasting it into the Game, and receives one replacement Invite link, displayed once.
@@ -219,6 +227,7 @@ While Collection is open, a Host can revoke an Invite link by pasting it into th
 **Consequences (testable):**
 - A revoked Invite link responds as unknown.
 - Revoking deletes the revoked Invite link's Answer set, if it has one, so that one person cannot hold two Answer sets. The Host is told this before confirming, whether or not an Answer set existed. (Deleting avoids duplicates at the cost of losing a submission; the drop in the progress count can reveal that the person had answered, which reveals participation but not content.)
+- Revoking a shared Invite link deletes every Answer set submitted through it, and the replacement is a shared Invite link. The warning before confirming says that all Answers sent through the link are deleted, in the same words for every link, and never states a number. (Amended 2026-11-29, Story 8.7.)
 
 #### FR-10: Close Collection — Stage 1
 A Host can close Collection once at least three Answer sets are submitted. Closing is final, deletes every Token hash, and starts Grouping.
@@ -561,6 +570,7 @@ A Host can create a Game from a Question set. The Game skips Collection, Groupin
 | Grouping quality against ProtoQA | FR-32 | Evaluation command on Stored rulings (SM-2) |
 | Anonymity: no attribution with Host access and the list of Invite links | FR-11 to FR-14 | Anonymity audit (SM-3) |
 | Personal Invite link against duplicate Answer sets | FR-5, FR-7, FR-9 | Unit test: one Answer set per link; revoke deletes |
+| One shared Invite link in a group chat keeps every device's Answer set (amended 2026-11-29, Story 8.7) | FR-5, FR-7, FR-8, FR-9 | Integration: two devices give two sets, each edits its own, revoke deletes all; end-to-end: three browsers on one link, close |
 | Runs from the README without the group's keys | FR-31, NFR-1, NFR-3 | Fresh-clone run following the README, in CI where possible |
 | Host review with merge, move and rename before play | FR-19 to FR-21 | Component and end-to-end tests of Review |
 | Bounded Judge cost; invalid output and prompt injection end in a correctable proposal or the fallback (instructor's PRD feedback 4.2, 4.3) | FR-15, FR-17, FR-20 | Integration tests with a stubbed Judge: request count, invalid output, an Answer that tries to instruct the Judge |
@@ -586,7 +596,7 @@ The draft's assumptions were decided on 2026-10-13, by delegation from the group
 - §4.2 FR-4 — Questions lock when Collection opens.
 - §4.3 FR-6 — One to five Answers per Question, at least one required.
 - §4.3 FR-8 — The Host sees a count of Answer sets, never which Invite links were used, and only "fewer than 3" until three are submitted.
-- §4.3 FR-9 — Revoking deletes the old Invite link's Answer set.
+- §4.3 FR-9 — Revoking deletes the old Invite link's Answer set, or every Answer set of a shared Invite link (amended 2026-11-29, Story 8.7).
 - §4.3 FR-10 — Closing requires at least three submitted Answer sets.
 - §4.1 FR-3, §6.1 — Games are deleted 30 days after play, or 90 days after their last change if never played.
 - §4.4 FR-11 — Logs contain neither the Token nor Answer text.
@@ -630,11 +640,18 @@ The group tested the two pages on the pilot on 2026-11-25 and found that the one
 
 - §4.7 FR-23 to FR-27 — Play always runs as two pages, a Host page with the answer key and the controls and a TV page for the room, in two windows (a TV used as an extended display) or on two devices. The Teams are named on a Host page of their own; after the start the Host lands on the Game page, which opens both pages. A TV page opened before the start shows that the Game starts soon.
 
+**Amendment after testing a group chat (2026-11-29, Story 8.7)**
+
+The group tested the pilot on 2026-11-29 by sending one Invite link to a group chat, and only the last Answer set survived, because one Invite link mapped to one Answer set. It decided to add a shared Invite link.
+
+- §3, §4.3 FR-5 to FR-9 — A Host can create a shared Invite link beside the personal ones. Each device that submits through it gets its own Answer set and can change it; nobody else, the Host included, sees it before close. A Game holds at most 50 Answer sets. With a shared link active, the progress count shows the number of Answer sets alone. Revoking a shared link deletes all its Answer sets, with the same warning for every link. §1.1 records that duplicates on a shared link are prevented per device, not per person.
+
 **Numeric parameters**
 
 - §4.1 FR-1 — Passwords of at least 10 characters; sessions expire after 14 days.
 - §4.2 FR-4 — At most 20 Questions, each at most 200 characters.
 - §4.3 FR-5 — At most 50 Invite links per Game.
+- §4.3 FR-5 — At most 50 Answer sets per Game (amended 2026-11-29, Story 8.7).
 - §4.3 FR-6 — Answers are at most 80 characters.
 - §4.5 FR-15 — Grouping of the sizing Game finishes within two minutes.
 - §4.5 FR-16 — Ties break by rank-1 Answers, then alphabetically; the default label rule.
