@@ -7,8 +7,66 @@
 
 /* The landing page's faux product UI. Unlayered on purpose: Stageshow's guards
    revert element styles inside a stage, and a demo's own class rules must win.
-   Every value is a DESIGN.md token; the demo text is 14 px or more before the
-   stage scales it (UX-DR1 is checked on computed sizes). */
+   Every colour, radius and font is a DESIGN.md token. The faux UI's font sizes
+   and spacings are the app's own pixel sizes, drawn at design size and scaled
+   by the stage like a screenshot: an exception to the type scale, recorded in
+   the spec. The demo text is 14 px or more before the stage scales it. */
+
+/* Until a stage has measured itself and picked its layout (data-js, set after
+   mount), its box is reserved at the size it will take and the scene stays
+   hidden, so the first paint does not jump. The breakpoints repeat each Stage's
+   compact.below against the width of its column.
+   shortcut: the breakpoints copy the Stage props and the page grid by hand, update them together if either changes. */
+.fd-stage:not([data-js]) .ss-fit {
+  height: auto !important;
+  aspect-ratio: var(--fd-ratio);
+  max-height: var(--fd-max, none);
+}
+.fd-stage:not([data-js]) .ss-stage {
+  visibility: hidden;
+}
+.fd-hero {
+  --fd-ratio: 680 / 440;
+  --fd-max: 440px;
+}
+.fd-review {
+  --fd-ratio: 600 / 400;
+  --fd-max: 400px;
+}
+.fd-board {
+  --fd-ratio: 960 / 540;
+}
+@media (max-width: 591px), (min-width: 1024px) and (max-width: 1071px) {
+  .fd-hero {
+    --fd-ratio: 358 / 620;
+    --fd-max: 620px;
+  }
+}
+@media (max-width: 511px) {
+  .fd-review {
+    --fd-ratio: 358 / 440;
+    --fd-max: 440px;
+  }
+}
+@media (max-width: 705px) {
+  .fd-board {
+    --fd-ratio: 358 / 440;
+  }
+}
+
+/* The Review still lines up with the text column, not the middle of its box */
+.fd-review .ss-fit {
+  margin-inline: 0;
+}
+
+/* The pause control needs the script, so it shows only once it has run, and
+   never under reduced motion, where the demo is a still. */
+.fd-pause {
+  visibility: hidden;
+}
+[data-js] > .fd-pause {
+  visibility: visible;
+}
 
 .fd-stage .ss-stage {
   overflow: hidden;
@@ -29,6 +87,12 @@
     0 1px 2px color-mix(in oklab, var(--color-ink) 6%, transparent),
     0 18px 40px -12px color-mix(in oklab, var(--color-ink) 18%, transparent);
   padding: 24px;
+  transition: opacity 300ms ease-out;
+}
+/* The loop's exit: the scene fades out, snaps back to the start and fades in */
+.fd-page[data-out="true"],
+.fd-phone[data-out="true"] {
+  opacity: 0;
 }
 .fd-col {
   display: flex;
@@ -182,7 +246,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   color: var(--color-ink-muted);
 }
@@ -201,7 +265,13 @@
 /* The Participant's answer form on the phone, in true iOS points */
 .fd-phone {
   position: absolute;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease-out;
+}
+/* The status bar gets the screen's ground, so the form scrolls under it as on iOS */
+.fd-phone .ss-phone__status {
+  background: var(--color-paper);
 }
 .fd-form {
   padding: 64px 20px 20px;
@@ -211,6 +281,7 @@
   background: var(--color-paper);
   min-height: 100%;
   color: var(--color-ink);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .fd-form-brand {
   font-family: var(--font-display);
@@ -268,11 +339,6 @@
   opacity: 0;
   transform: translateY(6px);
 }
-.fd-bar {
-  height: 12px;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-sunken);
-}
 
 /* Review: a Group card as the app draws it */
 .fr-pane {
@@ -314,7 +380,7 @@
 .fr-box {
   width: 22px;
   height: 22px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--color-line-strong);
   background: var(--color-surface);
 }
@@ -488,6 +554,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .fd-pause {
+    display: none;
+  }
   .fd-caret {
     animation: none;
   }
@@ -497,7 +566,9 @@
   .fd-button,
   .fd-links,
   .fd-swap > span,
+  .fd-page,
   .fd-phone,
+  .fd-form,
   .fd-done {
     transition: none;
   }

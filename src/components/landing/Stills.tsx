@@ -1,14 +1,17 @@
 "use client";
 
 import { Stage } from "@/components/stageshow/stage";
+import { StageBox } from "./StageBox";
 import "./landing.css";
 
 // Stageshow stills of two app screens: no script, so they never move. Drawn at a
 // design size and scaled to fit; decorative, the section text says what they show.
+// One story across both: the Host merges Kortstokk and Kortspill in Review, and the
+// TV shows the merged Group at rank 2.
 
 export function ReviewStill() {
   return (
-    <div aria-hidden="true" className="fd-stage w-full">
+    <StageBox className="fd-review">
       <Stage
         width={600}
         height={400}
@@ -16,9 +19,9 @@ export function ReviewStill() {
       >
         {(_s, _rect, layout) => (
           <div className="fr-pane">
-            <div className="fr-card" data-selected="true">
+            <div className="fr-card">
               <div className="fr-head">
-                <span className="fr-box" data-checked="true" />
+                <span className="fr-box" />
                 <span>1.</span>
                 <span>Ullsokker</span>
                 <span className="fr-count">4 personer</span>
@@ -33,19 +36,19 @@ export function ReviewStill() {
                 </span>
               </div>
             </div>
-            <div className="fr-card">
+            <div className="fr-card" data-selected="true">
               <div className="fr-head">
-                <span className="fr-box" />
+                <span className="fr-box" data-checked="true" />
                 <span>2.</span>
                 <span>Kortstokk</span>
-                <span className="fr-count">3 personer</span>
+                <span className="fr-count">2 personer</span>
               </div>
             </div>
             <div className="fr-card" data-selected="true">
               <div className="fr-head">
                 <span className="fr-box" data-checked="true" />
                 <span>3.</span>
-                <span>Tøfler</span>
+                <span>Kortspill</span>
                 <span className="fr-count">1 person</span>
               </div>
             </div>
@@ -56,14 +59,14 @@ export function ReviewStill() {
           </div>
         )}
       </Stage>
-    </div>
+    </StageBox>
   );
 }
 
 const TILES: { label?: string; count?: number }[] = [
   { label: "Ullsokker", count: 4 },
+  { label: "Kortstokk", count: 3 },
   {},
-  { label: "Sjokolade og godteri", count: 3 },
   {},
   {},
   {},
@@ -71,12 +74,12 @@ const TILES: { label?: string; count?: number }[] = [
 
 export function BoardStill() {
   return (
-    <div aria-hidden="true" className="fd-stage w-full">
+    <StageBox className="fd-board">
       <Stage
         width={960}
         height={540}
         fill
-        compact={{ below: 640, width: 358, height: 400 }}
+        compact={{ below: 640, width: 358, height: 440 }}
       >
         {(_s, _rect, layout) => (
           <div className="fb-tv" data-layout={layout}>
@@ -115,6 +118,6 @@ export function BoardStill() {
           </div>
         )}
       </Stage>
-    </div>
+    </StageBox>
   );
 }
