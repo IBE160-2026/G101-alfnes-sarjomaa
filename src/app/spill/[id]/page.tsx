@@ -19,12 +19,14 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { DomainError } from "@/lib/errors";
 import { REPORT_STATES } from "@/lib/game-state";
 import { formatDate } from "@/lib/format";
+import { makeT } from "@/lib/i18n";
 import { FEWER_THAN_3 } from "@/lib/limits";
 import * as auth from "@/server/auth";
 import * as collection from "@/server/collection";
 import { env } from "@/server/env";
 import * as games from "@/server/games";
 import * as grouping from "@/server/grouping";
+import { getLocale, getT } from "@/server/locale";
 import * as play from "@/server/play";
 import * as questions from "@/server/questions";
 
@@ -55,13 +57,16 @@ export async function generateMetadata({
   try {
     return { title: (await ownedGame(id)).title };
   } catch (error) {
-    if (isNotFound(error)) return { title: "Vi finner ikke dette spillet" };
+    if (isNotFound(error))
+      return { title: (await getT())("games.notFoundTitle") };
     throw error;
   }
 }
 
 export default async function GamePage({ params }: PageProps<"/spill/[id]">) {
   const { id } = await params;
+  const locale = await getLocale();
+  const t = makeT(locale);
   let game;
   try {
     game = await ownedGame(id);
@@ -83,7 +88,7 @@ export default async function GamePage({ params }: PageProps<"/spill/[id]">) {
     const links = (
       <section key="links" aria-labelledby="lenker" className="mt-10">
         <h2 id="lenker" className="text-heading">
-          {draft ? "Lag invitasjonslenker" : "Flere lenker"}
+          {draft ? t("games.makeInviteLinks") : t("games.moreLinks")}
         </h2>
         <InviteLinkPanel
           gameId={game.id}
@@ -97,7 +102,7 @@ export default async function GamePage({ params }: PageProps<"/spill/[id]">) {
       ? [
           <section key="questions" aria-labelledby="sporsmal" className="mt-10">
             <h2 id="sporsmal" className="text-heading">
-              Spørsmål
+              {t("games.questions")}
             </h2>
             <QuestionEditor gameId={game.id} questions={list} />
           </section>,
@@ -110,7 +115,7 @@ export default async function GamePage({ params }: PageProps<"/spill/[id]">) {
             className="mt-10"
           >
             <h2 id="innsamling" className="text-heading">
-              Innsamling
+              {t("games.collectingHeading")}
             </h2>
             <ProgressCount
               active={progress.active}
@@ -128,13 +133,13 @@ export default async function GamePage({ params }: PageProps<"/spill/[id]">) {
           links,
           <section key="revoke" aria-labelledby="erstatt" className="mt-10">
             <h2 id="erstatt" className="text-heading">
-              Erstatt en tapt lenke
+              {t("games.replaceLostLink")}
             </h2>
             <RevokeLinkPanel gameId={game.id} issued={progress.issued} />
           </section>,
           <section key="locked" aria-labelledby="sporsmal" className="mt-10">
             <h2 id="sporsmal" className="text-heading">
-              Spørsmål (låst)
+              {t("games.questionsLocked")}
             </h2>
             <ol className="mt-4 flex list-decimal flex-col gap-2 pl-6">
               {list.map((q) => (
@@ -156,25 +161,21 @@ export default async function GamePage({ params }: PageProps<"/spill/[id]">) {
     panel = [
       <section key="grouping" aria-labelledby="gruppering" className="mt-10">
         <h2 id="gruppering" className="text-heading">
-          Gruppering
+          {t("games.groupingHeading")}
         </h2>
-        <p className="mt-4 max-w-prose">
-          {/* The no-break space keeps the ellipsis off the start of a line. */}
-          Dommeren, en KI-modell, grupperer svarene&nbsp;… Det tar vanligvis
-          under to minutter.
-        </p>
+        {/* The no-break space in the text keeps the ellipsis off the start of a line. */}
+        <p className="mt-4 max-w-prose">{t("games.groupingBlurb")}</p>
         {/* Static, like ProgressCount: no live region, the poll only refreshes it. */}
         <p className="mt-4 text-body">
-          <span className="font-display text-display tabular-nums">{done}</span>
-          {` av ${total} spørsmål ferdig`}
+          <span className="font-display text-display tabular-nums">{done}</span>{" "}
+          {t("games.groupingProgress", { total })}
         </p>
         {/* Past the lease Grouping is slow or interrupted (AD-9). The poll already resumes it,
             so the Host is told nothing needs doing. */}
         {game.leaseExpired && (
           <Notice tone="warning" className="mt-4 max-w-prose">
-            <strong>Grupperingen tar lengre tid enn vanlig.</strong> Siden
-            oppdateres av seg selv. Stopper grupperingen, fortsetter den der den
-            slapp.
+            <strong>{t("games.groupingSlowTitle")}</strong>{" "}
+            {t("games.groupingSlowBody")}
           </Notice>
         )}
         <GroupingRefresh />
@@ -185,14 +186,14 @@ export default async function GamePage({ params }: PageProps<"/spill/[id]">) {
     // Numbers only, no key sentence: it must read right for every fallback reason and in
     // Demo mode. The reason-specific Notice belongs to Review (Epic 5).
     const rows: [string, number][] = [
-      ["Spørsmål i alt", result.questions],
-      ["Grupper foreslått", result.groupsProposed],
-      ["Spørsmål å gruppere for hånd", result.fellBack],
+      [t("games.statQuestions"), result.questions],
+      [t("games.statGroups"), result.groupsProposed],
+      [t("games.statByHand"), result.fellBack],
     ];
     panel = [
       <section key="review" aria-labelledby="gjennomgang" className="mt-10">
         <h2 id="gjennomgang" className="text-heading">
-          Grupperingen er ferdig
+          {t("games.groupingDone")}
         </h2>
         <dl className="mt-4 max-w-md border-t border-line">
           {rows.map(([label, value]) => (
@@ -209,7 +210,7 @@ export default async function GamePage({ params }: PageProps<"/spill/[id]">) {
           href={`/spill/${game.id}/gjennomgang`}
           className={`mt-6 ${PRIMARY_LINK}`}
         >
-          Gå til gjennomgangen
+          {t("games.toReview")}
         </Link>
       </section>,
     ];
@@ -220,13 +221,13 @@ export default async function GamePage({ params }: PageProps<"/spill/[id]">) {
       <section key="ready" aria-labelledby="brettet" className="mt-10">
         <h2 id="brettet" className="text-heading">
           {/* A set Game's Board came ready-made; the Host never locked it (FR-33). */}
-          {game.questionSet ? "Brettet er klart" : "Brettet er låst"}
+          {game.questionSet ? t("games.boardReady") : t("games.boardLocked")}
         </h2>
         <p className="mt-4">
-          {n === 1 ? "1 spørsmål er klart." : `${n} spørsmål er klare.`}
+          {n === 1 ? t("games.readyOne") : t("games.readyOther", { n })}
         </p>
         <Link href={`/spill/${game.id}/lag`} className={`mt-6 ${PRIMARY_LINK}`}>
-          Start spillet
+          {t("games.startGame")}
         </Link>
       </section>,
     ];
@@ -236,26 +237,24 @@ export default async function GamePage({ params }: PageProps<"/spill/[id]">) {
     panel = [
       <section key="playing" aria-labelledby="i-gang" className="mt-10">
         <h2 id="i-gang" className="text-heading">
-          Spillet er i gang
+          {t("games.inProgress")}
         </h2>
         <p className="mt-4">
-          Spørsmål {question.position} av {total}.
+          {t("games.questionOf", { position: question.position, total })}
         </p>
         <ScoreList teams={teams} />
         {/* Play always runs on two pages: the Host view here, the TV page on the TV (Story 8.6). */}
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href={`/spill/${game.id}/vert`} className={PRIMARY_LINK}>
-            Vertsvisning med fasit
+            {t("games.hostViewKey")}
           </Link>
           <OpenTvLink gameId={game.id} className={SECONDARY_LINK} />
         </div>
         <p className="mt-2 max-w-prose text-body-sm text-ink-muted">
-          Åpne vertsvisningen på PC-en og TV-visningen på TV-en eller en annen
-          enhet.
+          {t("games.openViewsHint")}
         </p>
         <p className="mt-1 max-w-prose text-body-sm text-ink-muted">
-          Bruk TV-en som utvidet skjerm, ikke speilet, ellers ser alle i rommet
-          fasiten.
+          {t("games.extendedScreenHint")}
         </p>
       </section>,
     ];
@@ -265,14 +264,18 @@ export default async function GamePage({ params }: PageProps<"/spill/[id]">) {
     panel = [
       <section key="played" aria-labelledby="sluttstilling" className="mt-10">
         <h2 id="sluttstilling" className="text-heading">
-          Sluttstilling
+          {t("games.finalScores")}
         </h2>
         <ScoreList teams={teams} />
         {/* The TV page in played is Sluttstilling. */}
         <OpenTvLink gameId={game.id} className={`mt-6 ${PRIMARY_LINK}`} />
         <Notice tone="info" live={false} className="mt-6 max-w-prose">
-          {game.questionSet ? "Spillet" : "Spillet og alle svarene"} slettes
-          automatisk {formatDate(deleteAfter)}.
+          {t(
+            game.questionSet
+              ? "games.deletedAutomaticallySet"
+              : "games.deletedAutomaticallyAll",
+            { date: formatDate(deleteAfter, locale) },
+          )}
         </Notice>
       </section>,
     ];
@@ -280,14 +283,14 @@ export default async function GamePage({ params }: PageProps<"/spill/[id]">) {
 
   return (
     <>
-      <nav aria-label="Brødsmulesti">
+      <nav aria-label={t("games.breadcrumb")}>
         <ol className="flex flex-wrap items-center gap-x-2 text-body-sm">
           <li>
             <Link
               href="/spill"
               className="inline-flex min-h-11 items-center text-primary underline"
             >
-              Mine spill
+              {t("common.myGames")}
             </Link>
           </li>
           <li className="flex min-w-0 items-center gap-2">

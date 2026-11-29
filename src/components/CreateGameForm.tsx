@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/Button";
+import { useT } from "@/components/LocaleProvider";
 import { Notice } from "@/components/Notice";
 import { fieldClass, TextField } from "@/components/TextField";
 import { useFormAction } from "@/components/useFormAction";
@@ -17,6 +18,7 @@ export function CreateGameForm({
   // FR-33: only id and name, so the sets' JSON stays on the server.
   questionSets: { id: string; name: string }[];
 }) {
+  const t = useT();
   // Controlled, so the typed title survives a failed submit. The set needs the effect below.
   const [title, setTitle] = useState("");
   const [questionSet, setQuestionSet] = useState("");
@@ -40,7 +42,7 @@ export function CreateGameForm({
 
   // Trimmed, as the server counts it.
   const length = title.trim().length;
-  const count = `${length} av ${GAME_TITLE_MAX} tegn`;
+  const count = t("games.titleCount", { length, max: GAME_TITLE_MAX });
   return (
     <>
       {showNotice && (
@@ -56,7 +58,7 @@ export function CreateGameForm({
       >
         <TextField
           name="title"
-          label="Navn på spillet"
+          label={t("games.gameName")}
           autoComplete="off"
           aria-required
           value={title}
@@ -72,7 +74,7 @@ export function CreateGameForm({
         {/* The house TextField look; empty value is the FR-2 path, a set the FR-33 one. */}
         <div className="sm:w-56">
           <label htmlFor={setId} className="block text-label">
-            Spørsmål
+            {t("games.questions")}
           </label>
           <select
             ref={setRef}
@@ -97,8 +99,8 @@ export function CreateGameForm({
             }
             className={fieldClass(fieldErrors.questionSet)}
           >
-            <option value="">Jeg skriver egne</option>
-            <optgroup label="Ferdige sett">
+            <option value="">{t("games.ownQuestions")}</option>
+            <optgroup label={t("games.setsHeading")}>
               {questionSets.map((set) => (
                 <option key={set.id} value={set.id}>
                   {set.name}
@@ -108,7 +110,7 @@ export function CreateGameForm({
           </select>
           {fieldErrors.questionSet && (
             <p id={`${setId}-error`} className="mt-1 text-body-sm text-danger">
-              <span className="sr-only">Feil: </span>
+              <span className="sr-only">{t("games.errorLabel")} </span>
               {fieldErrors.questionSet}
             </p>
           )}
@@ -117,7 +119,7 @@ export function CreateGameForm({
             href="/spill/sett"
             className="inline-flex min-h-11 items-center text-body-sm text-primary underline"
           >
-            Les spørsmålene i settene
+            {t("games.readSets")}
           </Link>
         </div>
         {/* sm:mt-6 lines the button up with the input under its label. */}
@@ -125,10 +127,10 @@ export function CreateGameForm({
           type="submit"
           variant="primary"
           pending={pending}
-          pendingLabel={"Lager spill\u00a0…"}
+          pendingLabel={t("games.creating")}
           className="self-start sm:mt-6 sm:min-h-12"
         >
-          Lag spill
+          {t("games.createButton")}
         </Button>
         <p aria-live="polite" className="sr-only">
           {length >= GAME_TITLE_MAX ? count : ""}

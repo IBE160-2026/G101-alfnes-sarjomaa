@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { DomainError, toFailure } from "@/lib/errors";
 import { getLocale } from "@/server/locale";
 import { REPORT_STATES } from "@/lib/game-state";
+import { makeT } from "@/lib/i18n";
 import * as auth from "@/server/auth";
 import * as games from "@/server/games";
 import * as grouping from "@/server/grouping";
@@ -21,6 +22,7 @@ export async function GET(
 ): Promise<Response> {
   await connection();
   const { gameId } = await params;
+  const locale = await getLocale();
   try {
     const { hostId } = await auth.requireHost();
     const game = await games.getOwned(hostId, gameId);
@@ -32,15 +34,15 @@ export async function GET(
       { counters, questions },
       {
         headers: {
-          "Content-Disposition":
-            'attachment; filename="toppsvar-bruksrapport.json"',
+          // The file name is the one text here a person reads; the field names stay as they are.
+          "Content-Disposition": `attachment; filename="${makeT(locale)("games.reportFilename")}"`,
           "Cache-Control": "no-store",
         },
       },
     );
   } catch (error) {
     unstable_rethrow(error); // requireHost's redirect to /logg-inn
-    const { code, message } = toFailure(error, await getLocale()); // anything else was logged by the boundary
+    const { code, message } = toFailure(error, locale); // anything else was logged by the boundary
     return Response.json(
       { code, message },
       { status: STATUS[code] ?? 500, headers: { "Cache-Control": "no-store" } },

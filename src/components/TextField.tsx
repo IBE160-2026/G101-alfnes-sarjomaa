@@ -1,4 +1,7 @@
+"use client";
+
 import { useId, type InputHTMLAttributes, type ReactNode } from "react";
+import { useT } from "@/components/LocaleProvider";
 
 type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
   name: string;
@@ -24,6 +27,7 @@ export function TextField({
   "aria-invalid": invalidExtra,
   ...rest
 }: Props) {
+  const t = useT();
   const id = useId();
   const helperId = helper ? `${id}-helper` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -52,7 +56,7 @@ export function TextField({
       )}
       {error && (
         <p id={errorId} className="mt-1 text-body-sm text-danger">
-          <span className="sr-only">Feil: </span>
+          <span className="sr-only">{t("games.errorLabel")} </span>
           {error}
         </p>
       )}
