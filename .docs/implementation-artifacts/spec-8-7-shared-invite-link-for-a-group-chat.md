@@ -1,0 +1,107 @@
+---
+title: 'Story 8.7: Shared Invite link for a group chat'
+type: 'feature'
+created: '2026-11-29'
+status: 'in-progress'
+baseline_revision: '16e3c6f'
+review_loop_iteration: 0
+followup_review_recommended: true
+context:
+  - '{project-root}/.docs/implementation-artifacts/epic-8-context.md'
+warnings: []
+deferred: []
+---
+
+<intent-contract>
+
+## Intent
+
+**Problem:** Testing the pilot on 2026-11-29, the Host sent one Invite link to a group chat and found that it does not work: «poenget er at jeg sender samme link til en gruppechat. dette funker ikke nå». One Invite link maps to one Answer set (PRD FR-5 to FR-9, AD-7, AD-8). `submission` is keyed by `token_hash`, so a second person opening the same link on another device has no edit secret, sees an empty form, and their submit replaces the earlier set. In a group chat only the last Answer set survives.
+
+**Approach:** Add a second kind of Invite link, the *shared Invite link* ("felles lenke"), beside the personal links, which keep their exact behaviour and tests. A shared link takes one Answer set per device: a submit without a matching edit secret adds a new set, a submit with this device's edit secret updates this device's set. The edit-secret mechanism of AD-8 is reused unchanged in the browser. `submission` gets its own random `id`, and `token_hash` becomes a non-unique foreign key. A Game holds at most 50 Answer sets in all.
+
+## Boundaries & Constraints
+
+**Always:**
+- Personal links: unchanged. At most one Answer set per personal link, enforced in `collection.submit` under the Game lock: an update by `token_hash` first, an insert only when nothing was updated. A submit from a device without the secret still replaces the set and its secret (FR-7 as amended 2026-11-21).
+- Shared links: `invite_link.shared = true`. A submit updates the set whose `(token_hash, edit_secret_hash)` matches; otherwise it inserts a new set. `openInviteLink` returns `answers` only for that match, so opening without the device's secret, the Host's own opening included, shows an empty form (FR-7, FR-12).
+- Cap: `ANSWER_SETS_MAX = 50` per Game, over all links, in `src/lib/limits.ts`. Only a new set counts; changing an existing set is never refused by the cap. Over the cap: `ANSWER_SET_CAP_REACHED`, "Spillet har allerede fått 50 svar, som er maks. Svaret ditt ble ikke sendt.", shown on the answer form; nothing is written. Shared links count toward the existing 50-link cap like any link.
+- Creating: the Invite-link panel on the Game page gets a primary "Lag felles lenke" button above the personal links, which keep the "Antall lenker" field and a secondary "Lag lenker" button. One line says the difference. In *draft* both go through the existing "Åpne innsamlingen?" dialog (FR-5); in *collecting* both create at once. The new link shows once in the existing OnceLinkList; only the hash is stored. Several shared links may be made.
+- Progress (FR-8): when the Game has at least one active shared link, ProgressCount reads "K svar mottatt" without "av N"; below three it still reads "færre enn 3 svar mottatt". Without a shared link it is unchanged.
+- Revoke (FR-9) of a shared link deletes the link, cascades to all its Answer sets, and returns one shared replacement, shown once. The dialog text is the same for every link and never reveals a count: "Alle svar som er sendt inn via den, slettes. Du får én ny lenke, som vises bare én gang." A revoked shared link responds as unknown.
+- Close (FR-10, AD-9): unchanged. Close reads every submission of every link of the Game, draws a fresh Contributor key per set and Question, shuffles, inserts in one statement, and deletes every link (submissions cascade). The three-set rule counts Answer sets.
+- Anonymity (FR-11 to FR-13): the epic 3 tests stay green, and a new test closes a Game with one shared link and several sets and finds nothing linkable.
+- Bokmål, "du" form, no exclamation marks, short copy. Ponytail `full`; impeccable Operate mode; WCAG 2.1 AA.
+
+**Never:**
+- No change to the browser's edit-secret storage (AD-8), the `/svar` shell (AD-7) or the close transaction.
+- No count, kind or per-link state in any Participant response, and no count in the revoke warning.
+- No new route, table or Host setting. No name, label or contact detail against a link.
+- Do not touch `.logs/`, `wiki/`, `prompting/`, `refleksjonsrapport.md`.
+
+## I/O & Edge-Case Matrix
+
+| Scenario | Input / State | Expected Output / Behavior | Error Handling |
+|----------|--------------|---------------------------|----------------|
+| Two phones, one shared link | phone A and phone B submit without a stored secret | two Answer sets; progress counts both | — |
+| Same phone edits | phone A submits again with its stored secret | A's set is updated, still two sets | — |
+| Reopen on the same phone | A opens the link with its secret | A's Answers pre-filled | — |
+| Host opens the shared link | no secret on the Host's device | empty form, like an unused link | — |
+| Personal link, second device | no secret | replaces the one set (unchanged) | — |
+| 51st Answer set | 50 sets in the Game, a new device submits | `ANSWER_SET_CAP_REACHED` on the form, nothing written | an existing set can still change |
+| Revoke a shared link | link with any number of sets | link and all its sets deleted; one shared replacement shown once | pasted link not active → inline `LINK_UNKNOWN`; 50 links issued → `LINK_CAP_REACHED` before anything changes |
+| Close | three sets on one shared link | Game moves to *grouping*; nine Answers, nine Contributor keys; no link or set remains | fewer than three sets → `TOO_FEW_ANSWER_SETS` |
+
+</intent-contract>
+
+## Code Map
+
+- `src/server/db/schema.ts` -- `invite_link.shared boolean not null default false`; `submission.id uuid primary key default gen_random_uuid()`, `token_hash` a non-unique FK (ON DELETE CASCADE), unique index `submission_token_hash_edit_secret_hash_key` on `(token_hash, edit_secret_hash)`, which serves the device lookup, the cascade and the joins by link.
+- `drizzle/0016_wet_wallflower.sql` -- the migration. drizzle-kit cannot name the old primary key, so the generated file was completed with `DROP CONSTRAINT "submission_pkey"` (Postgres' name for the inline key of 0005). Existing rows get a random id from the column default.
+- `src/server/collection/index.ts` -- `createInviteLinks` takes `shared`; `issueLinks` stores the kind; `revokeInviteLink` looks up the pasted link's kind before issuing the replacement (cap still before link) and returns `{ link, shared }`; `progress` counts distinct links and every set and returns `shared`; `findLink` replaces `linkExists` and returns the kind; `submit` does update-then-insert under the Game lock, with the cap check before the insert.
+- `src/lib/limits.ts`, `src/lib/errors.ts`, `src/lib/invite-link.ts` -- `ANSWER_SETS_MAX`, `ANSWER_SET_CAP_REACHED` and its message, `shared` in `createInviteLinksSchema` (default `false`).
+- `src/components/InviteLinkPanel.tsx` -- the two creation paths; each failure belongs to the button that caused it, because both draft dialogs stay mounted.
+- `src/components/OnceLinkList.tsx` -- `shared` prop: "Del lenken bare med gruppa, for alle som har den, kan svare." instead of "Send én lenke til hver deltaker."
+- `src/components/RevokeLinkPanel.tsx` -- shows the replacement with its kind; the warning now says "Alle svar som er sendt inn via den, slettes."
+- `src/components/ProgressCount.tsx`, `src/app/spill/[id]/page.tsx`, `src/app/spill/[id]/actions.ts` -- the `shared` flag and the revoke result type.
+- The answer form (`AnswerForm.tsx`) needs no change: an unknown error code already shows its message in the form's notice, and the stored edit secret already goes along with every submit.
+
+## Tasks & Acceptance
+
+**Execution:**
+- Docs -- PRD §0, §1.1, §3, §4.3 FR-5 to FR-9, §9.1, §11 ("Amended 2026-11-29, Story 8.7") + `./scripts/sync-brief.sh`; spine AD-7, AD-8, Conventions (DB naming) and the data diagram; EXPERIENCE.md rows; epics.md Story 8.7; sprint-status; epic-8-context.
+- Schema, migration, `collection`, limits and errors.
+- UI: Invite-link panel, OnceLinkList, revoke panel, ProgressCount.
+- Tests: integration in `tests/integration/collection.test.ts` and `tests/integration/anonymity.test.ts`, updated shapes in `host-view.test.ts` and `invite-links.test.ts`; e2e in `tests/e2e/progress.spec.ts`; the revoke text in `tests/e2e/revoke.spec.ts`; `tests/TRACE.md`; `tests/manual/anonymity-audit.md`.
+- README: the known limit in the anonymity section, and how to create a shared link.
+
+**Acceptance Criteria:**
+- AC1 (FR-5 · integration): Given a draft Game with Questions, when the Host creates a shared link, then Collection opens, one link is returned and stored as a hash with `shared = true`, and another shared link can be made in *collecting*.
+- AC2 (FR-6, FR-7 · integration): Given one shared link, when two devices submit, then two Answer sets exist; when the first device submits again with its secret, its set changes and there are still two; opening with either secret returns that device's set, and opening with no or a wrong secret returns no Answers.
+- AC3 (FR-7 · integration): Given a personal link in a Game that also has a shared link, when a second device without the secret submits, then the one set is replaced, as before.
+- AC4 (Story 8.7 · integration): Given 50 Answer sets in a Game, when a new device submits on a shared or a personal link, then `ANSWER_SET_CAP_REACHED` comes back with the exact message and nothing is written; an existing set can still change.
+- AC5 (FR-8 · integration): Given an active shared link, then progress returns `shared: true` and every set, and the Game page reads "færre enn 3 svar mottatt" and then "4 svar mottatt" with no "av N"; a Game with only personal links keeps "K av N".
+- AC6 (FR-9 · integration): Given a shared link with three sets, when the Host revokes it, then all three sets are gone, the replacement is shared and shown once, and the old link is unknown.
+- AC7 (FR-10, FR-13, AD-9 · integration): Given three sets on one shared link, when the Host closes, then nine Answers with nine Contributor keys exist and no link or set remains; after close no table holds a shared Token, an edit secret, a hash of either, a changed set's old text or a revoked set, and every key stays under one Question.
+- AC8 (FR-5 to FR-8, FR-10, NFR-6 · e2e): Given a Host who creates a shared link in *draft*, when three browser contexts submit through it and one of them reopens it, sees its own Answer and changes it, then the Game page reads "3 svar mottatt" and close works; axe finds no serious violation on the panel.
+
+## Design Notes
+
+- **Why update-then-insert, not a partial unique index.** Postgres cannot put a partial index on `submission` that depends on `invite_link.shared`. Every submit already holds the Game row lock (`lockForMutation`), so an update by `token_hash` followed by an insert only when nothing was updated is serialised per Game and needs no extra column.
+- **The cap is per Game, not per link.** A shared link alone could otherwise collect any number of sets. 50 matches the link cap and the largest Game the architecture costs for Grouping.
+- **Copy.** Panel line: "En felles lenke deler du i gruppechatten, og alle svarer via den. Personlige lenker sender du til én og én." Draft dialog for a shared link: "Spørsmålene låses når du lager lenken, og kan ikke endres etterpå."
+- **Pilot.** The Neon database needs `npm run db:migrate` before this branch is merged, so the deployed code never meets the old `submission` key. The orchestrator or a group member runs it; the AI developer does not.
+- **Known limit.** On a shared link duplicates are prevented per device, not per person: one person can answer twice from two browsers, and anyone holding the link can answer. The README and PRD §1.1 say so, and the OnceLinkList tells the Host to share it only with the group.
+
+## Verification
+
+**Commands:**
+- `npx prettier --check . && npm run lint && npm run typecheck && npm run test` -- green before every commit.
+- `npx drizzle-kit check` -- clean.
+- `npm run test:e2e` -- green at the end.
+
+## Spec Change Log
+
+## Review Triage Log
+
+## Auto Run Result
