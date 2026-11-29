@@ -1,6 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, FOCUS_RING, registerHost, tabThrough, test } from "./fixtures";
+import {
+  expect,
+  FOCUS_RING,
+  HEADLINE,
+  registerHost,
+  tabThrough,
+  test,
+} from "./fixtures";
 
 const UNKNOWN = "/finnes-ikke";
 // Visible elements with their own text whose computed size is below 14 px.
@@ -55,21 +62,22 @@ test("UX-DR1: nothing in the Host chrome renders below 14 px", async ({
   expect(await textBelow14px(page)).toEqual([]);
 });
 
-test("UX-DR28, NFR-7: the landing page has one <h1>, one sentence and links to log in and register", async ({
+test("UX-DR28, NFR-7, Story 9.1: the landing page has one <h1> and links to log in and register", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator("h1")).toHaveText("Toppsvar");
-  await expect(page.locator("main p")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveText(HEADLINE);
   await expect(page.getByRole("link", { name: "Logg inn" })).toHaveAttribute(
     "href",
     "/logg-inn",
   );
-  await expect(
-    page.getByRole("link", { name: "Opprett konto" }),
-  ).toHaveAttribute("href", "/registrer");
-  await expect(page.locator("header, nav")).toHaveCount(0);
+  for (const link of await page
+    .getByRole("link", { name: "Opprett konto" })
+    .all())
+    await expect(link).toHaveAttribute("href", "/registrer");
+  await expect(page.locator("header")).toHaveCount(1);
+  await expect(page.locator("nav")).toHaveCount(0);
   await expect(page.getByText("Hopp til innhold")).toHaveCount(0);
 });
 
@@ -145,7 +153,7 @@ test('UX-DR15: "Logg ut" submits its form and lands on /', async ({ page }) => {
   await page.goto(UNKNOWN);
   await page.getByRole("button", { name: "Logg ut" }).click();
   await expect(page).toHaveURL("/");
-  await expect(page.locator("h1")).toHaveText("Toppsvar");
+  await expect(page.locator("h1")).toHaveText(HEADLINE);
 });
 
 test("UX-DR15: after a client route change, focus moves to the page <h1>", async ({

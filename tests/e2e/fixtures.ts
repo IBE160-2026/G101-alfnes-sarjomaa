@@ -75,6 +75,8 @@ export { expect };
 export const FOCUS_RING = "3px solid rgb(30, 26, 34)";
 export const FOCUS_RING_INVERSE = "3px solid rgb(255, 255, 255)";
 export const PASSWORD = "riktig-passord-123";
+// The landing page's <h1> (Story 9.1).
+export const HEADLINE = "Festspillet med spørsmål om gjengen";
 
 // Each spec registers its own Host on a reserved domain.
 export function uniqueEmail(): string {

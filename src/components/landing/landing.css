@@ -1,0 +1,504 @@
+/* Hallmark · shape: narrative workflow · genre: playful · theme: brand (DESIGN.md, the app's own tokens) · job: sign up · hero: split, the copy left, the product playing right · nav: wordmark and one action · footer: one line with the source · imagery: the product, drawn as Stageshow faux UI · signature: one question going from the Host's page to a phone in a cursor demo
+ * axes: paper ground, berry action, one dark stage band for the TV · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: E, the demo is small on a phone; the compact layout brings the phone forward over the Host's page instead of shrinking both */
+/* Hallmark · waive 26b · active:translate-y-px sits on every landing link, in a shared className constant sloplint does not read; the pause button is never disabled · the landing links press on click */
+/* Hallmark · dismissed F4 · the faux UI repeats the app's own primary and secondary buttons inside decorative stages; the page itself has one primary recipe */
+/* Hallmark · dismissed F24 · the Host page card is paper on paper: the hairline is its edge and the soft fall lifts it, as Stageshow's hero shadow does */
+
+/* The landing page's faux product UI. Unlayered on purpose: Stageshow's guards
+   revert element styles inside a stage, and a demo's own class rules must win.
+   Every value is a DESIGN.md token; the demo text is 14 px or more before the
+   stage scales it (UX-DR1 is checked on computed sizes). */
+
+.fd-stage .ss-stage {
+  overflow: hidden;
+  --ss-font: var(--font-sans);
+  --ss-canvas: var(--color-paper);
+  --ss-surface: var(--color-surface);
+  --ss-accent: var(--color-primary);
+  color: var(--color-ink);
+}
+
+/* The Host's Game page, cropped like a product shot */
+.fd-page {
+  position: absolute;
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--color-ink) 6%, transparent),
+    0 18px 40px -12px color-mix(in oklab, var(--color-ink) 18%, transparent);
+  padding: 24px;
+}
+.fd-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fd-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.fd-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.fd-badge {
+  display: inline-grid;
+  border-radius: var(--radius-full);
+  padding: 2px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  background: var(--color-surface-sunken);
+  color: var(--color-ink);
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out;
+}
+.fd-badge[data-on="true"] {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+/* Both words share one cell, so the badge keeps one width */
+.fd-badge > span {
+  grid-area: 1 / 1;
+  transition: opacity 200ms ease-out;
+}
+.fd-badge > span[data-hide="true"] {
+  opacity: 0;
+}
+.fd-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.fd-field {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.fd-field[data-focus="true"] {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.fd-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.2em;
+  margin-left: 1px;
+  background: var(--color-ink);
+  animation: fd-blink 1s steps(1) infinite;
+}
+@keyframes fd-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.fd-saved {
+  min-height: 21px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-success);
+  transition: opacity 200ms ease-out;
+}
+.fd-saved[data-show="false"] {
+  opacity: 0;
+}
+.fd-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  transition:
+    background-color 150ms ease-out,
+    transform 150ms ease-out;
+}
+.fd-button[data-hover] {
+  background: var(--color-primary-hover);
+}
+.fd-button[data-pressed] {
+  transform: scale(0.97);
+}
+.fd-button[data-variant="secondary"] {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-line-strong);
+  font-size: 16px;
+}
+.fd-button[data-variant="secondary"][data-hover] {
+  background: var(--color-surface-sunken);
+}
+/* The once-shown link list: 2 px warning border, as in the app */
+.fd-links {
+  margin-top: 16px;
+  padding: 16px;
+  border: 2px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition:
+    opacity 260ms ease-out,
+    transform 260ms ease-out;
+}
+/* Hidden states wait for the script, so with scripting off every part shows */
+[data-js] .fd-links[data-show="false"] {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.fd-links-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+.fd-link-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fd-link {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  color: var(--color-ink-muted);
+}
+.fd-swap {
+  display: inline-grid;
+}
+.fd-swap > span {
+  grid-area: 1 / 1;
+  text-align: center;
+  transition: opacity 180ms ease-out;
+}
+.fd-swap > span[data-hide="true"] {
+  opacity: 0;
+}
+
+/* The Participant's answer form on the phone, in true iOS points */
+.fd-phone {
+  position: absolute;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fd-form {
+  padding: 64px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--color-paper);
+  min-height: 100%;
+  color: var(--color-ink);
+}
+.fd-form-brand {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-line);
+}
+.fd-form-title {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.fd-notice {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.fd-set {
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fd-legend-n {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+}
+.fd-legend-q {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+.fd-full {
+  align-self: stretch;
+}
+.fd-done {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  transition:
+    opacity 260ms ease-out,
+    transform 260ms ease-out;
+}
+[data-js] .fd-done[data-show="false"] {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.fd-bar {
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+}
+
+/* Review: a Group card as the app draws it */
+.fr-pane {
+  position: absolute;
+  inset: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fr-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+/* The 2 px selected border without moving the content: the border plus a 1 px inset ring */
+.fr-card[data-selected="true"] {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.fr-head {
+  display: grid;
+  grid-template-columns: 24px 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.fr-count {
+  font-size: 16px;
+  font-weight: 400;
+}
+.fr-box {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface);
+}
+.fr-box[data-checked="true"] {
+  position: relative;
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+/* The check mark: two borders of a rotated box */
+.fr-box[data-checked="true"]::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 3px;
+  width: 6px;
+  height: 11px;
+  border: solid var(--color-on-primary);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+.fr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-left: 68px;
+}
+.fr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  font-size: 16px;
+}
+.fr-muted {
+  color: var(--color-ink-muted);
+}
+.fr-selection {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  box-shadow: 0 12px 30px -10px
+    color-mix(in oklab, var(--color-ink) 45%, transparent);
+  font-size: 18px;
+  font-weight: 600;
+}
+.fr-selection .fd-button {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 16px;
+}
+
+/* The TV page: the play view's stage colours at half of 1920×1080 */
+.fb-tv {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 224px;
+  gap: 16px;
+  padding: 32px;
+  background: var(--color-stage);
+  color: var(--color-stage-ink);
+  font-family: var(--font-display);
+}
+.fb-question {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 20px;
+}
+.fb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fb-tile {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 12px;
+  border: 2px solid var(--color-stage-line);
+  border-radius: var(--radius-md);
+  background: var(--color-stage-tile);
+  font-size: 24px;
+  font-weight: 600;
+}
+.fb-tile[data-revealed="true"] {
+  border-color: var(--color-stage-ink);
+  background: var(--color-stage-ink);
+  color: var(--color-ink);
+}
+.fb-count {
+  min-width: 48px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-count-badge);
+  color: var(--color-stage-ink);
+  font-size: 22px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.fb-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fb-round {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-stage-muted);
+  margin-bottom: 8px;
+}
+.fb-team {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-stage-raised);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.fb-team[data-active="true"] {
+  background: var(--color-stage-accent);
+  color: var(--color-stage-on-accent);
+}
+.fb-turn {
+  display: block;
+  font-size: 16px;
+}
+.fb-score {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Compact: the top list alone, larger, for a phone column */
+.fb-tv[data-layout="compact"] {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 20px;
+}
+.fb-tv[data-layout="compact"] .fb-side {
+  display: none;
+}
+.fb-tv[data-layout="compact"] .fb-question {
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+.fb-tv[data-layout="compact"] .fb-tile {
+  height: 46px;
+  font-size: 18px;
+}
+.fb-tv[data-layout="compact"] .fb-count {
+  min-width: 36px;
+  font-size: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-caret {
+    animation: none;
+  }
+  .fd-badge,
+  .fd-badge > span,
+  .fd-saved,
+  .fd-button,
+  .fd-links,
+  .fd-swap > span,
+  .fd-phone,
+  .fd-done {
+    transition: none;
+  }
+}
