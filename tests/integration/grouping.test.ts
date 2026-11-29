@@ -663,15 +663,17 @@ describe("run", () => {
       ]),
     );
     // The first JUDGE_CONCURRENCY calls start, then one deletes the Game before any returns.
-    let deleted = false;
+    // Every call waits for the delete to commit, so none returns before the Game is gone.
+    let deletion: Promise<unknown> | undefined;
     let release!: () => void;
     const allStarted = new Promise<void>((resolve) => (release = resolve));
     const recorded = install(createMockJudge(), async () => {
       if (recorded.calls.length === JUDGE_CONCURRENCY) release();
       await allStarted;
-      if (deleted) return;
-      deleted = true;
-      await (await getDb()).delete(game).where(eq(game.id, gameId));
+      deletion ??= getDb().then((db) =>
+        db.delete(game).where(eq(game.id, gameId)),
+      );
+      await deletion;
     });
     const stderr = vi.spyOn(process.stderr, "write");
     await expect(grouping.run(gameId)).resolves.toBeUndefined();
