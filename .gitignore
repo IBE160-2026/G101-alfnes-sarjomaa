@@ -65,3 +65,6 @@ Thumbs.db
 
 # Hand-in zip (scripts/make-zip.sh)
 /G101-alfnes-sarjomaa.zip
+
+# Hallmark sloplint --before snapshots
+.hallmark/

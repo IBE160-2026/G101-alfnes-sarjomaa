@@ -3,24 +3,28 @@
 - Kilde: https://github.com/Nutlope/hallmark, commit `04977e1` (`04977e15f3dfd6ee4b74c887dac3eb52665d6c92`,
   2026-11-11), mappa `skills/hallmark/`
 - Lisens: MIT, «Hallmark contributors» (`LICENSE`)
-- Vendret inn 2026-11-29 av G101. Omtrent 1,2 MB.
+- Vendret inn 2026-11-29 av G101. Omtrent 490 kB etter at de ubrukte delene ble tatt ut samme dag.
 
-**Tatt med:** `SKILL.md` og `LICENSE` uendret, alle `.md`-filer og `themes/index.json` under
-`references/`, og tre skript i `scripts/`:
+**Tatt med:** `SKILL.md` og `LICENSE` uendret, `.md`-filene under `references/` unntatt de tre
+som er nevnt nedenfor, og ett skript:
 
-- `sloplint.mjs`, linteren for slurvete CSS og KI-preg. Ren Node uten avhengigheter: den leser
-  `.html`, `.css`, `.tsx`, `.jsx` og lignende og skriver ingenting, unntatt med `--before`, som
-  skriver `.hallmark/` i mappa den kjøres fra. Kjøres for hånd, aldri automatisk:
-  `node .claude/skills/hallmark/scripts/sloplint.mjs <filer> --scope page`.
-- `sloplint-render.mjs`, den valgfrie nettlesersjekken bak `--render` og `--url`. Den trenger
-  `puppeteer-core` og en lokalt installert Chrome. Ingen av dem er avhengigheter i prosjektet, og
-  skriptet laster ikke ned noe: uten dem skriver det «render tier not run» og fortsetter. Det
-  eneste kommandokallet er `npm root -g`, for å finne en global `puppeteer-core`.
-- `theme.mjs`, som deler ut temaer og skriver `tokens.css`/`base.css` ved `scaffold`. Uten
-  nettverk, unntatt `photos --save`, som henter bilder fra Wikimedia; den kommandoen virker ikke
-  her, fordi `photos.json` er utelatt.
+- `scripts/sloplint.mjs`, linteren for slurvete CSS og KI-preg. Ren Node uten avhengigheter: den
+  leser `.html`, `.css`, `.tsx`, `.jsx` og lignende og skriver ingenting, unntatt med `--before`,
+  som skriver `.hallmark/` i mappa den kjøres fra (mappa står i `.gitignore`). Kjøres for hånd,
+  aldri automatisk: `node .claude/skills/hallmark/scripts/sloplint.mjs <filer> --scope page`.
 
 **Bevisst utelatt:**
+
+- Temapipelinen, tatt ut 2026-11-29 etter ponytail-gjennomgangen av story 9.1:
+  `references/themes/` (52 temafiler og `index.json`), `scripts/theme.mjs` (deler ut temaer og
+  skriver `tokens.css`, `base.css`, `.hallmark/log.json` og `.hallmark/salt`) og
+  `references/fonts.md`, `imagery.md` og `comp.md` (Google Fonts, eksterne bilder og et betalt
+  bilde-API). Designkontrakten låser farger og fonter, så temaene skal aldri deles ut her.
+  `SKILL.md` og flere referanser peker fortsatt på disse filene.
+- `scripts/sloplint-render.mjs`, nettlesersjekken bak `--render` og `--url`. Den trengte
+  `puppeteer-core` og Chrome, som ikke er avhengigheter i prosjektet. Uten fila skriver
+  `sloplint` «render tier not run» og fortsetter; den statiske rapporten er den samme (sjekket
+  på forsidens filer før og etter).
 
 - `scripts/install-hook.mjs` og `scripts/lint-hook.mjs`: en installer som skriver en
   PostToolUse-hook i `.claude/settings.json`, og hooken selv. Vi kjører ingen hooks.
@@ -40,8 +44,6 @@
 - Designkontrakten (`DESIGN.md` og `EXPERIENCE.md` i
   `.docs/planning-artifacts/ux-designs/ux-Toppsvar-2026-11-21/`) er det låste systemet. Skillen
   ser bare etter `DESIGN.md` i rota, så pek den dit.
-- Temafilene og `references/fonts.md` lenker til Google Fonts og Fontshare, og `imagery.md` til
-  bilder og logoer på eksterne CDN-er. Hos oss kommer fonter bare fra npm eller `next/font/local`,
-  og ingen bilder hentes utenfra (NFR-1, NFR-3).
-- `comp.md` og alt som trenger `TOGETHER_API_KEY` brukes ikke: appen skal kunne kjøres uten
-  nøkler og betalte kontoer.
+- Fonter kommer bare fra npm eller `next/font/local`, og ingen bilder hentes utenfra (NFR-1,
+  NFR-3). Alt som trenger `TOGETHER_API_KEY` brukes ikke: appen skal kunne kjøres uten nøkler og
+  betalte kontoer.

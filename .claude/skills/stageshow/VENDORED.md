@@ -3,13 +3,11 @@
 - Kilde: https://github.com/benjitaylor/skills, commit `299140f` (`299140fafd08df55a9c234e610c3f64af3f45531`,
   2026-11-04), mappa `stageshow/`
 - Lisens: MIT, Benji Taylor (`LICENSE`). Se også `NOTICE.md` om varemerker.
-- Vendret inn 2026-11-29 av G101. Omtrent 700 kB.
+- Vendret inn 2026-11-29 av G101. Omtrent 600 kB uten `examples/` og `kit/index.ts`.
 
 **Tatt med, uendret:** `SKILL.md`, `README.md`, `LICENSE`, `NOTICE.md`, alle filene i
-`references/`, React-kittet i `kit/` (uten `kit/brands/`) og åtte av gulleksemplene i
-`examples/`: `hero-demo`, `phone-touch`, `device-pair`, `ai-chat`, `messages`, `static-card`,
-`payout-flow` og `choreography`. Frontmatter har ingen `hooks:`, og ingen fil gjør
-nettverkskall eller starter prosesser.
+`references/` og React-kittet i `kit/` (uten `kit/brands/` og `kit/index.ts`). Frontmatter har
+ingen `hooks:`, og ingen fil gjør nettverkskall eller starter prosesser.
 
 **Bevisst utelatt:**
 
@@ -20,14 +18,19 @@ nettverkskall eller starter prosesser.
   `references/rehearse.md`, `verify.md`, `review.md` og `annotations.md` ikke er tilgjengelige.
   Vi sjekker demoen i stedet med appens egne Playwright-tester og skjermbilder.
 - `kit/brands/` (44 logoer for ekte merkevarer med blandede lisenser og bruksvilkår) og
-  `assets/app-icons.ts` (ikoner hentet fra macOS-apper, ikke MIT). `kit/index.ts` og
-  `kit/parts/BrandMark.tsx` importerer fortsatt `../brands`, så barrel-fila `kit/index.ts`
-  kompilerer ikke uten endring. Importer delene direkte (`kit/stage`, `kit/phone`).
-- `teaching/` (bevisst feilaktige eksempler) og de andre eksemplene, blant dem studiene av ekte
-  produkter.
+  `assets/app-icons.ts` (ikoner hentet fra macOS-apper, ikke MIT). `kit/parts/BrandMark.tsx`
+  importerer fortsatt `../brands` og kompilerer ikke; den brukes ikke. Importer delene direkte
+  (`kit/stage`, `kit/phone`).
+- `kit/index.ts`, barrel-fila, tatt ut 2026-11-29 etter ponytail-gjennomgangen av story 9.1: den
+  importerte `./brands` og kunne ikke kompilere.
+- `examples/` (gulleksemplene), tatt ut samme dag: viseren `playground/` er utelatt, så de kunne
+  bare leses som kildekode, og forsiden finnes allerede. `SKILL.md` og `references/` peker
+  fortsatt på dem.
+- `teaching/` (bevisst feilaktige eksempler).
 
 **Bruk i appen:** forsiden kopierer bare de kit-filene den bruker til `src/components/stageshow/`,
-med lisensteksten øverst i hver fil. `lucide-react` (som `kit/parts/Icon.tsx` trenger) er ikke
+med lisensteksten øverst i hver fil. Kopien av `cursor.tsx` og `cursors.tsx` er trimmet til de
+tre markørene demoen viser (pil, I-strek og hånd); resten finnes i `kit/` her. `lucide-react` (som `kit/parts/Icon.tsx` trenger) er ikke
 lagt til som avhengighet; de kopierte filene bruker det ikke. Kittet er skrevet for React 18,
 men virker på React 19.
 
