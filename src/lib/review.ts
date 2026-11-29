@@ -3,6 +3,8 @@
 import { z } from "zod";
 import {
   ANSWERS_PER_QUESTION_MAX,
+  GROUP_COUNT_MAX,
+  GROUP_COUNT_MIN,
   INVITE_LINKS_MAX,
   LABEL_MAX,
 } from "@/lib/limits";
@@ -33,14 +35,39 @@ export const moveAnswersSchema = z.object({
   groupId: z.string().optional(),
 });
 
+const label = z
+  .string()
+  .trim()
+  .min(1, "Skriv et navn.")
+  .max(LABEL_MAX, `Navnet kan ha maks ${LABEL_MAX} tegn.`);
+
 export const renameGroupSchema = z.object({
   gameId: z.string(),
   groupId: z.string(),
-  label: z
-    .string()
-    .trim()
-    .min(1, "Skriv et navn.")
-    .max(LABEL_MAX, `Navnet kan ha maks ${LABEL_MAX} tegn.`),
+  label,
+});
+
+const COUNT = `Skriv et helt tall fra ${GROUP_COUNT_MIN} til ${GROUP_COUNT_MAX}.`;
+// From a text field, so "" and "abc" coerce to 0 and NaN and fail with the same message.
+const count = z.coerce
+  .number(COUNT)
+  .int(COUNT)
+  .min(GROUP_COUNT_MIN, COUNT)
+  .max(GROUP_COUNT_MAX, COUNT);
+
+// Story 8.10: a Host-added answer is a Group with a label and a Count and no Answers.
+export const addGroupSchema = z.object({
+  gameId: z.string(),
+  questionId: z.string(),
+  label,
+  count,
+});
+
+// Story 8.10: the Count the Group shows; malformed IDs are NOT_FOUND in the module.
+export const setCountSchema = z.object({
+  gameId: z.string(),
+  groupId: z.string(),
+  count,
 });
 
 // Discard and restore name one Group; malformed IDs are NOT_FOUND in the module (AD-5).

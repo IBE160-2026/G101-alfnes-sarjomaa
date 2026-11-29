@@ -56,6 +56,9 @@ export const PURGE_INTERVAL_MS = HOUR_MS;
 // AD-11: the Board is the top eight non-discarded Groups; labels are at most 40 characters.
 export const BOARD_SIZE = 8;
 export const LABEL_MAX = 40;
+// Story 8.10: the Count a Host may set on a Group or give an added answer.
+export const GROUP_COUNT_MIN = 1;
+export const GROUP_COUNT_MAX = 999;
 
 // FR-23, AD-16: two to four Teams. 14 characters: four names of wide letters ("WWW…")
 // fit the Team column at 48 px with the Score beside each name and Scores up to two digits.

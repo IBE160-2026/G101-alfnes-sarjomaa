@@ -99,8 +99,12 @@ development_status:
   8-5-separate-tv-view-and-host-view-with-answer-key: done
   8-6-play-needs-two-views-host-view-and-tv-view: done
   8-7-shared-invite-link-for-a-group-chat: done
+  8-8-fill-the-game-title-from-a-question-set: done
+  8-9-read-the-ready-made-question-sets: done
+  8-10-move-a-whole-group-add-an-answer-and-set-a-count: done
+  8-11-score-by-count-or-by-percent: done
   epic-8-retrospective: optional
 
   epic-9: in-progress
-  9-1-launch-style-landing-page: review
+  9-1-launch-style-landing-page: done
   epic-9-retrospective: optional

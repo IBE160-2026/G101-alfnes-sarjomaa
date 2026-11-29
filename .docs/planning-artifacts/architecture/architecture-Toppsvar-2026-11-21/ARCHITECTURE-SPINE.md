@@ -7,7 +7,7 @@ paradigm: 'modular monolith, layered (routes -> server modules -> db) in one Nex
 scope: 'Toppsvar Stage 1, the whole system in one deployable Next.js app, with Stage 2 (FR-22, FR-28, FR-29, FR-33) kept possible'
 status: final
 created: '2026-11-21'
-updated: '2026-11-24'
+updated: '2026-11-29'
 binds: [FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-18, FR-19, FR-20, FR-21, FR-23, FR-24, FR-25, FR-26, FR-27, FR-30, FR-31, FR-32, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, NFR-7, NFR-8]
 sources:
   - .docs/planning-artifacts/prds/prd-Toppsvar-2026-10-12/prd.md
@@ -68,9 +68,9 @@ flowchart TD
 | Module (`src/server/…`) | Owns | Writers exported to other modules | FRs |
 | --- | --- | --- | --- |
 | `auth` | `host`, `session` | `requireHost` (read) | FR-1 |
-| `games` | `game`, `game_counter`; retention purge | `lockForMutation`, `transition`, `reserveInviteLinks`, `acquireGroupingLease`, `bumpCounters`, `find` (read, no owner check, for `/svar`), `insertReady` (Story 8.1) | FR-2, FR-3, FR-18, FR-33 |
+| `games` | `game`, `game_counter`; retention purge | `lockForMutation`, `transition`, `reserveInviteLinks`, `acquireGroupingLease`, `bumpCounters`, `find` (read, no owner check, for `/svar`), `insertReady` (Story 8.1), `setScoring` (Story 8.11) | FR-2, FR-3, FR-18, FR-23, FR-33 |
 | `questions` | `question` | `setReviewed`, `count` (read), `ofGame` (read), `insertAll` (Story 8.1) | FR-4, FR-33 |
-| `grouping` | `answer`, `answer_group`, `grouping_result` | `insertAnswers`, `moveAnswers`, `mergeGroups`, `setCustomLabel`, `setDiscarded`, `clearContributorData`. *Amended in Story 5.3:* no `createGroup` or `deleteIfEmpty`; `moveAnswers` creates the `host` Group and deletes emptied sources | FR-13, FR-15 to FR-17, FR-20 |
+| `grouping` | `answer`, `answer_group`, `grouping_result` | `insertAnswers`, `moveAnswers`, `mergeGroups`, `setCustomLabel`, `setDiscarded`, `clearContributorData`. *Amended in Story 5.3:* no `createGroup` or `deleteIfEmpty`; `moveAnswers` creates the `host` Group and deletes emptied sources. *Amended in Story 8.10:* `addGroup` (a `host` Group with no Answers) and `setCount` | FR-13, FR-15 to FR-17, FR-20 |
 | `collection` | `invite_link`, `submission`; close | — | FR-5 to FR-11 |
 | `review` | `board_slot`; the FR-33 entry point `createFromQuestionSet` | `getBoard` (read) | FR-19 to FR-21, FR-33 |
 | `play` | `team`, `play_state`, `reveal` | — | FR-23 to FR-27 |
@@ -209,6 +209,8 @@ stateDiagram-v2
 
   `tests/integration/anonymity.test.ts` checks the schema and data after close and after confirm. It also checks that no key appears under two Questions, and that no Token, hash or submission remains.
 
+  *Amended in Story 8.10:* `answer_group` gains `extra integer not null default 0`, the Host's adjustment of the Count (AD-11). It is one number on a Group, set only by Review, and refers to no Answer, Answer set or Contributor key; it neither grows with inserts nor records time. *Amended in Story 8.11:* `board_slot` gains `respondents`, a per-Question count frozen at confirm (AD-15), the same kind of number as the FR-8 progress count.
+
 ### AD-11 — Count, Score and ranking: SQL aggregates, one ranking module
 
 - **Binds:** FR-15, FR-16, FR-20, FR-21, FR-25, FR-26
@@ -219,6 +221,8 @@ stateDiagram-v2
   - **Default label.** The `normalized_text` given by the most distinct Contributor keys, ties broken by the shortest. It is cut to 40 characters at a word boundary.
   - **Effective label.** `custom_label ?? defaultLabel`.
   - **Merge** keeps the ID of the highest-ranked source Group and freezes its effective label as `custom_label`.
+  - *Amended in Story 8.10:* the **effective Count** is `count(distinct contributor_key) + answer_group.extra`, computed in the same SQL query, and it is the Count that ranking, the Board cut, Review and `confirmBoard` use. "Endre antall" to N stores `extra = N − keys`; a Host-added Group has no Answers and `extra = N`. A merge sums the merged Groups' extras on the survivor; a move leaves a source's extra on it while it keeps an Answer, and adds an emptied (deleted) source's extra to the target. After a merge or move, a touched Group whose effective Count would be below 1 gets `extra = 1 − keys`.
+  - *Amended in Story 8.11:* a slot's **value** is `board_slot.count`, or with `game.scoring = 'percent'` `least(100, round(100 × count ÷ respondents))`, computed in SQL in `review.getBoard`, whose `count` column carries it. **Score** is the SQL sum of that value over a Team's scored reveals, so it is still never stored.
 
 ### AD-12 — Grouping: one partition call per Question, run once, resumable without duplicates
 
@@ -321,6 +325,8 @@ Stage 2 adds `match({ question, guess, labels }, signal)` to the same interface.
   - **Marking reviewed** is refused with `NO_GROUPS_ON_BOARD` while a Question has no non-discarded Group.
   - **`review.confirmBoard`** requires every Question to be reviewed. It writes `board_slot(id, question_id, position 1..8, label, count, group_id nullable)` from `boardCut(rankGroups(...))`, calls `grouping.clearContributorData`, and moves the Game to `ready`. *Amended in Story 5.5:* a Question left unreviewed is refused with the new code `QUESTIONS_UNREVIEWED` ("Gjennomgå alle spørsmålene først."), since neither `WRONG_STATE` nor `NOT_FOUND` describes a Board that another tab un-reviewed. A Question whose Board would be empty is refused with `NO_GROUPS_ON_BOARD`, as marking is. The Counts are read before `clearContributorData`, because they are computed from the Contributor keys it clears. `review.setReviewed` marks and unmarks (AD-4) with no counter or `edit_count` change; the UI only marks.
   - **Play** reads only `board_slot`, through `review.getBoard`.
+  - *Amended in Story 8.10:* Review also adds a Group (`grouping.addGroup`, origin `host`, `custom_label` and `extra` from the Host, no Answers, `groups_created` + 1) and sets a Group's Count (`grouping.setCount`, `edit_count` + 1, no counter). Both clear the reviewed mark and refuse a discarded or foreign Group or Question with `NOT_FOUND`. A whole-Group move is `moveAnswers` with every Answer of the Group.
+  - *Amended in Story 8.11:* `confirmBoard` stores, on each `board_slot` row, `respondents` = `count(distinct contributor_key)` over all of the Question's Answers, read before `clearContributorData`. `createFromQuestionSet` stores 100 (`QUESTION_SET_RESPONDENTS`), since ProtoQA asked about 100 people per Question. A Board locked before Story 8.11 has `respondents` null and can be played by Count only.
   - *Amended 2026-11-24 in Story 8.5:* two-page play reads that snapshot in two shapes. `play.load` still strips hidden slots, so the TV page's markup and payload never carry a hidden slot's label or Count. `play.answerKey(hostId, gameId)` returns the `board_slot` label and Count of every slot of the current Question, from the same `review.getBoard` read, and only the Host view uses it. Neither reads Answers; the answer key is Board content, not a way to show Review data. A missing or foreign Game gives `NOT_FOUND`, as for every play read (AD-5).
   - *Amended 2026-11-25 in Story 8.6:* the one-screen stage (`/spill/[id]/skjerm`) is removed, so `play.load` serves only the TV page and `play.answerKey` only the Host view. The TV page's waiting screen in *ready* reads nothing from play, only the Game title through `games.getOwned`. No read changes.
   - *Amended in Story 8.1:* `review.createFromQuestionSet` writes the Board of a Question-set Game at creation, with no Grouping or Review. Each Question's `board_slot` rows come from `boardCut(rankGroups(...))` over the set's Groups (`customLabel` the Norwegian label, `rank1Count` 0 for all, `groupId` the source cluster id), so equal Counts are ordered by the Norwegian label in `nb` collation, with the cluster id as the final tie key. The stored `board_slot.group_id` is null, since a set Game has no Group rows. Play and the Score are unchanged. The set data is `data/question-sets/protoqa-nb.json`, read through `src/lib/question-sets.ts`, and the nullable `game.question_set` names the set (null for a Host-written Game); the play view shows the source credit only when it is set.
@@ -340,6 +346,7 @@ Stage 2 adds `match({ question, guess, labels }, signal)` to the same interface.
   - **Next Question** is the one with the smallest greater position. When there is none, `finish` moves the Game to `played`, sets `played_at` and returns `deleteAfter = played_at + 30 days`.
   - **Reload.** The play view renders from this saved state on the server.
   - *Amended 2026-11-24 in Story 8.5:* either page of two-page play (`/spill/[id]/tv` and `/spill/[id]/vert`) can be reloaded and shows saved state. A channel message or a poll only triggers a re-read of saved state. It never carries state, and no page trusts it as state. No mutation, schema or error code of `play` changes, and the Score is unchanged.
+  - *Amended in Story 8.11:* `play.start` takes `scoring` (`count` by default, or `percent`) and saves it with `games.setScoring` in the start transaction. Percent on a Board with a slot whose `respondents` is null (read through `review.getBoard`) is refused with `INVALID_INPUT` before anything is written. `play.load` and `play.answerKey` return `percent`, so the TV page and the Host view add "%"; Team Scores are unchanged.
   - *Amended 2026-11-25 in Story 8.6:* play always runs on these two pages. Team setup moves to `/spill/[id]/lag`, and `play.start` is unchanged. After a successful start the Host is sent to the Game page. `/spill/[id]/vert` in *ready* redirects to `/spill/[id]/lag`; `/spill/[id]/tv` in *ready* shows a waiting screen. The play actions revalidate `/spill/[id]` and `/spill/[id]/vert` instead of `/spill/[id]/skjerm`.
 
 ### AD-17 — Mutations, reads and the error boundary

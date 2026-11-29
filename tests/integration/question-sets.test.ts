@@ -244,4 +244,17 @@ describe("a Game from a Question set", () => {
     const after = await play.load(hosts.A, gameId);
     expect(after.teams[0].score).toBe(home.questions[0].groups[0].count);
   });
+
+  it("Story 8.11 (AC4): every slot of a set Game has 100 respondents, so in percent mode a slot is worth its Count", async () => {
+    const gameId = await createFromSet();
+    const db = await getDb();
+    const before = await review.getBoard(db, gameId);
+    expect(new Set(before.map((s) => s.respondents))).toEqual(new Set([100]));
+    expect(
+      await startPlay({ gameId, teams: ["A", "B"], scoring: "percent" }),
+    ).toEqual({ ok: true, data: undefined });
+    const after = await review.getBoard(db, gameId);
+    expect(after.map((s) => s.count)).toEqual(before.map((s) => s.count));
+    expect((await play.load(hosts.A, gameId)).percent).toBe(true);
+  });
 });

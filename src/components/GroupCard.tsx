@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { people } from "@/lib/format";
+import { groupCount } from "@/lib/format";
 
 type Chip = { text: string; n: number; ids: string[] };
 
@@ -17,8 +17,8 @@ const SELECTED =
 const CHIP_SELECTED = "bg-primary-soft inset-ring-2 inset-ring-primary";
 
 // Presentational (FR-19). With onToggle it gets the selection checkbox, with onToggleChip
-// a checkbox per chip (FR-20, UX-DR11); `rename` replaces the heading, `notice` sits at
-// the card's top, `actions` (the Group menu or "Angre forkasting") right of the Count, and
+// a checkbox per chip (FR-20, UX-DR11); `rename` replaces the heading, `countEdit` the
+// Count (Story 8.10), `notice` sits at the card's top, `actions` (the Group menu or "Angre forkasting") right of the Count, and
 // onLabelClick makes the label start a rename (UX-DR10). Answers stay in the order given,
 // which is alphabetical (FR-13).
 export function GroupCard({
@@ -26,6 +26,7 @@ export function GroupCard({
   rank,
   label,
   count,
+  adjusted = false,
   chips,
   look,
   selected = false,
@@ -34,6 +35,7 @@ export function GroupCard({
   chipSelected,
   onToggleChip,
   rename,
+  countEdit,
   notice,
   actions,
   onLabelClick,
@@ -42,6 +44,7 @@ export function GroupCard({
   rank?: number;
   label: string;
   count: number;
+  adjusted?: boolean;
   chips: Chip[];
   look: keyof typeof LOOKS;
   selected?: boolean;
@@ -50,11 +53,14 @@ export function GroupCard({
   chipSelected?: (chip: Chip) => boolean;
   onToggleChip?: (chip: Chip) => void;
   rename?: ReactNode;
+  countEdit?: ReactNode;
   notice?: ReactNode;
   actions?: ReactNode;
   onLabelClick?: () => void;
 }) {
-  const compact = look !== "discarded" && chips.length === 1;
+  // A Host-added Group has no chip at all (Story 8.10), and is a compact row too.
+  const compact = look !== "discarded" && chips.length <= 1;
+  const shown = groupCount(count, adjusted);
   // A raw form and its Answer count, without the label again when it is the only raw form.
   const raw = (chip: Chip) =>
     [
@@ -71,7 +77,7 @@ export function GroupCard({
           <input
             type="checkbox"
             id={`velg-${id}`}
-            aria-label={`Velg gruppen «${label}», ${people(count)}`}
+            aria-label={`Velg gruppen «${label}», ${shown}`}
             checked={selected}
             onChange={onToggle}
             className="size-5 cursor-pointer accent-primary"
@@ -92,14 +98,14 @@ export function GroupCard({
         </h4>
       )}
       {/* The raw form when the label differs (a custom or merged label), so the Host sees what was written (FR-19). */}
-      {compact && raw(chips[0]) && (
+      {compact && chips[0] && raw(chips[0]) && (
         <span className="min-w-0 text-body-sm break-words text-ink-muted">
           {raw(chips[0])}
         </span>
       )}
-      <span className="ml-auto shrink-0 pl-4 whitespace-nowrap">
-        {people(count)}
-      </span>
+      <div className="ml-auto shrink-0 pl-4 whitespace-nowrap">
+        {countEdit ?? shown}
+      </div>
       {/* 44 px target; the negative margins keep the row at its own height. */}
       {actions && <div className="-my-2.5 shrink-0 self-center">{actions}</div>}
     </>

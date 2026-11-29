@@ -340,7 +340,7 @@ describe("after confirm", () => {
     ).toEqual([{ answers: 45, keys: 0, ranks: 0 }]);
   });
 
-  it("FR-13, FR-21 (AC4): board_slot holds labels and Counts only: no key, rank, timestamp or text column, and eight slots per Question with their frozen Count 1", async () => {
+  it("FR-13, FR-21 (AC4): board_slot holds labels, Counts and the Question's respondent count only (Story 8.11): no key, rank, timestamp or text column, and eight slots per Question with their frozen Count 1 out of 3 Answer sets", async () => {
     const columns = (await appColumns())
       .filter((c) => c.table === "board_slot")
       .map((c) => [c.column, c.type, c.nullable])
@@ -353,10 +353,17 @@ describe("after confirm", () => {
         ["label", "text", "NO"],
         ["position", "integer", "NO"],
         ["question_id", "uuid", "NO"],
+        ["respondents", "integer", "YES"],
       ].sort(),
     );
-    const slots = await rows<{ question: string; n: number; max: number }>(
-      sql`select question_id::text as question, count(*)::int as n, max(count)::int as max
+    const slots = await rows<{
+      question: string;
+      n: number;
+      max: number;
+      respondents: string[];
+    }>(
+      sql`select question_id::text as question, count(*)::int as n, max(count)::int as max,
+        array_agg(distinct respondents::text) as respondents
         from board_slot group by question_id`,
     );
     expect(slots).toHaveLength(3);
@@ -365,6 +372,8 @@ describe("after confirm", () => {
       // 15 distinct texts per Question: 15 one-key Groups, of which the top 8 are slots.
       expect(slot.n).toBe(8);
       expect(slot.max).toBe(1);
+      // One number per Question, the same on every slot.
+      expect(slot.respondents).toEqual(["3"]);
     }
   });
 });

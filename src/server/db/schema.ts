@@ -14,6 +14,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { GAME_STATES } from "@/lib/game-state";
+import { SCORING_MODES } from "@/lib/play";
 import {
   ANSWERS_PER_QUESTION_MAX,
   BOARD_SIZE,
@@ -45,6 +46,8 @@ export const session = pgTable("session", {
 });
 
 export const gameState = pgEnum("game_state", GAME_STATES);
+// Story 8.11: a slot is worth its Count, or the percentage of the Question's respondents.
+export const scoringMode = pgEnum("scoring_mode", SCORING_MODES);
 
 export const game = pgTable("game", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -62,6 +65,8 @@ export const game = pgTable("game", {
   groupingLeaseUntil: timestamp("grouping_lease_until", utc),
   // FR-33: the Question set the Game was made from; null means the Host wrote the Questions.
   questionSet: text("question_set"),
+  // Chosen on Team setup and saved when play starts (Story 8.11).
+  scoring: scoringMode("scoring").notNull().default("count"),
 });
 
 // Content-free usage counters, one row per Game, created by the first bump (AD-18).
@@ -163,6 +168,9 @@ export const answerGroup = pgTable(
     // The Host's rename; null means the default label (AD-11).
     customLabel: text("custom_label"),
     discarded: boolean("discarded").notNull().default(false),
+    // The Host's adjustment of the shown Count (Story 8.10): effective Count = distinct
+    // Contributor keys + extra. A number only, tied to no Answer set (AD-10).
+    extra: integer("extra").notNull().default(0),
   },
   // Serves the delete cascade from question and the Review reads by Question.
   (t) => [index("answer_group_question_id_idx").on(t.questionId)],
@@ -225,6 +233,9 @@ export const boardSlot = pgTable(
     position: integer("position").notNull(),
     label: text("label").notNull(),
     count: integer("count").notNull(),
+    // Story 8.11: Answer sets that answered the slot's Question, frozen with the Count at
+    // the lock (100 for a Question set); a count only. Null on a Board locked before it.
+    respondents: integer("respondents"),
     groupId: uuid("group_id").references(() => answerGroup.id, {
       onDelete: "set null",
     }),

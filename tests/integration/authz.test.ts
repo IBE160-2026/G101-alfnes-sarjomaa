@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { GET as reportRoute } from "@/app/api/spill/[gameId]/rapport/route";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  addGroup,
   closeCollection,
   confirmBoard,
   createInviteLinks,
@@ -21,6 +22,7 @@ import {
   passTurn,
   revealSlot,
   saveQuestion,
+  setGroupCount,
   startPlay,
   undoReveal,
 } from "@/app/spill/[id]/actions";
@@ -327,7 +329,7 @@ describe("Host B against Host A's Game", () => {
     expect((await games.counters(reviewOfA)).groupsMerged).toBe(0);
   });
 
-  it("FR-20, AD-5 (AC3): B's review.moveAnswers, review.rename, review.discard, review.restore and their actions on A's Answers and Groups, with A's Game, B's own in review Game, a random UUID or a malformed Game ID, give NOT_FOUND, and A stays as it was", async () => {
+  it("FR-20, AD-5 (AC3, Story 8.10): B's review.moveAnswers, review.rename, review.discard, review.restore, review.addGroup, review.setCount and their actions on A's Answers, Groups and Question, with A's Game, B's own in review Game, a random UUID or a malformed Game ID, give NOT_FOUND, and A stays as it was", async () => {
     const db = await getDb();
     const [{ id: reviewOfA }, { id: reviewOfB }] = await db
       .insert(game)
@@ -392,12 +394,16 @@ describe("Host B against Host A's Game", () => {
       const name = { gameId, groupId: groupIds[0], label: "Ny" };
       const kept = { gameId, groupId: groupIds[0] };
       const discarded = { gameId, groupId: gone };
+      const added = { gameId, questionId, label: "Ny", count: 3 };
+      const counted = { gameId, groupId: groupIds[0], count: 3 };
       for (const call of [
         () => review.moveAnswers(hosts.B, move),
         () => review.moveAnswers(hosts.B, split),
         () => review.rename(hosts.B, name),
         () => review.discard(hosts.B, kept),
         () => review.restore(hosts.B, discarded),
+        () => review.addGroup(hosts.B, added),
+        () => review.setCount(hosts.B, counted),
       ])
         expect(((await rejection(call())) as DomainError).code, gameId).toBe(
           "NOT_FOUND",
@@ -407,6 +413,8 @@ describe("Host B against Host A's Game", () => {
       expect(await renameGroup(name), gameId).toEqual(notFound);
       expect(await discardGroup(kept), gameId).toEqual(notFound);
       expect(await restoreGroup(discarded), gameId).toEqual(notFound);
+      expect(await addGroup(added), gameId).toEqual(notFound);
+      expect(await setGroupCount(counted), gameId).toEqual(notFound);
     }
     expect(await stateOfA()).toEqual(before);
   });

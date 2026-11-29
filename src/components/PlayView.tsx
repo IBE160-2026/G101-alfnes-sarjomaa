@@ -18,6 +18,7 @@ export function PlayView({
   total,
   teams,
   board,
+  percent,
   credit,
 }: Data & { gameId: string; credit?: string }) {
   return (
@@ -84,6 +85,7 @@ export function PlayView({
         <TvBoard
           gameId={gameId}
           board={board}
+          percent={percent}
           version={JSON.stringify([question.position, teams, board])}
         />
       </div>

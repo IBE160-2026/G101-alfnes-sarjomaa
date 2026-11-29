@@ -21,6 +21,8 @@ On 2026-11-25 the group amended §4.7 (FR-23 to FR-27) again after testing the t
 
 On 2026-11-29 the group amended §1, §1.1, §3 and §4.3 (FR-5 to FR-9) after testing the pilot: a Host who sends one Invite link to a group chat kept only the last Answer set. A shared Invite link now takes one Answer set per device, beside the personal Invite links. Those passages are marked "Amended 2026-11-29, Story 8.7", and §11 lists the amendment.
 
+On 2026-11-29 the group also amended §1.1, §3, §4.6 (FR-19, FR-20), §4.7 (FR-23, FR-25) and §4.9 (FR-33) after the same test: choosing a Question set fills an empty Game title, a page shows the sets' Questions, the Host can move a whole Group, add an answer and set a Group's Count in Review, and the Host chooses whether a revealed Group scores its Count or its share in percent. Those passages are marked "Amended 2026-11-29, Story 8.8" to "Story 8.11", and §11 lists the amendment.
+
 ## 1. Vision
 
 Toppsvar is a party game in the shape of a TV survey show, where the Questions are about the people in the room. A Host writes Questions about a closed group, sends each Participant a personal Invite link or the whole group one shared Invite link (amended 2026-11-29, Story 8.7), and collects anonymous free-text Answers in the days before a gathering. When the Host closes Collection, a language model acting as a Judge groups Answers that mean the same thing. The Host corrects that Grouping in Review, and the group plays live from one shared screen, guessing what most people said.
@@ -34,6 +36,7 @@ Stage 1 proves that loop end to end and keeps it stable: write, collect, group, 
 - **No moat.** Asking a language model whether two short Answers mean the same thing is a standard technique, and the Stage 2 Question set comes from a public dataset. The advantage is a continuous flow and careful execution, and both can be copied.
 - **The Judge's call is contestable.** Merging too eagerly kills the distinction that made a Question funny; merging too timidly splits one answer across three rows. Whether two Answers are "the same" often depends on the group's humour, which no model knows. A Host who disagrees with the Judge is frequently right, applying knowledge of the group rather than correcting an error; that is the substantive reason for Review, not merely a safety net. Slang, nicknames and near-misses that must stay apart make this harder than the general case.
 - **Anonymity has edges.** Nobody can see who wrote an Answer, but the Host reads every Answer as written, so writing style is not anonymised. Before Collection closes, someone with direct database access could correlate hashed Tokens with Answer sets. Duplicate Answer sets are prevented per Invite link, not per person: the Host decides who gets which link. On a shared Invite link they are prevented only per device, so one person can answer twice from two browsers, and anyone who holds the link can answer; it should be shared only in the group (amended 2026-11-29, Story 8.7). The three-set minimum (FR-10) does not protect against a Host who answers through links they keep. When live Grouping is used, Answer text is sent to the model provider; Demo mode and the manual fallback send nothing. Changing Answers from another device means starting over (FR-7). The README states all of these.
+- **A Host-set Count is not survey data.** In Review the Host can add an answer with a Count and change any Group's Count (FR-20). A Board with such Counts no longer shows only what Participants answered; Review marks those Counts "justert av deg", but the shared screen shows only the number (amended 2026-11-29, Story 8.10).
 - **One origin.** All evidence for the problem comes from one party. Whether it generalises is what the pilot goals (SM-6, SM-7) test first.
 
 ### 1.2 Beyond Stage 2 (non-binding)
@@ -116,14 +119,14 @@ The protagonists are invented. The housewarming party is the origin story and te
 - **Judge** — The language-model component that decides which of a Question's Answers mean the same thing, or which Group a Guess matches: the technique known as LLM-as-a-judge. One Judge serves Grouping and Guess matching. (Amended 2026-11-23, instructor's PRD feedback 4.2: it partitions all of a Question's Answers at once, not pair by pair; see FR-15.)
 - **Grouping** — The step that partitions each Question's Answers into Groups. It runs once, at Collection close, by the Judge or by the manual fallback.
 - **Group** — A set of Answers to one Question that count as one answer on the Board. It has a label and a Count.
-- **Count** — The number of distinct Contributor keys with at least one Answer in a Group. Groups rank by Count.
+- **Count** — The number of distinct Contributor keys with at least one Answer in a Group, plus any adjustment the Host makes in Review (FR-20). Groups rank by Count. (Amended 2026-11-29, Story 8.10: a Host-added Group has no Answers and only the Host's Count.)
 - **Contributor key** — A random value that tells Answers to one Question from the same Answer set apart from others, so that Count can be computed. It is scoped to a single Question and never shown.
 - **Review** — The Host's step between Grouping and play, where Groups are merged, Answers are moved to another or a new Group, Groups are renamed and discarded, each Question is marked reviewed, and the Board is confirmed. Review is the product's decision point: where the human overrides the AI. (Amended 2026-11-23, instructor's PRD feedback §5: "move" replaces "split" throughout, matching FR-20 and the interface.)
 - **Board** — The confirmed, ranked list of Groups per Question that play uses. It is locked once confirmed.
 - **Team** — A named side in play that accumulates a Score.
 - **Guess** — A Team's spoken answer during play.
 - **Reveal** — Showing a hidden Group on the shared screen. A scored Reveal follows a Guess that matched the Group; an unscored Reveal shows a remaining Group without awarding it.
-- **Score** — The sum of the Counts of the Groups a Team has revealed through scored Reveals.
+- **Score** — The sum of the values of the Groups a Team has revealed through scored Reveals. A Group's value is its Count, or, when the Host chose percent at Team setup, its Count as a share of the Answer sets that answered the Question (FR-23, FR-25). (Amended 2026-11-29, Story 8.11.)
 - **Demo mode** — A way of running the application with invented seed data and stored Judge rulings, so that it needs no model key and no external account.
 - **Stored ruling** — A Judge decision saved with the prompt version and model identifier that produced it, replayable without a model. Stored rulings are recorded only by an explicit command, never by Grouping, so they never hold a Game's Answers. Committed Stored rulings come only from invented or public data (Demo mode, FR-31; evaluation, FR-32; §6.1). (Amended 2026-11-23, instructor's PRD feedback 4.4.)
 - **Question set** *(Stage 2)* — A ready-made list of Questions whose Groups and Counts come from a public survey dataset, playable without Collection.
@@ -330,12 +333,16 @@ For each Question, a Host in Review sees every Group with its label, Count and A
 - Every Answer of the Question appears under exactly one Group.
 - Groups below the Board limit are listed and marked as not shown in play.
 - Stage 1 shows no confidence signal per Group. (The Host reads the raw Answers under each Group, which is the stronger signal; single-Answer Groups beyond the Board limit appear in the not-on-Board list.)
+- A Count the Host set or added is shown as set by the Host, never as a number of people. (Amended 2026-11-29, Story 8.10.)
 
 #### FR-20: Correct the Grouping — Stage 1
-A Host can merge two or more Groups in one Question, move selected Answers to a new or another existing Group, rename a Group, and discard a Group from the Board.
+A Host can merge two or more Groups in one Question, move selected Answers to a new or another existing Group, rename a Group, and discard a Group from the Board. (Amended 2026-11-29, Story 8.10, after the pilot test, where a one-Answer Group could only be discarded: the Host can also move a whole Group into another, add an answer with a Count, and change a Group's Count.)
 
 **Consequences (testable):**
-- After a merge or move, each affected Group's Count is recalculated as distinct Contributor keys, not by adding Counts.
+- After a merge or move, each affected Group's Count is recalculated as distinct Contributor keys, not by adding Counts. (Amended 2026-11-29, Story 8.10: plus the Host's adjustment. A merge adds the merged Groups' adjustments; a Group a move empties is deleted and its adjustment goes to the target; no Group's Count drops below 1.)
+- Moving every Answer of one Group to another Group keeps the target's label. (Amended 2026-11-29, Story 8.10.)
+- An added answer is a Group with the Host's label and a Count of 1 to 999 and no Answers; it ranks and reaches the Board like any Group. (Amended 2026-11-29, Story 8.10.)
+- The Host can set a Group's Count to 1 to 999, and the Group ranks by it. (Amended 2026-11-29, Story 8.10.)
 - A merged Group keeps the label of the merged Group with the highest Count, ties broken by position in the ranking; the Host can rename it.
 - Labels are 1 to 40 characters. (Short enough to read on a TV from across a room.)
 - A discarded Group does not appear in play, and its Answers stay visible in Review under a discarded heading. (Discard is Stage 1 so that a hurtful Group never has to reach a shared screen; see §6.3.)
@@ -359,11 +366,12 @@ A Host can override the order of Groups on the Board.
 **Description:** Play runs from one shared screen, such as a TV or projector connected to the Host's laptop. Teams answer out loud, and the Host clicks the Group each Guess hits, or marks a miss. No Participant device is involved. Play state is saved, so a reloaded or reopened play view continues where it left off. Realises UJ-4. (Amended 2026-11-24, group decision after the pilot test: play can also run as two pages. A TV page, which the room watches, shows only the audience's Board. A Host page shows the answer key and the controls. The two pages follow each other without a manual reload. The view that is one shared screen with its controls stays, for a Host with a single display.) (Amended 2026-11-25, group decision after testing the two pages: the one-shared-screen view is removed, because the Host cannot see the answer key there. Play always runs as the two pages, in two windows on a TV used as an extended display, or on two devices signed in as the Host.)
 
 #### FR-23: Set up Teams — Stage 1
-A Host can start play on a Game in *ready* by naming two to four Teams. (Two to four covers a party; more makes the shared screen hard to read.) (Amended 2026-11-25, group decision after testing the two pages: the Teams are named on a Host page of their own. Once play starts, the Host is taken to the Game page, which opens the Host page and the TV page. A TV page opened before the start shows that the Game starts soon, and follows into play without a manual reload.)
+A Host can start play on a Game in *ready* by naming two to four Teams. (Two to four covers a party; more makes the shared screen hard to read.) (Amended 2026-11-29, Story 8.11: the Host also chooses whether a revealed Group scores its Count, "Antall som svarte", or its share in percent, "Prosent av dem som svarte".) (Amended 2026-11-25, group decision after testing the two pages: the Teams are named on a Host page of their own. Once play starts, the Host is taken to the Game page, which opens the Host page and the TV page. A TV page opened before the start shows that the Game starts soon, and follows into play without a manual reload.)
 
 **Consequences (testable):**
 - Play cannot start on a Game that is not *ready*. (Amended 2026-11-23, instructor's PRD feedback §5: the former exception for a Game created from a Question set was redundant, since FR-33 creates such a Game in *ready*.)
 - Every Team starts with a Score of zero, and the Game moves to *playing*.
+- Scoring by Count is the default; the choice is saved when play starts and does not change during the Game. (Amended 2026-11-29, Story 8.11.)
 
 #### FR-24: Show the Board — Stage 1
 The shared screen shows one Question at a time, with its Groups hidden and the number of Groups visible, the current Team and every Team's Score. (Amended 2026-11-24, group decision after the pilot test: on the two-page layout the TV page is the shared screen and shows only this. Amended 2026-11-25: the two-page layout is the only one. The Host page shows, besides the Teams and Scores, the answer key: the label and Count of every Group on the current Question's Board, and nothing else from Review.)
@@ -377,8 +385,9 @@ The shared screen shows one Question at a time, with its Groups hidden and the n
 For the current Team, the Host clicks the Group a Guess matches, which makes a scored Reveal, or marks a miss. The Guess itself is not typed in Stage 1. (Amended 2026-11-24, group decision after the pilot test: the Host can make the same Reveal or miss from the Host page, by button or key, and the TV page shows the result without a manual reload. A miss is not saved, so only a TV page in the same browser shows it; a TV page on another device shows saved state only.)
 
 **Consequences (testable):**
-- A scored Reveal shows the Group's label and Count and adds the Count to the current Team's Score.
-- A Team's Score always equals the sum of the Counts of its scored Reveals.
+- A scored Reveal shows the Group's label and value and adds the value to the current Team's Score. The value is the Count, or the percentage in the next bullet when percent was chosen. (Amended 2026-11-29, Story 8.11.)
+- A Team's Score always equals the sum of the values of its scored Reveals. (Amended 2026-11-29, Story 8.11.)
+- With percent chosen (FR-23), a Group's value is round(100 × Count ÷ the Answer sets that answered the Question), at most 100. The play view shows it with "%", the Reveal adds it to the Score, and Team Scores stay plain points. The values on one Board may sum to more than 100, since each Participant gives up to five Answers. (Amended 2026-11-29, Story 8.11.)
 - Clicking a Group that is already revealed is refused.
 
 #### FR-26: Undo — Stage 1
@@ -445,6 +454,9 @@ A Host can create a Game from a Question set. The Game skips Collection, Groupin
 - The Game's Board equals the dataset's clusters and Counts for those Questions, capped as in FR-21.
 - The source dataset is credited on the play screen and in the README.
 - Questions and Group labels are translated into Norwegian with Counts unchanged, and the credit states that the material is translated and adapted, as CC-BY-4.0 requires.
+- Choosing a Question set when the Game's title is empty fills it with the set's name; a title the Host typed is never replaced. (Amended 2026-11-29, Story 8.8.)
+- A Host page lists every Question set with its Questions, and no Group or Count, and creates a Game from any of them. (Amended 2026-11-29, Story 8.9.)
+- For percent scoring (FR-25), a Question set's Counts are out of 100 respondents, since the dataset asked about 100 people per Question. (Amended 2026-11-29, Story 8.11.)
 
 ## 5. Cross-Cutting Non-Functional Requirements
 
@@ -653,6 +665,14 @@ The group tested the pilot on 2026-11-29 by sending one Invite link to a group c
 
 - §3, §4.3 FR-5 to FR-9 — A Host can create a shared Invite link beside the personal ones. Each device that submits through it gets its own Answer set and can change it; nobody else, the Host included, sees it before close. A Game holds at most 50 Answer sets. With a shared link active, the progress count shows the number of Answer sets alone. Revoking a shared link deletes all its Answer sets, with the same warning for every link. §1.1 records that duplicates on a shared link are prevented per device, not per person.
 
+**Amendment after testing the pilot (2026-11-29, Stories 8.8 to 8.11)**
+
+The Host's test of the pilot on 2026-11-29 also found that choosing a Question set left the title empty, that the sets could not be read before choosing, that a one-Answer Group could only be discarded, and that the Host wanted to set numbers and answers and to choose how points are counted.
+
+- §4.9 FR-33 — Choosing a Question set fills an empty title with its name (Story 8.8); a Host page shows every set's Questions and creates a Game from it (Story 8.9).
+- §3, §4.6 FR-19, FR-20, §1.1 — The Host can move a whole Group into another, add an answer with a Count and change a Group's Count. The Count is distinct Contributor keys plus the Host's adjustment; Review marks a Host-set Count, the shared screen shows only the number, and §1.1 records that such a Board is not pure survey data (Story 8.10).
+- §3, §4.7 FR-23, FR-25, §4.9 FR-33 — At Team setup the Host chooses scoring by Count or by percent of the Answer sets that answered the Question, at most 100 per Group; a Question set counts as out of 100 (Story 8.11).
+
 **Numeric parameters**
 
 - §4.1 FR-1 — Passwords of at least 10 characters; sessions expire after 14 days.
@@ -665,6 +685,8 @@ The group tested the pilot on 2026-11-29 by sending one Invite link to a group c
 - §4.5 FR-15 — At most two Judge requests per Question, at most 40 per Game.
 - §4.5 FR-17 — The Judge times out after 30 seconds per Question.
 - §4.6 FR-20 — Group labels are 1 to 40 characters.
+- §4.6 FR-20 — A Count the Host adds or sets is 1 to 999 (amended 2026-11-29, Story 8.10).
+- §4.7 FR-25 — A Group's value in percent scoring is at most 100 (amended 2026-11-29, Story 8.11).
 - §4.6 FR-21 — At most eight Groups per Question on the Board.
 - §4.7 FR-23 — Two to four Teams.
 - §4.7 FR-24 — Labels and Scores at no less than 48 px on a 1920×1080 play view.

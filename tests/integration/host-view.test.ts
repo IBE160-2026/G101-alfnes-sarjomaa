@@ -239,7 +239,7 @@ describe("fixed lists (FR-12)", () => {
     ]);
   });
 
-  it("FR-12: game has exactly these 10 columns and host these 6, so no Host option exists (question_set, FR-33, picks content, not an anonymity setting)", async () => {
+  it("FR-12: game has exactly these 11 columns and host these 6, so no Host option exists (question_set, FR-33, picks content, and scoring, Story 8.11, picks how a slot scores; neither is an anonymity setting)", async () => {
     expect(await columns("game")).toEqual([
       "created_at",
       "grouping_lease_until",
@@ -248,6 +248,7 @@ describe("fixed lists (FR-12)", () => {
       "invite_links_issued",
       "played_at",
       "question_set",
+      "scoring",
       "state",
       "title",
       "updated_at",

@@ -1,0 +1,1 @@
+ALTER TABLE "answer_group" ADD COLUMN "extra" integer DEFAULT 0 NOT NULL;

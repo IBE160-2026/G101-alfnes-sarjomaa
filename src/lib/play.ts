@@ -11,12 +11,22 @@ export const teamNameSchema = z
 
 const TEAM_COUNT = "Velg to til fire lag.";
 
+// Story 8.11: Score by the number who answered (count) or by their share (percent).
+export const SCORING_MODES = ["count", "percent"] as const;
+export type Scoring = (typeof SCORING_MODES)[number];
+// What a Question set's Counts are out of: ProtoQA asked about 100 people per Question
+// (its raw answer totals are 99 to 101), so its Counts already read as percentages.
+export const QUESTION_SET_RESPONDENTS = 100;
+
 export const startPlaySchema = z.object({
   gameId: z.string(),
   teams: z
     .array(teamNameSchema)
     .min(TEAMS_MIN, TEAM_COUNT)
     .max(TEAMS_MAX, TEAM_COUNT),
+  scoring: z
+    .enum(SCORING_MODES, "Velg hvordan poengene telles.")
+    .default("count"),
 });
 
 // AD-16: the Team comes from play_state under the Game lock, never from the client.
