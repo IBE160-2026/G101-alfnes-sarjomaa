@@ -145,7 +145,7 @@ function AnswerPhone({ s, compact }: { s: S; compact: boolean }) {
   const style = compact
     ? {
         left: 98,
-        top: 150,
+        top: 210,
         transform: s.phone ? "none" : "translateY(300px)",
       }
     : { left: 380, top: 24 };
@@ -160,7 +160,15 @@ function AnswerPhone({ s, compact }: { s: S; compact: boolean }) {
           </div>
           <div className="fd-set">
             <div className="fd-legend-n">Spørsmål 1 av 1:</div>
-            <div className="fd-legend-q">{QUESTION}</div>
+            {/* The phone only has the Question once the Host has shared the link. */}
+            {s.shared ? (
+              <div className="fd-legend-q">{QUESTION}</div>
+            ) : (
+              <div
+                className="fd-bar"
+                style={{ width: "70%", margin: "8px 0" }}
+              />
+            )}
             <div className="fd-label">Svar 1</div>
             <div className="fd-field">
               {s.a}
@@ -200,12 +208,12 @@ export function FlowDemo() {
           <Stage<S>
             width={680}
             height={440}
-            compact={{ below: 560, width: 358, height: 520 }}
+            compact={{ below: 560, width: 358, height: 580 }}
             initial={INITIAL}
             poster={POSTER}
             script={script}
             cursor={{
-              at: { wide: { x: 640, y: 410 }, compact: { x: 330, y: 500 } },
+              at: { wide: { x: 640, y: 410 }, compact: { x: 330, y: 560 } },
               idle: 2500,
             }}
           >
