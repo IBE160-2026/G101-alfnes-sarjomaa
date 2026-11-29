@@ -86,7 +86,8 @@ når KI-ens kontekst: bare feil, sammendrag og det som betyr noe. Den virker som
 
 Designkontrakten er `DESIGN.md` og `EXPERIENCE.md` i
 `.docs/planning-artifacts/ux-designs/ux-Toppsvar-2026-11-21/`. De vinner over alt annet,
-også over designskillene. To skills brukes på **alt UI-arbeid**, fra første skjerm i epic 1:
+også over designskillene. To skills brukes på **alt UI-arbeid**, fra første skjerm i epic 1, og
+to til på forsiden:
 
 - **`impeccable`** er hovedskillen. Toppsvar er en app, så det er skillens *Operate*-modus som
   gjelder: presisjon og tilbakeholdenhet, ikke markedsføringsuttrykk. Les
@@ -94,16 +95,31 @@ også over designskillene. To skills brukes på **alt UI-arbeid**, fra første s
   med UI før PR, og `harden` for tomme, lastende og feilende tilstander. Den kjører i
   «Launcher unavailable»-modus (se `VENDORED.md`). Pek den på designkontrakten over når den ber
   om `PRODUCT.md`/`DESIGN.md`.
-- **`design-taste-frontend`** (taste-skill) er laget for markedsføringssider. Vi bruker bare
-  tekst- og typografidelene: `references/copy*.md` for mikrotekst uten KI-preg, og
+- **`design-taste-frontend`** (taste-skill) er laget for markedsføringssider. I appen bruker vi
+  bare tekst- og typografidelene: `references/copy*.md` for mikrotekst uten KI-preg, og
   `library/type.json`/`palettes.json` som sjekk. **Husreglene om hero, bilder og «én seksjon
-  per skjerm» gjelder ikke** for svarskjema, gjennomgang eller TV-visning.
+  per skjerm» gjelder ikke** for svarskjema, gjennomgang eller TV-visning, bare for forsiden.
+- **`stageshow`** lager falske produktskjermer og korte markørdemoer, innrammet slik en
+  lanseringsside gjør det. Den brukes bare på **forsiden** (`/`), som er en markedsføringsside.
+  Demoen viser Toppsvars egen flyt, er dekor (`aria-hidden`) med ekte tekst ved siden av, og står
+  stille ved `prefers-reduced-motion`. Kopier bare de kit-filene som faktisk brukes, til
+  `src/components/stageshow/`.
+- **`hallmark`** har regler mot KI-preg og linteren `sloplint`. Kjør
+  `node .claude/skills/hallmark/scripts/sloplint.mjs <filer>` på forsidens filer før PR, og rett
+  eller forklar det den finner. `--render` krever `puppeteer-core` og Chrome, som ikke er
+  avhengigheter i prosjektet. Hallmarks temaer, fontlenker og bilde-API brukes ikke.
+- **Forsiden er Persuade, appen er Operate.** På forsiden gjelder impeccables *Persuade*-modus,
+  Stageshow og taste-skillens markedsføringsregler (hero, én idé per skjerm). Alle appskjermene
+  bak innlogging, svarskjemaet og TV-visningen holder seg i *Operate*-modus. Begge bruker de
+  samme fargene og fontene fra designkontrakten.
 - En prompt til en subagent som bygger UI, skal si at den bruker `impeccable` sammen med
   `ponytail`. Designskillene legger aldri til funksjoner som ikke står i PRD-en, og
   tilgjengelighet (WCAG 2.1 AA, NFR-6) kuttes aldri.
 
-Skillene er vendret uten skript og hooks, fordi de lastet ned og kjørte en binær eller
-Node-skript automatisk etter hver redigering. Se `VENDORED.md` i hver mappe før de oppdateres.
+Skillene er vendret uten hooks og uten skript som laster ned eller kjører noe automatisk, fordi
+de lastet ned og kjørte en binær eller Node-skript etter hver redigering. Node-skript som kjøres
+for hånd og ikke laster ned noe, som Hallmarks `sloplint.mjs`, kan beholdes. Se `VENDORED.md` i
+hver mappe før de oppdateres.
 
 ## Språk
 
@@ -129,6 +145,7 @@ norsk brødtekst — vi gjør det ikke. Valget skal holde for `PRD.md` også.
 | `.claude/skills/ponytail*` | Ponytail-skills (MIT), vendret inn 2026-11-21. Se «Ponytail er alltid på» |
 | `.claude/skills/caveman*` | Caveman-skills for korte svar, vendret inn 2026-11-22. Se «Caveman for chat og rapporter» |
 | `.claude/skills/impeccable`, `.claude/skills/design-taste-frontend` | Designskills (Apache 2.0 / MIT), vendret inn 2026-11-21 uten skript og hooks. Se «Design» |
+| `.claude/skills/stageshow`, `.claude/skills/hallmark` | Designskills for forsiden (MIT), vendret inn 2026-11-29 uten hooks og nedlastinger. Hallmark beholder `sloplint.mjs`. Se «Design» |
 | `.claude/skills/sesjonslogg` | Sesjonslogg-skillen, se nederst |
 | `.docs/planning-artifacts/prds/prd-Toppsvar-2026-10-12/` | Kanonisk fase 2: `prd.md`, `.memlog.md`, gjennomgangsfiler |
 | `PRD.md` | **Generert** av `scripts/sync-brief.sh`, på samme måte som briefen. Rediger aldri direkte |
