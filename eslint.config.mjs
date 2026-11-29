@@ -132,4 +132,17 @@ export default defineConfig([
     message:
       "The CLI uses module entry points; from db only @/server/db/migrate and dump.",
   }),
+  // Vendored Stageshow kit (MIT), kept as upstream wrote it: its latest-value refs,
+  // dev warnings and loose typing are the kit's own patterns, not ours.
+  {
+    files: ["src/components/stageshow/**"],
+    rules: {
+      "react-hooks/refs": "off",
+      "react-hooks/set-state-in-effect": "off",
+      "no-console": "off",
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-unused-expressions": "off",
+      "@typescript-eslint/no-unused-vars": "off",
+    },
+  },
 ]);
