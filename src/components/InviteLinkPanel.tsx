@@ -73,6 +73,8 @@ export function InviteLinkPanel({
   }
 
   function create(kind: Kind) {
+    // Both buttons share one transition; a second call would replace links shown once.
+    if (pending) return;
     const shared = kind === "shared";
     if (!shared && !checkCount()) return;
     setFailure(undefined);
@@ -163,6 +165,8 @@ export function InviteLinkPanel({
         type="button"
         variant={variant}
         pending={pending && busy === kind}
+        // The other button stays readable but refuses while one call is in flight.
+        aria-disabled={(pending && busy !== kind) || undefined}
         pendingLabel={shared ? "Lager lenke\u00a0…" : "Lager lenker\u00a0…"}
         onClick={() => create(kind)}
       >

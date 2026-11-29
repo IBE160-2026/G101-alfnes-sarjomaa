@@ -319,6 +319,34 @@ test("FR-5, UX-DR23: an aborted create request shows the network message in the 
   await expect(page.getByText("Utkast", { exact: true })).toBeVisible();
 });
 
+test("Story 8.7: while one create call is in flight the other button refuses, so the links shown once are never replaced", async ({
+  page,
+}) => {
+  await registerHost(page);
+  const gamePath = await createGame(page, "Dobbeltklikk");
+  await addQuestion(page, 1, "Hvem?");
+  await openCollection(page, 2);
+  await page.getByRole("button", { name: "Jeg har kopiert lenkene" }).click();
+  let posts = 0;
+  await page.route(`**${gamePath}`, async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    posts++;
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Lag felles lenke" }).click();
+  // Found by its own label, so the idle button keeps it while the other is busy.
+  const personal = createButton(page);
+  await expect(personal).toHaveAttribute("aria-disabled", "true");
+  await personal.click({ force: true });
+  await expect(page.locator("[data-link]")).toHaveCount(1);
+  await expect(page.getByText("Del lenken bare med gruppa")).toBeVisible();
+  expect(posts).toBe(1);
+  await page.unroute(`**${gamePath}`);
+  await page.reload();
+  await expect(page.getByText("3 av maks 50 lenker brukt.")).toBeVisible();
+});
+
 test("NFR-6: axe on the draft panel, the open dialog, the link list and the collecting page; Tab reaches every copy control with the focus ring", async ({
   page,
 }) => {
