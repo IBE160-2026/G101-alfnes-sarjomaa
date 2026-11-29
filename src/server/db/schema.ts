@@ -163,6 +163,9 @@ export const answerGroup = pgTable(
     // The Host's rename; null means the default label (AD-11).
     customLabel: text("custom_label"),
     discarded: boolean("discarded").notNull().default(false),
+    // The Host's adjustment of the shown Count (Story 8.10): effective Count = distinct
+    // Contributor keys + extra. A number only, tied to no Answer set (AD-10).
+    extra: integer("extra").notNull().default(0),
   },
   // Serves the delete cascade from question and the Review reads by Question.
   (t) => [index("answer_group_question_id_idx").on(t.questionId)],

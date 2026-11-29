@@ -15,6 +15,7 @@ import {
   vi,
 } from "vitest";
 import {
+  addGroup,
   confirmBoard,
   discardGroup,
   markReviewed,
@@ -22,6 +23,7 @@ import {
   moveAnswers,
   renameGroup,
   restoreGroup,
+  setGroupCount,
 } from "@/app/spill/[id]/actions";
 import ReviewPage from "@/app/spill/[id]/gjennomgang/page";
 import GamePage from "@/app/spill/[id]/page";
@@ -212,6 +214,7 @@ describe("review.load", () => {
             // FR-16: chosen by normalised text, shown in its most common written form.
             label: "Kari",
             count: 3,
+            adjusted: false,
             chips: [
               { text: "Kari", n: 3, ids: expect.any(Array) },
               { text: "Ola", n: 2, ids: expect.any(Array) },
@@ -221,6 +224,7 @@ describe("review.load", () => {
             id: per,
             label: "Per",
             count: 2,
+            adjusted: false,
             chips: [{ text: "Per", n: 2, ids: expect.any(Array) }],
           },
         ],
@@ -707,6 +711,7 @@ describe("review.merge", () => {
       groupId: kari,
       label: "Kari",
       count: 4,
+      adjusted: false,
       position: 1,
     });
     expect(result.count).toBeLessThan(3 + 2);
@@ -726,6 +731,7 @@ describe("review.merge", () => {
         id: kari,
         label: "Kari",
         count: 4,
+        adjusted: false,
         chips: [
           { text: "Kari", n: 3, ids: expect.any(Array) },
           { text: "Ola", n: 2, ids: expect.any(Array) },
@@ -743,7 +749,13 @@ describe("review.merge", () => {
     const result = await mergeGroups({ gameId, groupIds });
     expect(result).toEqual({
       ok: true,
-      data: { groupId: groupIds[0], label: "a", count: 3, position: 1 },
+      data: {
+        groupId: groupIds[0],
+        label: "a",
+        count: 3,
+        adjusted: false,
+        position: 1,
+      },
     });
     const { rows, counters } = await snapshot(gameId, [ids[1]]);
     const d = await groupIdOf(ids[1], "d");
@@ -775,7 +787,13 @@ describe("review.merge", () => {
     ).toEqual([per]);
     expect(
       await review.merge(hostId, { gameId, groupIds: [per, anne] }),
-    ).toEqual({ groupId: anne, label: "Anne", count: 2, position: 1 });
+    ).toEqual({
+      groupId: anne,
+      label: "Anne",
+      count: 2,
+      adjusted: false,
+      position: 1,
+    });
     const { current } = await review.load(hostId, gameId);
     expect(current.board).toHaveLength(8);
     expect(current.below).toEqual([]);
@@ -980,6 +998,7 @@ describe("review.moveAnswers", () => {
       groupId: C,
       label: "Ola",
       count: 5,
+      adjusted: false,
       position: 1,
       moved: 5,
       created: false,
@@ -1043,6 +1062,7 @@ describe("review.moveAnswers", () => {
       editCount: 1,
       customLabel: null,
       discarded: false,
+      extra: 0,
     });
     expect((await groupRow(A)).editCount).toBe(1);
     const { current } = await review.load(hostId, gameId, 1);
@@ -1813,5 +1833,256 @@ describe("Game page in ready", () => {
       expect(screen).not.toContain("Gå til gjennomgangen");
       expect(screen).toContain("Start spillet");
     }
+  });
+});
+
+describe("Story 8.10: move a whole Group, add an answer, set a Count", () => {
+  const extraOf = async (id: string) => (await groupRow(id)).extra;
+  const loadQ1 = async (gameId: string) =>
+    (await review.load(hostId, gameId, 1)).current;
+
+  it("Story 8.10 (AC1), FR-20: every Answer of a one-Answer Group moved into another Group leaves the target's label, recounts it from distinct keys and deletes the source", async () => {
+    const { gameId, ids, A, C } = await moveGame();
+    const dina = await answerIdsOf(ids[0], "dina");
+    const result = await moveAnswers({ gameId, answerIds: dina, groupId: A });
+    expect(result).toEqual({
+      ok: true,
+      data: {
+        groupId: A,
+        label: "Ola",
+        count: 4,
+        adjusted: false,
+        position: 1,
+        moved: 1,
+        created: false,
+      },
+    });
+    expect(await groupRow(C)).toBeUndefined();
+    expect((await groupRow(A)).customLabel).toBeNull();
+  });
+
+  it("Story 8.10 (AC2), FR-18: an added answer is a Group with origin host, the trimmed label, the Count as extra and no Answers; it ranks by that Count, bumps groups_created and clears only its Question's mark", async () => {
+    const { gameId, ids } = await moveGame();
+    nextCache.revalidatePath.mockClear();
+    const result = await addGroup({
+      gameId,
+      questionId: ids[0],
+      label: "  Svart ",
+      count: "9",
+    });
+    expect(result.ok).toBe(true);
+    const data = (result as { data: review.MergeResult }).data;
+    expect(data).toMatchObject({
+      label: "Svart",
+      count: 9,
+      adjusted: true,
+      position: 1,
+    });
+    expect(await groupRow(data.groupId)).toEqual({
+      id: data.groupId,
+      questionId: ids[0],
+      origin: "host",
+      editCount: 1,
+      customLabel: "Svart",
+      discarded: false,
+      extra: 9,
+    });
+    expect(nextCache.revalidatePath.mock.calls).toEqual([
+      [`/spill/${gameId}`],
+      [`/spill/${gameId}/gjennomgang`],
+    ]);
+    const { rows, counters } = await snapshot(gameId, ids);
+    expect(rows[0].answers.some((a) => a.groupId === data.groupId)).toBe(false);
+    expect(counters).toMatchObject({ groupsCreated: 1, answersMoved: 0 });
+    expect(rows.map((r) => r.reviewed)).toEqual([false, true]);
+    expect((await loadQ1(gameId)).board[0]).toEqual({
+      id: data.groupId,
+      label: "Svart",
+      count: 9,
+      adjusted: true,
+      chips: [],
+    });
+    // A compact row that says the Host set the number; the menu offers Endre antall.
+    const html = await render(gameId, "1");
+    expect(text(html)).toContain("Svart 9 (satt av deg)");
+    expect(html).toContain(
+      'aria-label="Velg gruppen «Svart», 9 (satt av deg)"',
+    );
+    expect(html).toContain("Legg til svar");
+    expect(html).toContain("Endre antall");
+  });
+
+  it("Story 8.10 (AC2), AD-5: a bad label or Count is INVALID_INPUT with the field message, a foreign, random or malformed Question NOT_FOUND, and nothing changes", async () => {
+    const { gameId, ids } = await moveGame();
+    const other = await reviewGame([[Q1, [["x"], ["y"], ["z"]]]]);
+    const before = await snapshot(gameId, ids);
+    const COUNT = "Skriv et helt tall fra 1 til 999.";
+    const add = (label: string, count: unknown, questionId: string = ids[0]) =>
+      addGroup({ gameId, questionId, label, count });
+    expect(await add("  ", "3")).toMatchObject({
+      code: "INVALID_INPUT",
+      fieldErrors: { label: "Skriv et navn." },
+    });
+    expect(await add("x".repeat(41), "3")).toMatchObject({
+      fieldErrors: { label: "Navnet kan ha maks 40 tegn." },
+    });
+    for (const count of ["", "0", "1000", "abc", "2.5", -1])
+      expect(await add("Svart", count), String(count)).toMatchObject({
+        code: "INVALID_INPUT",
+        fieldErrors: { count: COUNT },
+      });
+    for (const questionId of [other.ids[0], randomUUID(), "abc"])
+      expect(await add("Svart", "3", questionId)).toMatchObject({
+        code: "NOT_FOUND",
+      });
+    expect(await snapshot(gameId, ids)).toEqual(before);
+    // The bounds themselves are accepted.
+    for (const count of ["1", "999"])
+      expect(await add("Svart", count)).toMatchObject({ ok: true });
+  });
+
+  it("Story 8.10 (AC3): Endre antall stores the Count as extra over the distinct keys, marks it adjusted, re-ranks and clears the mark; back to the key count is no longer adjusted; a bad Count or a discarded Group changes nothing", async () => {
+    const { gameId, ids, A, B } = await moveGame();
+    expect(await setGroupCount({ gameId, groupId: B, count: "7" })).toEqual({
+      ok: true,
+      data: { groupId: B, label: "Per", count: 7, adjusted: true, position: 1 },
+    });
+    expect(await groupRow(B)).toMatchObject({ extra: 5, editCount: 1 });
+    expect((await snapshot(gameId, ids)).rows[0].reviewed).toBe(false);
+    expect((await loadQ1(gameId)).board.map((g) => [g.id, g.count])).toEqual([
+      [B, 7],
+      [A, 3],
+      expect.any(Array),
+    ]);
+    await review.setCount(hostId, { gameId, groupId: B, count: 2 });
+    expect(await extraOf(B)).toBe(0);
+    expect((await loadQ1(gameId)).board[1]).toMatchObject({
+      id: B,
+      count: 2,
+      adjusted: false,
+    });
+    await review.setCount(hostId, { gameId, groupId: A, count: 1 });
+    expect(await extraOf(A)).toBe(-2);
+
+    const before = await snapshot(gameId, ids);
+    for (const count of ["0", "1000", "x"])
+      expect(await setGroupCount({ gameId, groupId: A, count })).toMatchObject({
+        code: "INVALID_INPUT",
+      });
+    await review.discard(hostId, { gameId, groupId: B });
+    const discarded = await snapshot(gameId, ids);
+    expect(
+      await codeOf(review.setCount(hostId, { gameId, groupId: B, count: 4 })),
+    ).toBe("NOT_FOUND");
+    expect(await snapshot(gameId, ids)).toEqual(discarded);
+    expect(before.rows[0].groups.find((g) => g.id === A)?.extra).toBe(-2);
+  });
+
+  it("Story 8.10 (AC4), AD-11: a merge adds the extras on the survivor; moving a whole Group carries its extra to the target; a partial move keeps the source's extra but never leaves a Count below 1", async () => {
+    // Merge: A = 3 keys + 2, B = 2 keys + 1, sharing key 2: 4 distinct keys + 3.
+    let g = await moveGame();
+    await review.setCount(hostId, { ...g, groupId: g.A, count: 5 });
+    await review.setCount(hostId, { ...g, groupId: g.B, count: 3 });
+    expect(
+      await review.merge(hostId, { gameId: g.gameId, groupIds: [g.B, g.A] }),
+    ).toMatchObject({ groupId: g.A, count: 7, adjusted: true });
+    expect(await extraOf(g.A)).toBe(3);
+    expect(await groupRow(g.B)).toBeUndefined();
+
+    // Whole move: B (2 keys + 4) into C (1 key): 3 distinct keys + 4.
+    g = await moveGame();
+    await review.setCount(hostId, { ...g, groupId: g.B, count: 6 });
+    expect(
+      await review.moveAnswers(hostId, {
+        gameId: g.gameId,
+        answerIds: [...g.anne, ...g.per],
+        groupId: g.C,
+      }),
+    ).toMatchObject({ groupId: g.C, count: 7, adjusted: true });
+    expect(await extraOf(g.C)).toBe(4);
+    expect(await groupRow(g.B)).toBeUndefined();
+
+    // Partial move: A (3 keys - 2 = 1) loses ola's three keys and keeps kari's one;
+    // 1 - 2 would be -1, so its extra gives way to 0 and the Count is 1.
+    g = await moveGame();
+    await review.setCount(hostId, { ...g, groupId: g.A, count: 1 });
+    await review.moveAnswers(hostId, {
+      gameId: g.gameId,
+      answerIds: g.ola,
+      groupId: g.C,
+    });
+    expect(await extraOf(g.A)).toBe(0);
+    expect(await extraOf(g.C)).toBe(0);
+    expect((await loadQ1(g.gameId)).board.map((x) => [x.id, x.count])).toEqual(
+      expect.arrayContaining([
+        [g.C, 4],
+        [g.A, 1],
+      ]),
+    );
+
+    // Merge of two Groups with the same three keys, each set to 1: 3 - 4 gives way to 1.
+    const same = await reviewGame([
+      [
+        Q1,
+        [
+          ["x", "y"],
+          ["x", "y"],
+          ["x", "y"],
+        ],
+      ],
+    ]);
+    const x = await groupIdOf(same.ids[0], "x");
+    const y = await groupIdOf(same.ids[0], "y");
+    for (const groupId of [x, y])
+      await review.setCount(hostId, { gameId: same.gameId, groupId, count: 1 });
+    expect(
+      await review.merge(hostId, { gameId: same.gameId, groupIds: [x, y] }),
+    ).toMatchObject({ count: 1 });
+  });
+
+  it("Story 8.10 (AC5), FR-21, AD-15: the effective Count ranks the Board, decides the line and is what the lock freezes; after the lock adding and setting are WRONG_STATE", async () => {
+    const letters = "abcdefghi".split("");
+    const { gameId, ids } = await reviewGame([[Q1, letters.map((l) => [l])]]);
+    const i = await groupIdOf(ids[0], "i");
+    expect((await loadQ1(gameId)).below.map((g) => g.label)).toEqual(["i"]);
+    await review.setCount(hostId, { gameId, groupId: i, count: 2 });
+    const added = await review.addGroup(hostId, {
+      gameId,
+      questionId: ids[0],
+      label: "Svart",
+      count: 5,
+    });
+    const { board, below } = await loadQ1(gameId);
+    expect(board.map((g) => [g.label, g.count])).toEqual([
+      ["Svart", 5],
+      ["i", 2],
+      ["a", 1],
+      ["b", 1],
+      ["c", 1],
+      ["d", 1],
+      ["e", 1],
+      ["f", 1],
+    ]);
+    expect(below.map((g) => g.label)).toEqual(["g", "h"]);
+    await markAll(gameId);
+    await review.confirmBoard(hostId, { gameId });
+    const { slots } = await lockState(gameId, ids);
+    expect(slots[0].slice(0, 2)).toEqual([
+      { position: 1, label: "Svart", count: 5, groupId: added.groupId },
+      { position: 2, label: "i", count: 2, groupId: i },
+    ]);
+    expect(
+      await codeOf(
+        review.addGroup(hostId, {
+          gameId,
+          questionId: ids[0],
+          label: "x",
+          count: 1,
+        }),
+      ),
+    ).toBe("WRONG_STATE");
+    expect(
+      await codeOf(review.setCount(hostId, { gameId, groupId: i, count: 3 })),
+    ).toBe("WRONG_STATE");
   });
 });

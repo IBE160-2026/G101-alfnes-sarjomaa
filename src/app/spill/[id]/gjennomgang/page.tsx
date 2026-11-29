@@ -203,6 +203,7 @@ export default async function ReviewPage({
           <ReviewGroups
             key={current.position}
             gameId={id}
+            questionId={question.id}
             board={current.board}
             below={current.below}
             discarded={current.discarded}

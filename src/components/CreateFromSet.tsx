@@ -25,7 +25,7 @@ export function CreateFromSet({
         type="submit"
         variant="secondary"
         pending={pending}
-        pendingLabel={"Lager spill …"}
+        pendingLabel={"Lager spill\u00a0…"}
         className="self-start"
       >
         Lag spill<span className="sr-only"> med «{name}»</span>

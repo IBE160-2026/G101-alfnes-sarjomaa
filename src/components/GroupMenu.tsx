@@ -9,8 +9,8 @@ import {
 } from "react";
 import { Button } from "@/components/Button";
 
-// A GroupCard's always-visible menu (UX-DR10): a disclosure with "Gi nytt navn" and
-// "Forkast fra brettet". Esc closes it and returns focus to the trigger, a pointer-down
+// A GroupCard's always-visible menu (UX-DR10): a disclosure with "Gi nytt navn",
+// "Endre antall" (Story 8.10) and "Forkast fra brettet". Esc closes it and returns focus to the trigger, a pointer-down
 // outside closes it, and picking an item closes it. While `busy` the trigger is
 // aria-disabled and does nothing.
 export function GroupMenu({
@@ -18,12 +18,14 @@ export function GroupMenu({
   label,
   busy,
   onRename,
+  onCount,
   onDiscard,
 }: {
   groupId: string;
   label: string;
   busy: boolean;
   onRename: () => void;
+  onCount: () => void;
   onDiscard: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -91,6 +93,16 @@ export function GroupMenu({
             className="w-full justify-start!"
           >
             Gi nytt navn
+          </Button>
+        </li>
+        <li>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => pick(onCount)}
+            className="w-full justify-start!"
+          >
+            Endre antall
           </Button>
         </li>
         <li>

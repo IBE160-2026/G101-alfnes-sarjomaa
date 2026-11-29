@@ -13,3 +13,6 @@ export function formatDate(date: Date): string {
 // Review's counts: one copy, so cards, headings and announcements always read alike.
 export const people = (n: number) => (n === 1 ? "1 person" : `${n} personer`);
 export const groups = (n: number) => (n === 1 ? "1 gruppe" : `${n} grupper`);
+// A Count the Host set or added says so, since it is no longer a number of people (Story 8.10).
+export const groupCount = (n: number, adjusted = false) =>
+  adjusted ? `${n} (satt av deg)` : people(n);
