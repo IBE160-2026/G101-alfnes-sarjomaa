@@ -1,6 +1,5 @@
 /* From Stageshow (benjitaylor/skills on GitHub, commit 299140f), MIT, Copyright (c) 2026 Benji Taylor. See LICENSE. */
-/* Phones (phone.tsx): frames, the status bar, the lock screen and
-   notification banners. */
+/* Phones (phone.tsx): frames and the status bar. */
 
 @layer stageshow {
   /* Zero specificity for the positioning, so a demo's own class (.xx-phone

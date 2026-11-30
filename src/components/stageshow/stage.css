@@ -288,8 +288,7 @@
   }
 
   /* Glass: frosted, translucent panels over a soft color field drawn from the
-     accent. Panels blur what's behind them; text and icons stay opaque. Give
-     your own panels the class ss-glass to frost them too. */
+     accent. Panels blur what's behind them; text and icons stay opaque. */
   .ss-stage[data-theme="glass"] {
     --ss-canvas: rgba(255, 255, 255, 0.5);
     --ss-surface: rgba(255, 255, 255, 0.62);
