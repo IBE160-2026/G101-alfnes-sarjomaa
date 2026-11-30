@@ -40,3 +40,5 @@
 - [ ] 2026-11-29 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — brett låst på piloten før migrering 0018 kan bare spilles med antall, ikke prosent
 - [ ] 2026-11-29 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — bestem «Festspillet» eller «selskapsspill» på forsiden og i README
 - [ ] 2026-11-29 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — forsiden mangler favicon, og impeccable N4 og N8 for story 9.1 er ikke gjort
+- [ ] 2026-11-30 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — velg standardspråk: nettleserens språk (nå) eller alltid norsk (én linje i `parseLocale`)
+- [ ] 2026-11-30 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — les over den engelske teksten i appen, særlig forsiden

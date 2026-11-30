@@ -25,3 +25,23 @@ Sondre testet piloten og ba om fire endringer: navnet på spillet skal fylles ut
 - «Festspillet» eller «selskapsspill» på forsiden og i README: gruppa bestemmer.
 - Forsiden mangler favicon, og to små designpunkter fra impeccable-gjennomgangen (N4, N8) er ikke gjort.
 - Worktreen `.claude/worktrees/agent-a7fdabd8cea38c286` er låst av agentprosessen og ble ikke fjernet.
+
+## 2026-11-30 kl. 01:10 — Sondre Alfnes
+
+### Oppgave
+Sondre ba om engelsk og norsk i hele appen, og om at forsiden skulle nevne «Family Feud» så folk husker spillet. Senere ba han om at PR-en skulle merges automatisk hvis ponytail-review godkjente den.
+
+### Plan
+- Story 9.2 (Family Feud som sammenligning på forsiden, med en linje om at Toppsvar ikke har noen tilknytning, og PRD §6.3 endret) og epic 10 (engelsk og norsk) på branchen `epic-10-to-sprak`.
+- Tre gjennomganger (bmad-code-review, ponytail-review, impeccable-audit med vekt på engelsk tekst), én runde med rettinger, og historikken skrevet om lokalt så hver commit bygger.
+- En ny ponytail-review på den endelige koden før merge, som Sondre ba om.
+
+### Resultat
+- **PR #25** merget som `2838db6` og ute på piloten. Røyktest: norsk nettleser gir `lang="nb"` og «Festspillet med spørsmål om gjengen», knappen «English» bytter til «The party game about your friends», engelsk nettleser gir engelsk, og ingen feil fra serveren.
+- Ordbøker skrevet selv i `src/lib/i18n/` (rundt 405 nøkler per språk) med `getT()` og `useT()`. Språket velges med en knapp som skriver en cookie i nettleseren, ellers brukes nettleserens språk. Engelske ProtoQA-sett er merget inn når de lastes, og `ATTRIBUTION.md` er oppdatert.
+- Siste kjøringer: `npm run test` 870 bestått og 1 hoppet over, e2e 128 av 128, CI grønn. Den andre ponytail-gjennomgangen sa «Ship» uten noe som må eller bør rettes.
+- Ny fast regel lagret i minnet: en PR merges automatisk når en ny ponytail-review sier «Ship» uten Must-funn og CI er grønn.
+
+### Åpne punkter
+- Standardspråket er nettleserens språk. Sondre har ikke valgt mellom det og «alltid norsk». Det er én linje i `parseLocale`.
+- Den engelske teksten bør leses av et menneske, særlig forsiden og ord som «Stop collecting» og «Up now».
