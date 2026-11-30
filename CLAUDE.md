@@ -243,8 +243,8 @@ Se [[sensorveiledning-del-1]] **før hver fase**. Tre konsekvenser som lett glem
 - [x] `proposal.md` (fjorårets format, ikke krevd i år). Se [[proposal]]
 - [x] **Fase 2 — `PRD.md`** (skill: `bmad-prd`), `status: final` 2026-10-13. 33 FR-er merket Stage 1/2. Se [[beslutninger]]
 - [x] **Fase 3** 2026-11-21/22 på branchen `fase-3-planlegging`: UX, arkitektur, krysssjekk, impeccable-critique, 38 stories, sprintplan. Se [[plan-fase-3-og-4]]
-- [x] Fase 4 — implementering, én branch per epic. Epic 1–10 merget til `main` 2026-11-23 til 30 (PR #2–#27, CI grønn på Node 22/26 og Postgres). Story 8.2–8.4 er ikke bygget. SM-1-porten bestått 2026-11-30: de manuelle sjekkene og anonymitetsrevisjonen er gjort av Sondre alene. **Trinn 1 fryst 2026-11-30** (tag `trinn-1-frys`); etter det bare feilrettinger, tester og dokumentasjon. Pilot på https://toppsvar.vercel.app, med månedlig Vercel Cron
-- [ ] Refleksjonsrapport ← **nå**. Utkast i `refleksjonsrapport.md`, Sondre skriver de markerte delene. Innlevering 5. des.
+- [x] Fase 4 — implementering, én branch per epic. Epic 1–10 merget til `main` 2026-11-23 til 30 (PR #2–#28, CI grønn på Node 22/26 og Postgres). Story 8.2–8.4 er ikke bygget. SM-1-porten bestått 2026-11-30: de manuelle sjekkene og anonymitetsrevisjonen er gjort av Sondre alene. **Trinn 1 fryst 2026-11-30** (tag `trinn-1-frys`); etter det bare feilrettinger, tester og dokumentasjon. Pilot på https://toppsvar.vercel.app, med månedlig Vercel Cron
+- [x] Refleksjonsrapport ferdig 2026-12-01 (`refleksjonsrapport.md`, ca. 5 000 ord). Repoet som zip og rapporten leveres i Canvas innen 5. des.
 
 Fase 1 er satt til `status: final`. Samme status brukes på `addendum.md`, og skal brukes
 på `PRD.md`, så vokabularet holdes konsistent (`draft` → `final`).

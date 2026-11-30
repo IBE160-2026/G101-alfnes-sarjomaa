@@ -34,7 +34,7 @@ tre markørene demoen viser (pil, I-strek og hånd); resten finnes i `kit/` her.
 også det forsiden ikke bruker tatt ut av kopien (funn 7 i ponytail-revisjonen): `clock.ts` med
 filmklokka, `LockScreen`, `Notification` og `WALLPAPER` i `phone.tsx` med CSS-en sin, `startSlope`,
 film-kroken `window.__stageshow` i `stage.tsx` og klassene `ss-fade-*`, `ss-recede`, `ss-glass`,
-`ss-window`, `ss-popover` og `ss-keep-mono`, og keyframes `ss-spin` og `ss-fade-in`. `lucide-react` (som `kit/parts/Icon.tsx` trenger) er ikke
+`ss-window`, `ss-popover` og `ss-keep-mono`, og keyframes `ss-spin` og `ss-fade-in`. Rundt 450 linjer til er ikke i bruk (`Act`-metodene `scroll`, `key`, `drag`, `enter`, `mark` og `cursor`, `keys.tsx` og `keys.css`, `thumb` i `measure.ts`), men de ble stående fordi trinn 1 var fryst da det ble funnet (ponytail-audit 2026-12-01). `lucide-react` (som `kit/parts/Icon.tsx` trenger) er ikke
 lagt til som avhengighet; de kopierte filene bruker det ikke. Kittet er skrevet for React 18,
 men virker på React 19.
 
