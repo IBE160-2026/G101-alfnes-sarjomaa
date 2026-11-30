@@ -7,10 +7,10 @@ Obsidian-stil: notater lenkes med `[[wikilenker]]`.
 
 - [[ibe160]] — hva emnet krever, og vektingen: **kode 70 %, rapport 30 %, ingen muntlig**
 - [[sensorveiledning-del-1]] — de sju kriteriene, hvordan sensor går fram, og varseltegnene (hele dokumentet fra Canvas). **Les før hver fase**
-- [[tidsplan]] — ukeplan, faser og frister **(nå: implementering, epic 1–10 merget, SM-1 bestått 30. nov., frys 1. des.)**
+- [[tidsplan]] — ukeplan, faser og frister **(nå: refleksjonsrapport og innlevering 5. des.; trinn 1 fryst 30. nov.)**
 - [[kunngjoringer]] — hva Canvas-kunngjøringene betyr for oss: publisering er ikke krav, Vercel, kullets tempo
 - [[produktide]] — hva vi bygger: **Toppsvar**
-- [[plan-fase-3-og-4]] — **planen fra PRD til innlevert app**: fase 3, epics, frys 1. des.
+- [[plan-fase-3-og-4]] — **planen fra PRD til innlevert app**: fase 3, epics, frysen av trinn 1
 
 ## Leveranser
 

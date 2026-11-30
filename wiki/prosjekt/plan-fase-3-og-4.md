@@ -13,7 +13,8 @@
   ikke over UX, arkitektur og epics, men kjører dem med delegerte beslutninger, slik vi gjorde
   med PRD-en.
 - **Én branch og én PR per epic**, med én commit per story. KI-en committer lokalt, og
-  gruppa pusher og merger. Se [[beslutninger]].
+  gruppa pusher og merger. Se [[beslutninger]]. *Endret 2026-11-30: KI-en merger selv når en ny
+  `ponytail-review` sier «Ship» uten Must-funn og CI er grønn, se [[beslutninger]].*
 - **Hver story har tester** før den regnes som ferdig. Hele testsuiten skal gå uten nett
   (NFR-3).
 - **KI-korreksjoner noteres underveis** i `prompting/`. A–B på Prosess krever konkrete
@@ -64,7 +65,7 @@ frysen 1. des. kjøres `ponytail-debt`, og før innlevering `ponytail-audit`.
 
 | Dato | Hva |
 |------|-----|
-| 1. des. | **Trinn 1 fryses.** Etter dette kommer bare feilrettinger, tester og README |
+| 1. des. | **Trinn 1 fryses.** Etter dette kommer bare feilrettinger, tester og README. *Gjort kvelden 30. nov., tag `trinn-1-frys`* |
 | 2.–3. des. | Kjøre fra en ny klon etter README, slik sensor gjør (15–20 min). Manuell sjekkliste for FR-24 og NFR-6 |
 | 2.–4. des. | Refleksjonsrapporten, se [[refleksjonsrapport]] |
 | 5. des. | Innlevering: repoet som zip + rapporten |
@@ -79,4 +80,4 @@ rapporten. *Endret 2026-11-23: gruppa startet story 8.1 før SM-1 var bestått, 
 | For lite tid til hele trinn 1 | Rekkefølgen over gjør at hver epic gir en kjørbar app. Spill (6) og demo (7) er viktigere enn polering av gjennomgangen |
 | Anonymitetskravene (FR-11 til FR-13) gjør datamodellen vanskelig | Avgjøres i arkitekturen før koding, og testes med egne tester i epic 3 |
 | Sensor får ikke appen til å kjøre | Innebygd database, ingen nøkkel, én demokommando, og CI som kjører fra ren klon |
-| PR-ene blir liggende umergede | Gruppa merger hver epic før neste starter. Ellers stables branchene |
+| PR-ene blir liggende umergede | Gruppa merger hver epic før neste starter. Ellers stables branchene. Fra 30. nov. kan KI-en merge selv etter «Ship» og grønn CI |

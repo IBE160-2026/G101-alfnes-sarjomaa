@@ -25,8 +25,8 @@
 - [x] Brief revidert etter tilbakemeldingen — 2026-10-12 (trinn 1/2, testbare kriterier, poeng og dobbeltsvar avklart)
 - [x] `PRD.md` — **ferdig 2026-10-13** (`status: final`), uke 42. Én uke foran sliden
 - [x] Uke 44–45 — UX og arkitektur, ferdig 2026-11-22 (BMAD v6 kaller dem `DESIGN.md`/`EXPERIENCE.md` og `ARCHITECTURE-SPINE.md`)
-- [ ] Uke 46–47 — implementering ← **nå** (epic 1–10 merget 2026-11-23 til 30, PR #2–#25; SM-1 bestått 2026-11-30 etter manuelle sjekker gjort av Sondre alene; trinn 1 fryses 1. des.)
-- [ ] Uke 48–49 — refleksjonsrapport + innlevering
+- [x] Uke 46–47 — implementering (epic 1–10 merget 2026-11-23 til 30, PR #2–#27; SM-1 bestått 2026-11-30 etter manuelle sjekker gjort av Sondre alene; trinn 1 fryst 2026-11-30 med taggen `trinn-1-frys`)
+- [ ] Uke 48–49 — refleksjonsrapport + innlevering ← **nå**
 
 ## Kullets faktiske tempo — vi ligger etter (per 2026-11-21)
 

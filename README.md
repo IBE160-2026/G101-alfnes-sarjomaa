@@ -261,7 +261,7 @@ appen. Promptene arkiveres i [`prompting/`](prompting/README.md).
 
 ## Status
 
-Per 30. november. Trinn 1 fryses 1. desember.
+Per 30. november. Trinn 1 ble fryst 30. november (git-taggen `trinn-1-frys`). Etter det kommer bare feilrettinger, tester og dokumentasjon.
 
 - **Trinn 1 har bestått SM-1.** Testene og [sporingen](tests/TRACE.md) er grønne, og de
   [manuelle sjekkene](tests/manual/checklist.md) (A1–A10, T1–T9, D1, F1, P1–P3) og
