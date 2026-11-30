@@ -66,6 +66,8 @@ KI ble brukt i alle faser, og stadig mer selvstendig. I fase 1–2 brukte vi Cla
 - Hver story ble bygget av én subagent som først lastet `ponytail` (minste endring som løser hele oppgaven), så `impeccable` for brukergrensesnitt, og deretter fulgte `bmad-build-auto` til ferdig story (`prompting/fase-4-implementering/story-prompt-mal.md`).
 - Mellom storiene kjørte orkestratoren lint, typesjekk og testene selv, «i stedet for å stole på agentens rapport» (`prompting/fase-4-implementering/2026-11-22-epic-1.md`).
 - Etter hver epic kjørte tre gjennomganger parallelt (`bmad-code-review`, `ponytail-review` og en `impeccable`-audit), fulgt av én opprettingsrunde (`prompting/fase-4-implementering/2026-11-23-epic-2-til-5.md`).
+- Fra 24. november fikk hver story eller gruppe av stories sin egen byggeagent og branch, flere av dem i hver sin git-worktree slik at de kunne bygges samtidig uten å forstyrre Sondres testing. Gjennomgangsrapportene ble committet uendret før rettingene, slik at funn og retting kan sammenlignes. Så fulgte PR-tekst, CI og merge (`prompting/fase-4-implementering/2026-11-29-epic-8-til-10.md`).
+- Fra 30. november merger KI-en selv når en ny `ponytail-review` av den endelige koden sier «Ship» uten Must-funn og CI er grønn. PR-er med en migrering som ikke bare legger til, eller med et åpent produktvalg, venter på et menneske (`wiki/prosjekt/beslutninger.md`, 2026-11-30). PR #25 er den første som ble merget slik.
 
 Av 468 commits har 440 en `Co-Authored-By: Claude`-linje. Det viser hvor stor del av arbeidet som gikk gjennom KI.
 
@@ -94,6 +96,15 @@ Arbeidet fulgte BMAD fase for fase: brief → PRD → UX og arkitektur → epics
 Implementeringen skjedde 22.–30. november på én branch per epic, og endte i PR #2–#9 og #19–#26. Per 30. november er epic 1–10 merget, og 46 av 49 stories er ferdige. De 3 som ikke er bygget, er story 8.2–8.4 (FR-22, FR-28, FR-29, alle trinn 2). Story 5.6 kom i tillegg etter faglærers PRD-tilbakemelding (`.docs/implementation-artifacts/sprint-status.yaml`).
 
 Hver story har en spesifikasjon med en egen gjennomgangsdel (`.docs/implementation-artifacts/spec-*.md`). Epic-gjennomgangene ligger i `.docs/implementation-artifacts/reviews/`, og PR-tekstene i `prompting/fase-4-implementering/pr/`. En PR ble merget først når funnene fra `ponytail-review` var rettet og CI var grønn på Node 22, Node 26 og Postgres.
+
+Story 8.5–8.11, 9.1, 9.2 og epic 10 sto ikke i planen fra 21. november. De kom av at Sondre testet piloten 24., 25. og 29. november og skrev korte ønsker tilbake (`prompting/fase-4-implementering/2026-11-29-epic-8-til-10.md`):
+
+- en egen TV-visning og en vertsvisning med fasit (8.5), og senere at spillet krever begge (8.6);
+- én felles lenke til en gruppechat: «poenget er at jeg sender samme link til en gruppechat. dette funker ikke nå» (8.7);
+- fire mindre endringer (8.8–8.11), blant annet at verten kan flytte en hel gruppe, fordi et upassende svar havnet på brettet i piloten og bare kunne slettes;
+- en ny forside (9.1 og 9.2) og hele appen på norsk og engelsk (epic 10).
+
+Epic 10 fulgte først nettleserens språk. Sondre bestemte 30. november at norsk alltid er standard, fordi sensor med engelsk nettleser ellers ville møtt en annen app enn den README og skjermbildene viser (`wiki/prosjekt/beslutninger.md`, PR #26).
 
 Testene vokste fra 387 unit- og integrasjonstester og 81 e2e-tester etter epic 2, til 820 og 100 etter epic 8, og til 871 (pluss 1 hoppet over) og 128 per 30. november (`pr/pr-epic-10-norsk-standard.md`). `tests/TRACE.md` kobler hver FR og NFR til testene som beviser den.
 
@@ -130,15 +141,17 @@ Tempoet var svært ujevnt. Det kom 22 commits fra 7. september til 20. november,
 
 ### 3.2 Samarbeidsutfordringer
 
-Repoet viser lite om samarbeidet. Fakta er disse:
+Daniel P Sarjomaa har ikke bidratt til prosjektet. Han har ingen commits, PR-er, sesjonslogger, beslutninger eller manuelle sjekker i repoet (`git shortlog -sne`, `README.md` under «Medlemmer»). Sondre Alfnes har gjort alt arbeidet, med KI, og alle de manuelle sjekkene alene, også dem som var ment for en annen person (`tests/manual/checklist.md`, runden 30. november).
 
-- Daniel P Sarjomaa har ingen commits, PR-er, sesjonslogger eller navngitte beslutninger i repoet. Ifølge `wiki/kurs/kunngjoringer.md` var GitHub-invitasjonen hans ennå ikke godtatt 20. september. Det ble løst senere, og begge har skrivetilgang.
-- Alle 17 PR-er er opprettet og merget av samme konto, uten kommentarer fra et annet gruppemedlem. Kodegjennomgangen i PR-ene er derfor KI-gjennomganger, ikke gjennomgang fra en medstudent.
-- Flere manuelle sjekker krever en annen person enn den som gjorde den siste endringen (`tests/manual/checklist.md`, `tests/manual/anonymity-audit.md`): anonymitetsrevisjonen, en kjøring på en annen maskin og en runde på ekte telefoner. Alle ble gjort av Sondre alene 30. november.
-- Det var lange perioder uten aktivitet. Mellom 14. oktober og 20. november er det bare to commits fra gruppa, begge 3. november.
-- Den eneste dokumenterte flettekonflikten var to rader i `wiki/prosjekt/beslutninger.md` fra hver sin branch. Begge radene ble beholdt (`prompting/fase-4-implementering/2026-11-23-epic-6-til-8.md`).
+Det fikk disse følgene for prosessen:
 
-> **[Gruppa skriver]** Beskriv samarbeidet ærlig. Hvordan delte dere arbeidet, og hva gjorde hver av dere? Hva skjedde i perioden oktober–november, da det nesten ikke kom commits? Hvordan sørget dere for at begge forstår koden og dokumentene? Hvem tar de manuelle sjekkene som krever to personer?
+- **Ingen andre har lest koden.** Alle 17 PR-er er opprettet og merget av samme konto, uten kommentarer fra et annet gruppemedlem. Kodegjennomgangen er KI-gjennomganger.
+- **Kontrollene for to personer ble gjort av én.** Anonymitetsrevisjonen skal gjøres av en som ikke sist endret koden. Sondre hadde begge rollene og var også forfatter av siste endring (`tests/manual/anonymity-audit.md`). F1, en kjøring på en annen persons maskin, ble kjørt av ham selv.
+- **Reglene måtte endres.** Arbeidsreglene fra 21. november sa at et gruppemedlem merger hver PR. Fra 30. november merger KI-en selv etter en ny `ponytail-review` (se 2.2), og porten før merge er dermed helt maskinell.
+- **Planen regnet med to.** Epics og stories ble delt opp for «ni dager og to personer» (`prompting/fase-3-arkitektur/2026-11-21-epics-og-stories.md`).
+- **Lange perioder uten aktivitet.** Mellom 14. oktober og 20. november er det bare to commits fra gruppa, begge 3. november.
+
+> **[Gruppa skriver]** Hva betydde det for arbeidet at én person gjorde alt i en gruppe på to? Ble det gjort forsøk på å fordele oppgaver? Hva skjedde mellom 14. oktober og 20. november? Skriv bare det dere selv står inne for.
 
 ### 3.3 KI-spesifikke utfordringer
 
@@ -149,6 +162,7 @@ Malen spør om feil kode fra KI, misforståelser og ujevn kvalitet. Repoet har m
 - **Feil nøkkel og feil budsjett.** En `OPENROUTER_API_KEY` eksportert i skallet fra et annet prosjekt vant over `.env`, fordi Nodes `--env-file` ikke overstyrer variabler som finnes. Orkestratoren sjekket kreditten på feil nøkkel og rapporterte budsjettet feil, og Sondre rettet det. Demoopptaket og de første ProtoQA-opptakene var belastet den andre nøkkelen. README advarer nå mot dette (`2026-11-23-epic-6-til-8.md`, «Feil nøkkel»).
 - **To krav blandet sammen.** Sondre påpekte at vi «bare trenger fem spørsmålssett som virker». Da kom det frem at KI-en i forklaringen sin hadde blandet sammen dommerevalueringen (FR-32, som trenger modellen) og ferdige spørsmålssett (FR-33, som ikke trenger modell).
 - **Fjorårets regler skrevet inn som årets.** I september skrev KI-en fjorårets vekting (30/40/30) og en rubrikk for `proposal.md` inn i `CLAUDE.md` og wikien som fakta. Faglærers tilbakemelding rettet det: i år er det 70/30 og ingen muntlig eksamen (`prompting/fase-2-planlegging/...`, punkt 1). Lærdommen står nå i `CLAUDE.md`: fjorårets materiale viser format, ikke årets regler.
+- **Engelsk for sensor.** Epic 10 fulgte først nettleserens `Accept-Language`. En sensor med engelsk nettleser ville da møtt en engelsk app, mens README, skjermbildene og NFR-7 beskriver en norsk. KI-en førte det opp som et åpent valg i PR-teksten, men PR #25 ble merget under auto-merge-regelen, som sier at PR-er med et åpent produktvalg skal vente. Kildene viser ikke om Sondre sa ja før merge. Han bestemte samme dag at norsk alltid er standard (`pr/pr-epic-10-to-sprak.md`, `pr/pr-epic-10-norsk-standard.md`).
 
 **Fanget av orkestratoren (KI som kontrollerer KI)**
 
@@ -165,6 +179,22 @@ CI kjørte på GitHub først 23. november, og fant feil som ikke viste seg lokal
 - **axe midt i en animasjon.** Tilgjengelighetssjekken målte kontrast midt i inntoningen av en avsløring. Orkestratorens første retting ventet på alle animasjoner, også de uendelige, og ga 12 e2e-tester med tidsavbrudd. Den endelige rettingen venter bare på animasjoner som tar slutt.
 - **axe før sidetittelen.** axe kjørte før Next 16 hadde strømmet inn `<title>`.
 - **Linux-fonter.** ProtoQA-krediteringen brøt over to linjer og rant ut av kontrollinja. Den ble flyttet to ganger før den passet, og ble kontrollert i Playwrights Linux-image før push (`spec-8-1-*.md`, commit `d78a47f`).
+- **Et kappløp inne i en test.** `grouping.test.ts` feilet Postgres-jobben på både PR #23 og #24, men aldri lokalt. Bare det første kallet ventet på slettingen, så grupperingen gjorde 7 kall i stedet for 5. Feilen lå i testen, ikke i appen, og ble rettet der uten å svekke sjekken (commit `7762a00`).
+
+**Fanget av gjennomgangene 24.–30. november**
+
+Fem funn som et menneske neppe ville sett ved å lese diffen eller klikke gjennom appen (`2026-11-29-epic-8-til-10.md`, «Hva reviewene fant»):
+
+- **Rekkefølgefella i migrering 0016.** Spesifikasjonen, skrevet av KI-en, sa at migreringen skulle kjøres før koden ble rullet ut. `bmad-code-review` reproduserte på Postgres 17 at den gamle koden da feiler på hver innsending (42P10), og at motsatt rekkefølge også feiler. Løsningen ble å migrere og merge rett etter hverandre. Innsendingen var nede i rundt 40 sekunder (`reviews/story-8-7-bmad-code-review.md`).
+- **Dobbeltklikket som mistet en lenke.** Et klikk på «Lag lenker» mens «Lag felles lenke» ventet, overskrev en lenke som bare vises én gang. Den talte mot grensen på 50, men kunne verken sees eller trekkes tilbake. Alle tre gjennomgangene fant det hver for seg.
+- **Layout shift på forsiden.** Impeccable målte 0,16–0,27 på et produksjonsbygg fra 320 til 560 px, fordi demoen først ble tegnet bred. Etter rettingen var tallet 0 på alle bredder (`reviews/story-9-1-impeccable-audit.md`).
+- **Engelsk tekst.** «Answering now» brøt over to linjer på TV-en så rutene hoppet, «Close answers» leste som å lukke svarene, og et gruppenavn var feiloversatt («Furniture and chimney» for «Møbler og peis») (`reviews/epic-10-impeccable-audit.md`).
+- **Tester som ikke kunne feile**, igjen: en samtidighetstest i 8.7 sendte med to ulike hemmeligheter og var grønn også uten låsen, og breddetesten i 9.1 kunne ikke slå ut fordi siden klipper seg selv.
+
+**Når agenten rørte maskinen**
+
+- **En agent stoppet Sondres lokale server.** Den avsluttet prosesser etter navnemønster for å frigjøre porter, og traff også serveren Sondre testet på.
+- **Et produktavvik som ikke var det.** En agent som tok skjermbilder til README, rapporterte at et demospørsmål falt tilbake med feilårsaken `ERROR`. Undersøkelsen viste at agenten hadde startet appen i hovedmappa, der Next lastet den ekte nøkkelen fra `.env`. Det live kallet feilet, enten fordi agenten ikke hadde nett eller fordi nøkkelen ikke virket. `npm run demo`, som sensor bruker, setter alltid replay og ble ikke berørt (`.docs/implementation-artifacts/spec-fiks-replay-fallback.md`).
 
 **Ujevn kvalitet i KI-gjennomgangene**
 
@@ -433,7 +463,7 @@ Denne delen må hvert gruppemedlem skrive selv. Utkastet gir bare spørsmål å 
 
 **Daniel P Sarjomaa:**
 
-> **[Gruppa skriver]** Hva var din rolle og ditt bidrag, også det som ikke synes i git? Hva lærte du? Hvordan opplevde du å jobbe i et prosjekt der så mye ble gjort av KI? Hva ville du gjort annerledes?
+Daniel har ikke bidratt til prosjektet og har ikke skrevet en personlig refleksjon. *(Merknad fra utkastet. Sondre kan slette den.)*
 
 ---
 
