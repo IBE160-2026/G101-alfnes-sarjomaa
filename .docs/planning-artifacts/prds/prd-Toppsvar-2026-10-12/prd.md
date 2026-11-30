@@ -2,7 +2,7 @@
 title: Toppsvar PRD
 status: final
 created: 2026-10-12
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # PRD: Toppsvar
@@ -24,6 +24,8 @@ On 2026-11-29 the group amended §1, §1.1, §3 and §4.3 (FR-5 to FR-9) after t
 On 2026-11-29 the group also amended §1.1, §3, §4.6 (FR-19, FR-20), §4.7 (FR-23, FR-25) and §4.9 (FR-33) after the same test: choosing a Question set fills an empty Game title, a page shows the sets' Questions, the Host can move a whole Group, add an answer and set a Group's Count in Review, and the Host chooses whether a revealed Group scores its Count or its share in percent. Those passages are marked "Amended 2026-11-29, Story 8.8" to "Story 8.11", and §11 lists the amendment.
 
 On 2026-11-29 the product owner also amended §6.3, so the landing page may name Family Feud as a comparison that helps people remember the game, and §5 NFR-7 and §4.9 FR-33, so the interface is in Norwegian and English. Those passages are marked "Amended 2026-11-29, Story 9.2" and "Amended 2026-11-29, Epic 10", and §11 lists the amendment.
+
+On 2026-11-30 the product owner amended §5 NFR-7 again: Norwegian is always the default, and English is shown only when the device has chosen it with the language switch. The browser's language is no longer used. The passage is marked "Amended 2026-11-30", and §11 lists the amendment.
 
 ## 1. Vision
 
@@ -469,7 +471,7 @@ A Host can create a Game from a Question set. The Game skips Collection, Groupin
 - **NFR-4 Devices.** The answer form works on a current mobile browser at 360 px width. Review targets a laptop screen. The play view targets a 1920×1080 screen.
 - **NFR-5 Responsiveness.** Every Host action in Review and play shows its result within one second, excluding Grouping itself.
 - **NFR-6 Accessibility.** Text and controls meet WCAG 2.1 AA contrast. The answer form is fully usable by keyboard and screen reader.
-- **NFR-7 Language.** The interface is in Norwegian (bokmål) and English, with Norwegian as the default. Each device chooses its language with a switch in the page header, and the choice is kept in a cookie; without one, a browser whose first language is English gets English. Every text the product writes is translated, including error messages and page titles, and `<html lang>` follows the language. Text a Host writes (titles, Questions, Group labels, Team names) and the Answers are never translated, and Grouping does not depend on the language. (The target groups are Norwegian. Amended 2026-11-29, Epic 10: the product owner wanted the game playable by English-speaking guests and groups. The Stage 2 Question sets come in both languages; see FR-33.)
+- **NFR-7 Language.** The interface is in Norwegian (bokmål) and English, with Norwegian as the default. Each device chooses its language with a switch in the page header, and the choice is kept in a cookie; without one, the interface is Norwegian, whatever language the browser asks for (Amended 2026-11-30: the product owner chose Norwegian as the default for every visitor, so the browser's language is no longer used). Every text the product writes is translated, including error messages and page titles, and `<html lang>` follows the language. Text a Host writes (titles, Questions, Group labels, Team names) and the Answers are never translated, and Grouping does not depend on the language. (The target groups are Norwegian. Amended 2026-11-29, Epic 10: the product owner wanted the game playable by English-speaking guests and groups. The Stage 2 Question sets come in both languages; see FR-33.)
 - **NFR-8 Secrets.** No key or password is committed. Configuration is read from an untracked environment file, and a committed example file lists every variable.
 
 ## 6. Constraints and Guardrails
@@ -682,6 +684,12 @@ The product owner asked for the landing page to mention Family Feud, so people f
 
 - §6.3 — The landing page may name Family Feud as a comparison, with a non-affiliation line in its footer; nothing imitates the show (Story 9.2).
 - §5 NFR-7, §4.9 FR-33 — The interface is in Norwegian and English, chosen per device; Host-written content is not translated, and the Question sets exist in both languages (Epic 10).
+
+**Amendment for the default language (2026-11-30)**
+
+The product owner decided that Norwegian is always the default.
+
+- §5 NFR-7 — English only when the device has chosen it with the language switch; without that choice the interface is Norwegian, and the browser's language (`Accept-Language`) is not used.
 
 **Numeric parameters**
 
