@@ -323,16 +323,27 @@ found», noen advarsler om utdaterte pakker og 4 moderate funn fra `npm audit`. 
 
 ### Med Docker
 
-Har du Docker Desktop, men ikke Node, kjører samme demo i en container, også uten nøkkel:
+Med Docker trengs bare Docker (Docker Desktop eller OrbStack), ikke Node. Én kommando starter
+samme demo, også uten nøkkel:
+
+```bash
+docker compose up --build
+```
+
+Åpne <http://localhost:3000> og logg inn med `demo@toppsvar.test` og `demo-passord`. Første bygg
+tar rundt ett minutt. Databasen er med i containeren: en innebygd PostgreSQL (PGlite), som får
+demodataene ved hver start. Det er ingen egen databasecontainer, og ingenting annet skal
+installeres. Stopp med Ctrl+C eller `docker compose down`. Dataene forsvinner med containeren.
+
+Uten Compose:
 
 ```bash
 docker build -t toppsvar .
 docker run --rm -p 3000:3000 toppsvar
 ```
 
-Åpne <http://localhost:3000/logg-inn> og logg inn som over. Første bygg tar rundt ett minutt.
-Er port 3000 opptatt, bruk samme port begge steder: `docker run --rm -e PORT=4000 -p 4000:4000 toppsvar`.
-Dataene ligger i containeren og forsvinner når den stoppes. Demoen bruker alltid de lagrede
+Er port 3000 opptatt, bruk samme port begge steder, fordi lenkene i appen følger `PORT`:
+`docker run --rm -e PORT=4000 -p 4000:4000 toppsvar`. Demoen bruker alltid de lagrede
 avgjørelsene. Vil du ha live gruppering, start appen tom med nøkkelen i stedet:
 `docker run --rm -p 3000:3000 -e OPENROUTER_API_KEY=<nøkkel> toppsvar npm run dev`.
 

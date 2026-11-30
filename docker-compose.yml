@@ -1,0 +1,7 @@
+# docker compose up --build: the no-key demo on http://localhost:3000. The database is
+# PGlite inside the app container, so there is no separate database service.
+services:
+  toppsvar:
+    build: .
+    ports: ["3000:3000"]
+    init: true
