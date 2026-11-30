@@ -135,10 +135,18 @@ test("Story 10.1 (AC2): the switch in the Participant chrome keeps an unsent Ans
 test.describe("with an English browser", () => {
   test.use({ locale: "en-GB" });
 
-  test("Story 10.1 (AC3): Accept-Language en without a cookie gives English", async ({
+  test("Story 10.1 (AC3): without a cookie the page is Norwegian, even with Accept-Language en, and «English» still switches", async ({
     page,
   }) => {
     await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "nb");
+    await expect(page.locator("h1")).toHaveText(
+      translate("nb", "landing.headline"),
+    );
+    await page
+      .locator("header")
+      .getByRole("button", { name: "English" })
+      .click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("h1")).toHaveText(en("landing.headline"));
   });

@@ -19,7 +19,7 @@ deferred: []
 
 **Problem:** The product owner asked on 2026-11-29: «Kunne du også nå legge til både engelsk og norsk?», for the whole app: the landing page, log in and create account, the Host pages, the answer form and link pages, Review, Team setup, the Host view, the TV page, errors and notices, and page titles. NFR-7 said the interface is Norwegian only, and every string was a literal in its component.
 
-**Approach:** A typed dictionary per area with Norwegian and English side by side, a `t()` helper on the server and in the client, and the locale from a cookie set by a language switch, else from `Accept-Language`. Norwegian stays the default and its output does not change by a byte, so every existing test keeps passing.
+**Approach:** A typed dictionary per area with Norwegian and English side by side, a `t()` helper on the server and in the client, and the locale from a cookie set by a language switch, else Norwegian (until 2026-11-30: else from `Accept-Language`; see the Spec Change Log). Norwegian stays the default and its output does not change by a byte, so every existing test keeps passing.
 
 ## Story
 
@@ -30,7 +30,7 @@ So that I can make, answer and play a Game in English.
 ## Boundaries & Constraints
 
 **Always:**
-- Locales `nb` (default) and `en`, per device. The `locale` cookie wins; without it, `en` when the first `Accept-Language` tag starts with `en`, else `nb`. `<html lang>` follows (WCAG 3.1.1).
+- Locales `nb` (default) and `en`, per device. The `locale` cookie decides; without a valid one, `nb`. `Accept-Language` is not read (amended 2026-11-30; it used to give `en` when its first tag started with `en`). `<html lang>` follows (WCAG 3.1.1).
 - Every string the product writes: text, `aria-label`, live-region announcements, dialogs, pending labels, page titles, server and validation messages, the demo notice, the usage report's filename, the landing page's demo and stills.
 - Codes, ids, routes, cookie names, `data-*` hooks and log fields unchanged.
 - Norwegian output byte-identical: existing tests pass with no edit except Story 9.2's.
@@ -47,7 +47,7 @@ So that I can make, answer and play a Game in English.
 
 **AC2 (e2e)** On the landing page, "English" turns the header and hero English with `<html lang="en">`, the choice holds on the next page, and "Norsk" switches back.
 
-**AC3 (e2e)** `Accept-Language: en` without a cookie gives English.
+**AC3 (e2e)** *Amended 2026-11-30:* `Accept-Language: en` without a cookie gives Norwegian, and "English" still switches the page to English. (Was: `Accept-Language: en` without a cookie gives English.)
 
 **AC4 (e2e)** In English, a Host registers, creates a Game, writes a Question and makes a shared link; three English devices answer; the Host closes, reviews, locks, sets up Teams, and a reveal on the Host view shows on the TV page, which is English.
 
@@ -89,20 +89,21 @@ So that I can make, answer and play a Game in English.
 ## Verification
 
 - Gates: `npx prettier --check .`, `npm run lint`, `npm run typecheck`, `npm run test` and `npm run test:e2e`; results in "Result" below.
-- `playwright.config.ts` now sets `locale: "nb-NO"`. Without a cookie the app follows `Accept-Language`, and Chromium's default `en-US` turned every page English in the first e2e run (the smoke test's `<html lang="nb">` failed). The setting also reaches contexts made with `browser.newContext()`, so no existing test changed. The English specs set the cookie or `locale: "en-GB"` themselves.
-- A consequence worth knowing: a Norwegian whose browser's first language is English now gets English until they press "Norsk". That is what NFR-7 (amended) asks for; the cookie then holds their choice.
+- `playwright.config.ts` now sets `locale: "nb-NO"`. Without a cookie the app follows `Accept-Language`, and Chromium's default `en-US` turned every page English in the first e2e run (the smoke test's `<html lang="nb">` failed). The setting also reaches contexts made with `browser.newContext()`, so no existing test changed. The English specs set the cookie or `locale: "en-GB"` themselves. *Removed 2026-11-30:* with Norwegian as the only default, Chromium's `en-US` no longer matters, and the suite passing without the override shows the new default.
+- A consequence worth knowing: a Norwegian whose browser's first language is English now gets English until they press "Norsk". That is what NFR-7 (amended) asks for; the cookie then holds their choice. *No longer true from 2026-11-30:* every visitor without the cookie gets Norwegian.
 
 ## Spec Change Log
 
 - 2026-11-29: created and implemented on `epic-10-to-sprak`.
 - 2026-11-30: Design and Code Map updated for the review fixes (the switch writes the cookie in the browser; the English question-set file holds only texts). The ACs are unchanged; `epics.md` was aligned with them.
+- 2026-11-30: the product owner decided that Norwegian is always the default (branch `epic-10-norsk-standard`). `parseLocale(cookie)` returns the cookie when it is `nb` or `en`, else `nb`; `getLocale` no longer reads `headers()`, `global-error.tsx` no longer passes `navigator.language`, and the `headers()` mock in `tests/integration/next-mocks.ts` is gone. AC3 is amended, and `playwright.config.ts` no longer sets `locale: "nb-NO"`. PRD NFR-7, the architecture spine, `EXPERIENCE.md`, the README and `tests/TRACE.md` follow.
 
 ## Result
 
 - Implemented on `epic-10-to-sprak` in commits per area: the foundation, log in and create account, the landing page (with Story 9.2), Mine spill and the Game page, the answer form and link pages, Questions and links, Review, play, then the switch fix, the tests and the documents.
 - About 420 keys per language across eight area files.
 - Gates on the last commit: `npx prettier --check .` clean, `npm run lint` clean, `npm run typecheck` clean, `npm run test` 864 passed and 1 skipped (50 files), `npm run test:e2e` 126 passed.
-- Test changes beyond Story 9.2, both to shared test setup, not to assertions: `playwright.config.ts` sets `locale: "nb-NO"` (see Verification), and `tabThrough` in `tests/e2e/fixtures.ts` follows up to 30 stops instead of 20, because the switch is one more stop and the Question editor with three Questions passed 20. `tests/integration/next-mocks.ts` gained `headers()`.
+- Test changes beyond Story 9.2, both to shared test setup, not to assertions: `playwright.config.ts` sets `locale: "nb-NO"` (see Verification) *(removed 2026-11-30, see the Spec Change Log)*, and `tabThrough` in `tests/e2e/fixtures.ts` follows up to 30 stops instead of 20, because the switch is one more stop and the Question editor with three Questions passed 20. `tests/integration/next-mocks.ts` gained `headers()`.
 - The first switch was a form with a submit button. It made `form button[type=submit]` match two buttons on the log-in page and added Next's hidden action input to the landing page's control count, so it became a plain button (see Design). The Host chrome's right-hand row now wraps under the wordmark as one row at narrow widths, since the switch made it too wide for 320 px.
 - Checked by eye at 320 and 1280 px in English: the landing page, `/spill` and the Host chrome.
 - After the review fixes (2026-11-30): `npx prettier --check .`, `npm run lint` and `npm run typecheck` clean, also on every commit of the branch; `npm run test` 870 passed and 1 skipped (50 files); `npm run test:e2e` 128 passed.
@@ -157,5 +158,5 @@ Three reviews ran on the branch before the PR: `bmad-code-review`, `ponytail-rev
 | N3 | "Manual" | Done: "By hand" | `f717421` |
 | N4 | Small wording polish | Done, every row of the audit's table | `f717421` |
 
-**Not changed:** the default-language rule (the cookie, else `en` when the first `Accept-Language` tag starts with `en`, else `nb`). It is an open decision for the product owner and lives in one place, `parseLocale` in `src/lib/i18n/index.ts`, so changing it is a one-line edit.
+**Not changed:** the default-language rule (the cookie, else `en` when the first `Accept-Language` tag starts with `en`, else `nb`). It is an open decision for the product owner and lives in one place, `parseLocale` in `src/lib/i18n/index.ts`, so changing it is a one-line edit. *Decided 2026-11-30:* the cookie, else `nb`; see the Spec Change Log.
 

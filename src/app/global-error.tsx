@@ -17,7 +17,6 @@ export default function GlobalError({ retry }: { retry: () => void }) {
           document.cookie.match(
             new RegExp(`(?:^|; )${LOCALE_COOKIE}=(\\w+)`),
           )?.[1],
-          navigator.language,
         );
   return (
     <html lang={locale}>

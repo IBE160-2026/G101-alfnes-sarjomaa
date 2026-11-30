@@ -1855,7 +1855,7 @@ So that I can make, answer and play a Game in English.
 
 **AC2 (e2e)** On the landing page, "English" turns the header and hero English with `<html lang="en">`, the choice holds on the next page, and "Norsk" switches back.
 
-**AC3 (e2e)** `Accept-Language: en` without a cookie gives English.
+**AC3 (e2e)** *Amended 2026-11-30:* `Accept-Language: en` without a cookie gives Norwegian, and "English" still switches the page to English. (Was: `Accept-Language: en` without a cookie gives English.)
 
 **AC4 (e2e)** In English, a Host registers, creates a Game, writes a Question and makes a shared link; three English devices answer; the Host closes, reviews, locks, sets up Teams, and a reveal on the Host view shows on the TV page, which is English.
 

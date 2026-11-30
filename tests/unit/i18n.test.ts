@@ -37,13 +37,12 @@ describe("the dictionaries (Epic 10)", () => {
 });
 
 describe("the locale (Epic 10)", () => {
-  it("NFR-7: the cookie wins; without it en* in Accept-Language gives English, anything else Norwegian", () => {
-    expect(parseLocale("en", "nb")).toBe("en");
-    expect(parseLocale("nb", "en-US")).toBe("nb");
-    expect(parseLocale(undefined, "en-GB,en;q=0.9")).toBe("en");
-    expect(parseLocale(undefined, "nb-NO,en;q=0.8")).toBe("nb");
-    expect(parseLocale("fr", "sv")).toBe("nb");
-    expect(parseLocale(undefined, null)).toBe("nb");
+  it("NFR-7: English only from the cookie; without a valid one, Norwegian", () => {
+    expect(parseLocale("en")).toBe("en");
+    expect(parseLocale("nb")).toBe("nb");
+    expect(parseLocale(undefined)).toBe("nb");
+    expect(parseLocale("fr")).toBe("nb");
+    expect(parseLocale("")).toBe("nb");
   });
 
   it("NFR-7: a service's Norwegian message is shown in the viewer's locale, and unknown text passes through", () => {

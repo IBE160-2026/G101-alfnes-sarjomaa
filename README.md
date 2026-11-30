@@ -204,8 +204,8 @@ lages, avgjør hvilken utgave spillet får, og spillet beholder den.
 Hele appen finnes på norsk (standard) og engelsk. Knappen «English» øverst på sidene (unntatt TV-visningen) bytter
 språk, og på en engelsk side heter den «Norsk». Valget huskes på enheten i en informasjonskapsel
 (`locale`), så verten, deltakerne og TV-en kan ha hvert sitt språk; TV-siden følger vertens valg
-fordi den åpnes i vertens nettleser. Uten et valg får en nettleser med engelsk som første språk
-engelsk. Alt appen selv skriver er oversatt, også feilmeldinger, sidetitler og det skjermlesere
+fordi den åpnes i vertens nettleser. Uten et valg er appen alltid på norsk, uansett hvilket språk
+nettleseren ber om. Alt appen selv skriver er oversatt, også feilmeldinger, sidetitler og det skjermlesere
 leser opp, mens det verten skriver og svarene oversettes aldri. Gruppering og dommeren er de
 samme på begge språk.
 

@@ -43,9 +43,7 @@ export default defineConfig({
   // No retries: a retry would reuse the server and DB dir, so the first smoke test cannot pass twice.
   retries: 0,
   reporter: "list",
-  // A Norwegian browser, as the users': without a locale cookie the app follows Accept-Language,
-  // and Chromium's default (en-US) would turn every page English (Epic 10).
-  use: { baseURL, locale: "nb-NO", trace: "retain-on-failure" },
+  use: { baseURL, trace: "retain-on-failure" },
   // The smoke spec asserts the DB is still unopened, so it runs before any spec that registers a Host.
   projects: [
     {

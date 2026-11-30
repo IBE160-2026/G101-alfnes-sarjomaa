@@ -18,6 +18,7 @@ Ferdigskrevne beskrivelser for PR-ene, én per branch. Mergerekkefølge (branche
 14. `epic-8-tilbakemeldinger`
 15. `epic-9-landingsside`
 16. `epic-10-to-sprak` (story 9.2 og epic 10)
+17. `epic-10-norsk-standard` (norsk er alltid standardspråket)
 
 Hver tekst oppsummerer storiene, reviewene av hele epicen (`bmad-code-review`, `ponytail-review`,
 `impeccable`) og hva som ble rettet, slik CLAUDE.md krever.
