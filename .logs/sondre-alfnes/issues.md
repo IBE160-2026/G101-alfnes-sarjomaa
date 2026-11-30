@@ -21,19 +21,19 @@
 - [x] 2026-11-23 [epic-1-til-5](996-2026-11-23-01-03-30-epic-1-til-5.md): låser og VACUUM-skip bare testet på PGlite (story 7.3) (løst 2026-11-23: CI-jobben kjører integrasjonstestene mot Postgres)
 - [x] 2026-11-23 [epic-1-til-5](996-2026-11-23-01-03-30-epic-1-til-5.md): manuelle sjekker A2–A4, A10, T1 (erstattet 2026-11-24 av SM-1-punktet under)
 - [x] 2026-11-23 [epic-1-til-5](996-2026-11-23-01-03-30-epic-1-til-5.md): sjekk caveman-lisens upstream (løst 2026-11-23: godkjent av Sondre)
-- [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): SM-1: manuelle sjekker A1–A10, T1–T8, D1 og F1 på en annen maskin (`tests/manual/`)
-- [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): SM-3: anonymitetsrevisjonen
-- [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): P2: pilotrunden på ekte mobiler
-- [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): Vercel Cron: trykk «Run» én gang og sjekk at slettingen går gjennom
-- [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): Preview-miljøet i Vercel: legg inn DATABASE_URL på nytt
+- [x] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): SM-1: manuelle sjekker A1–A10, T1–T8, D1 og F1 på en annen maskin (`tests/manual/`) (løst 2026-11-30: alle besto, gjort av Sondre alene, F1 ikke på en annen persons maskin)
+- [x] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): SM-3: anonymitetsrevisjonen (løst 2026-11-30: bestått, Sondre spilte begge rollene)
+- [x] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): P2: pilotrunden på ekte mobiler (løst 2026-11-30: bestått, Sondre alene)
+- [x] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): Vercel Cron: trykk «Run» én gang og sjekk at slettingen går gjennom (løst 2026-11-30: P1 bestått; detaljene ble ikke notert)
+- [x] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): Preview-miljøet i Vercel: legg inn DATABASE_URL på nytt (løst 2026-11-30: P1 bestått; detaljene ble ikke notert)
 - [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): bestem om fokusringen på overskriften på storskjermen skal beholdes (impeccable N2, epic 6)
 - [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): refleksjonsrapporten
-- [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): ponytail-debt før frysen 1. des.
+- [x] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): ponytail-debt før frysen 1. des. (løst 2026-11-30: `ponytail-debt-2026-11-30.md`, 23 snarveier, alle med utløser)
 - [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): ponytail-audit og endelig zip før innleveringen 5. des.
-- [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): oppdater status-seksjonen i README ved frysen
+- [x] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): oppdater status-seksjonen i README ved frysen (løst 2026-11-30: README-status per 30. november)
 - [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): slett pilotdatabasen på Neon etter emnet
 - [x] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — story 8.7: kjør `npm run db:migrate` mot Neon (migrering 0016) og merge PR-en rett etter, når ingen svarer. Tilbakerulling må rettes framover (løst 2026-11-29: migrert og merget som PR #22)
-- [ ] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — `wiki/prosjekt/beslutninger.md` mangler oppføring for felles lenke (story 8.7)
+- [x] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — `wiki/prosjekt/beslutninger.md` mangler oppføring for felles lenke (story 8.7) (løst 2026-11-30: sju nye rader, fra story 8.7 til auto-merge-regelen)
 - [ ] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — diagrammet `deltakerflyt.png` viser bare personlige lenker
 - [ ] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — grensen på 50 svarsett er ikke testet i svarskjemaet (bmad 9, utsatt)
 - [ ] 2026-11-29 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — gjennomgangsverktøyene i story 8.10 (flytt hel gruppe, legg til svar, endre antall) er ikke røyktestet på piloten
@@ -42,3 +42,6 @@
 - [ ] 2026-11-29 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — forsiden mangler favicon, og impeccable N4 og N8 for story 9.1 er ikke gjort
 - [ ] 2026-11-30 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — velg standardspråk: nettleserens språk (nå) eller alltid norsk (én linje i `parseLocale`)
 - [ ] 2026-11-30 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — les over den engelske teksten i appen, særlig forsiden
+- [ ] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — Daniel har ikke bidratt; alle sjekker gjort av Sondre alene. Skal stå i refleksjonsrapporten
+- [ ] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — CLAUDE.md sier at et gruppemedlem merger hver epic-PR, som ikke stemmer med auto-merge-regelen fra 30. nov.
+- [ ] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — ny runde med manuelle sjekker før innleveringen 5. des., med enhet, maskin og tider notert
