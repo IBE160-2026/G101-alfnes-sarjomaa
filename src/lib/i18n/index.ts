@@ -12,15 +12,10 @@ export function isLocale(value: unknown): value is Locale {
   return value === "nb" || value === "en";
 }
 
-// The device's choice (the cookie) wins; without one, the browser's first language decides,
-// and English is the only other language there is.
-export function parseLocale(
-  cookie: string | undefined,
-  acceptLanguage: string | null | undefined,
-): Locale {
-  if (isLocale(cookie)) return cookie;
-  const first = acceptLanguage?.split(",")[0]?.trim().toLowerCase() ?? "";
-  return first.startsWith("en") ? "en" : "nb";
+// Norwegian unless the device has chosen English with the language switch (the cookie).
+// Accept-Language is ignored on purpose: the product owner chose Norwegian as the default (2026-11-30).
+export function parseLocale(cookie: string | undefined): Locale {
+  return isLocale(cookie) ? cookie : "nb";
 }
 
 // "{name}" in a message is replaced by vars.name.
