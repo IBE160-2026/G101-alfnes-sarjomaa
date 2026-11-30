@@ -321,6 +321,21 @@ found», noen advarsler om utdaterte pakker og 4 moderate funn fra `npm audit`. 
 `drizzle-kit`, som bare brukes i utvikling (`npm audit --omit=dev` gir 0). Ikke kjør
 `npm audit fix --force`: den nedgraderer `drizzle-kit` og ødelegger `db:generate`.
 
+### Med Docker
+
+Har du Docker Desktop, men ikke Node, kjører samme demo i en container, også uten nøkkel:
+
+```bash
+docker build -t toppsvar .
+docker run --rm -p 3000:3000 toppsvar
+```
+
+Åpne <http://localhost:3000/logg-inn> og logg inn som over. Første bygg tar rundt ett minutt.
+Er port 3000 opptatt, bruk samme port begge steder: `docker run --rm -e PORT=4000 -p 4000:4000 toppsvar`.
+Dataene ligger i containeren og forsvinner når den stoppes. Demoen bruker alltid de lagrede
+avgjørelsene. Vil du ha live gruppering, start appen tom med nøkkelen i stedet:
+`docker run --rm -p 3000:3000 -e OPENROUTER_API_KEY=<nøkkel> toppsvar npm run dev`.
+
 **Appen kjører uten noen nøkkel.** Variablene står i [`.env.example`](.env.example). Kopier den
 til `.env.local` for å endre noe.
 

@@ -1,0 +1,16 @@
+node_modules
+.next
+.data
+.env*
+!.env.example
+.git
+.claude/worktrees
+.idea
+.vercel
+.hallmark
+test-results
+playwright-report
+coverage
+*.zip
+*.log
+.DS_Store
