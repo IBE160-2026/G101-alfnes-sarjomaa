@@ -19,8 +19,8 @@ Pilot: <https://toppsvar.vercel.app>. Lokalt trengs verken nøkkel eller konto, 
 
 ## Slik ser det ut
 
-Et oppdiktet spill, «Hyttetur 2026». Alle bildene er tatt lokalt uten nøkkel, i demomodus der
-dommeren bruker lagrede avgjørelser. Sju svarsett kom inn: tre fra telefoner som delte én felles
+Et oppdiktet spill, «Hyttetur 2026». Alle bildene er tatt lokalt i demomodus, og alle svarene
+har lagrede avgjørelser, så grupperingen kommer fra `data/rulings/` uten noe live kall. Sju svarsett kom inn: tre fra telefoner som delte én felles
 lenke, og fire via personlige lenker. Bildene tas på nytt med `scripts/skjermbilder.mjs`.
 
 **Gjennomgangen.** Verten slår sammen, flytter, gir nytt navn og forkaster grupper. Verten kan
@@ -331,11 +331,18 @@ til `.env.local` for å endre noe.
 
 </details>
 
-**Uten nøkkel** bruker dommeren lagrede avgjørelser i `data/rulings/`. I egne spill blir hvert
-ulike svar en egen gruppe (`NO_KEY`), og verten slår sammen for hånd.
+**Uten nøkkel** bruker dommeren lagrede avgjørelser i `data/rulings/`. Svar som en lagret
+avgjørelse for samme spørsmål dekker, får sine lagrede grupper, og hvert av de andre svarene blir
+en egen gruppe. Dekkes ingen svar, blir hvert ulike svar en egen gruppe (`NO_KEY`), og verten slår
+sammen for hånd. `npm run demo` bruker alltid de lagrede avgjørelsene, også når `.env` har en
+nøkkel.
 
-**Med nøkkel** (`OPENROUTER_API_KEY` i `.env` eller `.env.local`) grupperer dommeren live
+**Med nøkkel** (`OPENROUTER_API_KEY` i `.env` eller `.env.local`) grupperer dommeren live under
+`npm run dev` og `npm start`
 ([målinger](.docs/planning-artifacts/architecture/architecture-Toppsvar-2026-11-21/delivery-notes.md)).
+Bare et spørsmål med nøyaktig de samme svarene som en lagret avgjørelse hentes derfra. Feiler
+kallet, for eksempel uten nett eller med en ugyldig nøkkel, faller spørsmålet tilbake til én
+gruppe per svar med årsaken `ERROR`.
 En nøkkel eksportert i skallet vinner over `.env` i nøkkelskriptene (Nodes `--env-file`
 overstyrer ikke), så sjekk `echo $OPENROUTER_API_KEY` først.
 
