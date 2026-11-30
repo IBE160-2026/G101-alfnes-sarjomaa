@@ -38,9 +38,9 @@
 - [ ] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — grensen på 50 svarsett er ikke testet i svarskjemaet (bmad 9, utsatt)
 - [ ] 2026-11-29 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — gjennomgangsverktøyene i story 8.10 (flytt hel gruppe, legg til svar, endre antall) er ikke røyktestet på piloten
 - [ ] 2026-11-29 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — brett låst på piloten før migrering 0018 kan bare spilles med antall, ikke prosent
-- [ ] 2026-11-29 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — bestem «Festspillet» eller «selskapsspill» på forsiden og i README
+- [x] 2026-11-29 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — bestem «Festspillet» eller «selskapsspill» på forsiden og i README (løst 2026-11-30: norsk alltid, PR #26; «festspill» beholdes)
 - [ ] 2026-11-29 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — forsiden mangler favicon, og impeccable N4 og N8 for story 9.1 er ikke gjort
-- [ ] 2026-11-30 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — velg standardspråk: nettleserens språk (nå) eller alltid norsk (én linje i `parseLocale`)
+- [x] 2026-11-30 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — velg standardspråk: nettleserens språk (nå) eller alltid norsk (én linje i `parseLocale`) (løst 2026-11-30: norsk alltid, PR #26; «festspill» beholdes)
 - [ ] 2026-11-30 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — les over den engelske teksten i appen, særlig forsiden
 - [ ] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — Daniel har ikke bidratt; alle sjekker gjort av Sondre alene. Skal stå i refleksjonsrapporten
 - [x] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — CLAUDE.md sier at et gruppemedlem merger hver epic-PR, som ikke stemmer med auto-merge-regelen fra 30. nov. (løst 2026-11-30)
