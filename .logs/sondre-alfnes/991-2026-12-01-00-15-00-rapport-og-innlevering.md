@@ -20,3 +20,8 @@ Bli ferdig med alt før innleveringen samme kveld: frys trinn 1, sjekk Canvas, l
 ## Åpne punkter
 - Sondre laster opp zip-fila og rapporten i Canvas når innleveringen er åpen, med frist 5. des.
 - Etter emnet: slett pilotdatabasen i Neon.
+
+## Tillegg kl. 01:00
+- Ponytail-audit av sluttversjonen (`ponytail-audit-2026-12-01.md`) fant ingen kodefeil og ingenting som måtte rettes før innleveringen. To dokumentlinjer er rettet (`4004dc8`).
+- Sondre leste rapporten og ba om to rettinger. «Autopilot» om PRD-en stemte ikke helt, og et råsitat fra pilottestingen skulle bort. Begge er gjort (`efb9c54`). Sondre godkjente rapporten.
+- Zip-fila og Canvas-utgaven i `~/Desktop/G101-innlevering/` er bygget fra siste commit.
