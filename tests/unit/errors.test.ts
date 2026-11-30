@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { DomainError, MESSAGES, toFailure, validate } from "@/lib/errors";
+import { en, nb } from "@/lib/i18n/messages";
 
 describe("errors", () => {
   it("FR-1, AD-4: NOT_FOUND and WRONG_STATE have their exact bokmål messages", () => {
@@ -31,6 +32,7 @@ describe("errors", () => {
     expect(
       toFailure(
         new DomainError("EMAIL_TAKEN", { email: MESSAGES.EMAIL_TAKEN }),
+        "nb",
       ),
     ).toEqual({
       ok: false,
@@ -40,15 +42,29 @@ describe("errors", () => {
         email: "Det finnes allerede en konto med denne e-posten.",
       },
     });
-    expect(toFailure(new DomainError("INVALID_CREDENTIALS"))).toEqual({
+    expect(toFailure(new DomainError("INVALID_CREDENTIALS"), "nb")).toEqual({
       ok: false,
       code: "INVALID_CREDENTIALS",
       message: "Feil e-post eller passord.",
     });
   });
 
+  it("NFR-7 (Story 10.1): toFailure gives the message and every field error in English for an English viewer", () => {
+    expect(
+      toFailure(
+        new DomainError("INVALID_INPUT", { title: nb["games.titleLength"] }),
+        "en",
+      ),
+    ).toEqual({
+      ok: false,
+      code: "INVALID_INPUT",
+      message: en["error.INVALID_INPUT"],
+      fieldErrors: { title: en["games.titleLength"] },
+    });
+  });
+
   it("FR-11: any other error becomes INTERNAL without its original message", () => {
-    const failure = toFailure(new Error("secret@example.test hemmelig"));
+    const failure = toFailure(new Error("secret@example.test hemmelig"), "nb");
     expect(failure).toEqual({
       ok: false,
       code: "INTERNAL",
@@ -63,7 +79,7 @@ describe("errors", () => {
     try {
       validate(schema, { a: "" });
     } catch (error) {
-      expect(toFailure(error)).toMatchObject({
+      expect(toFailure(error, "nb")).toMatchObject({
         code: "INVALID_INPUT",
         fieldErrors: { a: "kort" },
       });

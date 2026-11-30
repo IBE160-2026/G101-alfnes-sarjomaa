@@ -6,10 +6,10 @@ import { useEffect, useState, useTransition } from "react";
 import { markReviewed } from "@/app/spill/[id]/actions";
 import { Button } from "@/components/Button";
 import { Notice } from "@/components/Notice";
+import { useT } from "@/components/LocaleProvider";
 import { FailureNotice } from "@/components/ReviewGroups";
 import { focusHeading } from "@/components/RouteFocus";
 import { callAction } from "@/components/useFormAction";
-import { MESSAGES } from "@/lib/errors";
 
 type Failure = { questionId: string; kind: "empty" | "locked" | "retry" };
 
@@ -34,6 +34,7 @@ export function MarkReviewed({
   // The Question has a Group on the Board; the refusal goes once one is back.
   hasBoard: boolean;
 }) {
+  const t = useT();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [failure, setFailure] = useState<Failure>();
@@ -58,10 +59,11 @@ export function MarkReviewed({
           if (next === null) router.refresh();
           else router.push(`/spill/${gameId}/gjennomgang?q=${next}`);
           setDone(
-            `Spørsmål ${position} er gjennomgått.` +
-              (next === null
-                ? " Alle spørsmålene er gjennomgått."
-                : ` Viser spørsmål ${next}.`),
+            `${t("review.markedDone", { n: position })} ${
+              next === null
+                ? t("review.allReviewed")
+                : t("review.showingQuestion", { n: next })
+            }`,
           );
         } else if (result?.code === "NOT_FOUND") router.refresh();
         else
@@ -87,14 +89,14 @@ export function MarkReviewed({
       {reviewed ? (
         <div className="flex shrink-0 items-center gap-4">
           <span className="font-semibold text-success">
-            <span aria-hidden="true">✓</span> Gjennomgått
+            <span aria-hidden="true">✓</span> {t("review.reviewed")}
           </span>
           {nextHref && (
             <Link
               href={nextHref}
               className="inline-flex min-h-11 items-center justify-center rounded-md border border-line-strong bg-surface px-4 text-primary hover:bg-surface-sunken"
             >
-              Neste spørsmål
+              {t("review.nextQuestion")}
             </Link>
           )}
         </div>
@@ -103,14 +105,14 @@ export function MarkReviewed({
           type="button"
           variant="primary"
           pending={pending}
-          pendingLabel={"Markerer\u00a0…"}
+          pendingLabel={t("review.marking")}
           onClick={mark}
         >
-          Marker som gjennomgått
+          {t("review.markReviewed")}
         </Button>
       )}
       {shown === "empty" && (
-        <Notice tone="danger">{MESSAGES.NO_GROUPS_ON_BOARD}</Notice>
+        <Notice tone="danger">{t("error.NO_GROUPS_ON_BOARD")}</Notice>
       )}
       {(shown === "locked" || shown === "retry") && (
         <FailureNotice failure={shown} gameId={gameId} />

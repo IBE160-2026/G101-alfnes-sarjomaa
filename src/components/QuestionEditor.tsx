@@ -15,8 +15,9 @@ import {
   saveQuestion,
 } from "@/app/spill/[id]/actions";
 import { Button } from "@/components/Button";
+import { useT } from "@/components/LocaleProvider";
 import { callAction } from "@/components/useFormAction";
-import { MESSAGES, type ActionResult, type Failure } from "@/lib/errors";
+import type { ActionResult, Failure } from "@/lib/errors";
 import {
   QUESTION_COUNTER_FROM,
   QUESTION_TEXT_MAX,
@@ -31,10 +32,6 @@ type Status = {
   retry?: boolean;
 } | null;
 
-const EMPTY =
-  "Ingen spørsmål ennå. Skriv det første, gjerne om noen dere kjenner, for eksempel «Hva gjør Jonas når han har forsovet seg?»";
-const FAILED = "Fikk ikke lagret. Prøv igjen.";
-
 // Rows follow the `questions` prop (server truth after every revalidatePath), plus the
 // draft rows the server does not have yet, at the end.
 export function QuestionEditor({
@@ -44,6 +41,7 @@ export function QuestionEditor({
   gameId: string;
   questions: Question[];
 }) {
+  const t = useT();
   const rootRef = useRef<HTMLDivElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
   const [drafts, setDrafts] = useState<string[]>([]);
@@ -116,7 +114,9 @@ export function QuestionEditor({
 
   return (
     <div ref={rootRef}>
-      {savedCount === 0 && <p className="mt-2">{EMPTY}</p>}
+      {savedCount === 0 && (
+        <p className="mt-2">{t("collect.questionsEmpty")}</p>
+      )}
       {rows.length > 0 && (
         <ol className="mt-4 flex flex-col gap-6">
           {rows.map((row, index) => (
@@ -141,7 +141,7 @@ export function QuestionEditor({
       )}
       <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
         {savedCount >= QUESTIONS_MAX ? (
-          <p>{MESSAGES.QUESTION_CAP_REACHED}</p>
+          <p>{t("error.QUESTION_CAP_REACHED")}</p>
         ) : (
           <>
             <Button
@@ -150,10 +150,13 @@ export function QuestionEditor({
               variant="secondary"
               onClick={add}
             >
-              Legg til spørsmål
+              {t("collect.addQuestion")}
             </Button>
             <p className="text-body-sm text-ink-muted">
-              {savedCount} av {QUESTIONS_MAX} spørsmål
+              {t("collect.questionsCount", {
+                n: savedCount,
+                max: QUESTIONS_MAX,
+              })}
             </p>
           </>
         )}
@@ -185,6 +188,7 @@ function QuestionRow({
   onRemoved: () => void;
   onDropDraft: () => void;
 }) {
+  const t = useT();
   const router = useRouter();
   const fieldId = useId();
   const errorId = `${fieldId}-error`;
@@ -199,7 +203,7 @@ function QuestionRow({
   // A draft deleted while its save is in flight; a save that lands is then removed again.
   const dropped = useRef(false);
 
-  // `retry`: a save that failed for the network or the server gets a "Prøv igjen" control.
+  // `retry`: a save that failed for the network or the server gets a "Try again" control.
   function showFailure(result: Failure | null, retry = false) {
     if (
       result?.code === "WRONG_STATE" ||
@@ -210,7 +214,7 @@ function QuestionRow({
     const failed = !result || result.code === "INTERNAL";
     setStatus({
       tone: "danger",
-      text: failed ? FAILED : result.message,
+      text: failed ? t("collect.saveFailed") : result.message,
       retry: retry && failed,
     });
   }
@@ -238,7 +242,7 @@ function QuestionRow({
       if (result?.ok) {
         lastSaved.current = sent;
         setError(undefined);
-        setStatus({ tone: "success", text: "Lagret" });
+        setStatus({ tone: "success", text: t("collect.saved") });
       } else if (result?.fieldErrors?.text) {
         setError(result.fieldErrors.text);
         setStatus(null);
@@ -259,13 +263,15 @@ function QuestionRow({
   }
 
   const length = text.trim().length;
-  const count = `${length} av ${QUESTION_TEXT_MAX} tegn`;
-  const suffix = <span className="sr-only"> spørsmål {number}</span>;
+  const count = t("collect.charCount", { n: length, max: QUESTION_TEXT_MAX });
+  const suffix = (
+    <span className="sr-only"> {t("collect.questionRef", { n: number })}</span>
+  );
 
   return (
     <li data-id={id}>
       <label htmlFor={fieldId} className="block text-label">
-        Spørsmål {number}
+        {t("collect.questionLabel", { n: number })}
       </label>
       <textarea
         id={fieldId}
@@ -305,7 +311,8 @@ function QuestionRow({
               save();
             }}
           >
-            Prøv igjen{suffix}
+            {t("common.retry")}
+            {suffix}
           </Button>
         )}
         {length >= QUESTION_COUNTER_FROM && (
@@ -328,7 +335,7 @@ function QuestionRow({
       >
         {error && (
           <>
-            <span className="sr-only">Feil: </span>
+            <span className="sr-only">{t("collect.errorPrefix")} </span>
             {error}
           </>
         )}
@@ -347,7 +354,8 @@ function QuestionRow({
               )
             }
           >
-            Flytt opp{suffix}
+            {t("collect.moveUp")}
+            {suffix}
           </Button>
         )}
         {canMoveDown && (
@@ -364,7 +372,8 @@ function QuestionRow({
               )
             }
           >
-            Flytt ned{suffix}
+            {t("collect.moveDown")}
+            {suffix}
           </Button>
         )}
         <Button
@@ -381,7 +390,8 @@ function QuestionRow({
             onDropDraft();
           }}
         >
-          Slett{suffix}
+          {t("collect.delete")}
+          {suffix}
         </Button>
       </div>
     </li>

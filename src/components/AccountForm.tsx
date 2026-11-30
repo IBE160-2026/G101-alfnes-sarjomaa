@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/Button";
+import { useT } from "@/components/LocaleProvider";
 import { Notice } from "@/components/Notice";
 import { TextField } from "@/components/TextField";
 import { useFormAction } from "@/components/useFormAction";
@@ -10,22 +11,22 @@ import type { Failure } from "@/lib/errors";
 
 const COPY = {
   register: {
-    button: "Opprett konto",
-    pending: "Oppretter konto\u00a0…",
+    button: "auth.register",
+    pending: "auth.registerPending",
     password: "new-password",
     other: {
-      text: "Har du allerede konto?",
-      link: "Logg inn",
+      text: "auth.haveAccount",
+      link: "auth.logIn",
       href: "/logg-inn",
     },
   },
   login: {
-    button: "Logg inn",
-    pending: "Logger inn\u00a0…",
+    button: "auth.logIn",
+    pending: "auth.logInPending",
     password: "current-password",
     other: {
-      text: "Har du ikke konto?",
-      link: "Opprett konto",
+      text: "auth.noAccount",
+      link: "auth.register",
       href: "/registrer",
     },
   },
@@ -45,6 +46,7 @@ export function AccountForm({
   // Passed by the server page only in Demo mode, so the login never ships otherwise.
   demo?: { email: string; password: string };
 }) {
+  const t = useT();
   const copy = COPY[mode];
   const askForCode = mode === "register" && askCode;
   // Controlled, so the email survives the form reset after a failed submit.
@@ -80,9 +82,9 @@ export function AccountForm({
       {demo && (
         <Notice tone="info" live={false} className="mt-6">
           <p>
-            <strong>Demomodus:</strong> logg inn som{" "}
+            <strong>{t("common.demoLabel")}</strong> {t("auth.demoLogInAs")}{" "}
             <code className="font-mono whitespace-nowrap">{demo.email}</code>{" "}
-            med passordet{" "}
+            {t("auth.demoWithPassword")}{" "}
             <code className="font-mono whitespace-nowrap">{demo.password}</code>
             .
           </p>
@@ -92,7 +94,7 @@ export function AccountForm({
             onClick={fillDemo}
             className="mt-3"
           >
-            Fyll inn demobrukeren
+            {t("auth.fillDemo")}
           </Button>
         </Notice>
       )}
@@ -104,7 +106,7 @@ export function AccountForm({
       <form ref={formRef} action={submit} noValidate className="mt-6">
         <TextField
           name="email"
-          label="E-post"
+          label={t("auth.email")}
           type="email"
           autoComplete="email"
           aria-required
@@ -114,18 +116,18 @@ export function AccountForm({
         />
         <TextField
           name="password"
-          label="Passord"
+          label={t("auth.password")}
           type="password"
           autoComplete={copy.password}
           aria-required
-          helper={mode === "register" ? "Minst 10 tegn." : undefined}
+          helper={mode === "register" ? t("auth.passwordHelper") : undefined}
           error={fieldErrors.password}
           className="mt-5"
         />
         {askForCode && (
           <TextField
             name="registrationCode"
-            label="Registreringskode"
+            label={t("auth.registrationCode")}
             type="text"
             autoComplete="off"
             aria-required
@@ -137,16 +139,16 @@ export function AccountForm({
           type="submit"
           variant="primary"
           pending={pending}
-          pendingLabel={copy.pending}
+          pendingLabel={t(copy.pending)}
           className="mt-8"
         >
-          {copy.button}
+          {t(copy.button)}
         </Button>
       </form>
       <p className="mt-6">
-        {copy.other.text}{" "}
+        {t(copy.other.text)}{" "}
         <Link href={copy.other.href} className={link}>
-          {copy.other.link}
+          {t(copy.other.link)}
         </Link>
       </p>
     </>

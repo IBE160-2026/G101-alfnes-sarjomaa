@@ -108,13 +108,13 @@ test("FR-2, UX-DR5: Games are listed newest first with title link, Utkast and th
 }) => {
   await registerHost(page);
   // Before and after creating, so a run across midnight in Oslo still passes.
-  const before = formatDate(new Date());
+  const before = formatDate(new Date(), "nb");
   const first = await createGame(page, "Julebord");
   const second = await createGame(page, "Hyttetur 2026");
   await page.goto("/spill");
   const rows = page.locator("main ul > li");
   await expect(rows).toHaveCount(2);
-  const dates = [before, formatDate(new Date())];
+  const dates = [before, formatDate(new Date(), "nb")];
   for (const [i, [title, href]] of [
     ["Hyttetur 2026", second],
     ["Julebord", first],

@@ -8,9 +8,11 @@ import { MarkReviewed } from "@/components/MarkReviewed";
 import { Notice } from "@/components/Notice";
 import { ReviewGroups } from "@/components/ReviewGroups";
 import { DomainError } from "@/lib/errors";
+import { makeT } from "@/lib/i18n";
 import { fallbackNotice } from "@/lib/review";
 import * as auth from "@/server/auth";
 import { env } from "@/server/env";
+import { getLocale, getT } from "@/server/locale";
 import * as review from "@/server/review";
 
 const codeOf = (error: unknown) =>
@@ -29,12 +31,13 @@ export async function generateMetadata({
   searchParams,
 }: PageProps<"/spill/[id]/gjennomgang">): Promise<Metadata> {
   const { id } = await params;
+  const t = await getT();
   try {
     const { title } = await loadReview(id, (await searchParams).q);
-    return { title: `Gjennomgang – ${title}` };
+    return { title: t("review.pageTitle", { title }) };
   } catch (error) {
     const code = codeOf(error);
-    if (code === "NOT_FOUND") return { title: "Vi finner ikke dette spillet" };
+    if (code === "NOT_FOUND") return { title: t("review.notFoundTitle") };
     if (code === "WRONG_STATE") return {};
     throw error;
   }
@@ -45,6 +48,8 @@ export default async function ReviewPage({
   searchParams,
 }: PageProps<"/spill/[id]/gjennomgang">) {
   const { id } = await params;
+  const locale = await getLocale();
+  const t = makeT(locale);
   let data;
   try {
     data = await loadReview(id, (await searchParams).q);
@@ -59,20 +64,20 @@ export default async function ReviewPage({
   const remaining = questions.filter((q) => !q.reviewed).length;
   const question = questions.find((q) => q.position === current.position)!;
   const next = questions.find((q) => q.position === current.position + 1);
-  const notice = fallbackNotice(questions, env.DEMO_MODE);
+  const notice = fallbackNotice(questions, env.DEMO_MODE, locale);
   const href = (position: number) => `/spill/${id}/gjennomgang?q=${position}`;
 
   return (
     // data-wide lets HostChrome drop its 800 px column for the 1280 px host width.
     <div data-wide="">
-      <nav aria-label="Brødsmulesti">
+      <nav aria-label={t("review.breadcrumb")}>
         <ol className="flex flex-wrap items-center gap-x-2 text-body-sm">
           <li>
             <Link
               href="/spill"
               className="inline-flex min-h-11 items-center text-primary underline"
             >
-              Mine spill
+              {t("common.myGames")}
             </Link>
           </li>
           <li className="flex min-w-0 items-center gap-2">
@@ -90,11 +95,11 @@ export default async function ReviewPage({
             <span aria-hidden="true" className="text-ink-muted">
               ›
             </span>
-            <span aria-current="page">Gjennomgang</span>
+            <span aria-current="page">{t("review.heading")}</span>
           </li>
         </ol>
       </nav>
-      <h1 className="sr-only">Gjennomgang</h1>
+      <h1 className="sr-only">{t("review.heading")}</h1>
 
       {notice && (
         <Notice tone="warning" live={false} className="mt-4">
@@ -102,16 +107,15 @@ export default async function ReviewPage({
         </Notice>
       )}
       <Notice tone="info" live={false} className="mt-4 md:hidden">
-        Gjennomgangen er laget for større skjerm. Den virker her, men blir
-        trang.
+        {t("review.smallScreen")}
       </Notice>
 
       <div className="mt-6 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[288px_minmax(0,1fr)]">
         {/* The lock sits after the nav, never inside a navigation landmark. */}
         <div className="hidden rounded-md border border-line bg-surface p-4 lg:block">
-          <nav aria-label="Spørsmål">
+          <nav aria-label={t("review.questions")}>
             <h2 className="text-label">
-              {total - remaining} av {total} gjennomgått
+              {t("review.progress", { done: total - remaining, total })}
             </h2>
             <ol className="mt-3 flex flex-col gap-1">
               {questions.map((q) => (
@@ -131,13 +135,19 @@ export default async function ReviewPage({
                     {q.reviewed ? (
                       <span className="block font-semibold text-success">
                         {" "}
-                        <span aria-hidden="true">✓</span> Gjennomgått
+                        <span aria-hidden="true">✓</span> {t("review.reviewed")}
                       </span>
                     ) : (
-                      <span className="sr-only"> Ikke gjennomgått</span>
+                      <span className="sr-only">
+                        {" "}
+                        {t("review.notReviewed")}
+                      </span>
                     )}
                     {q.fallbackReason && (
-                      <span className="block text-ink-muted"> Manuell</span>
+                      <span className="block text-ink-muted">
+                        {" "}
+                        {t("review.manual")}
+                      </span>
                     )}
                   </Link>
                 </li>
@@ -157,7 +167,7 @@ export default async function ReviewPage({
         >
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <label htmlFor="sporsmal-velger" className="text-label">
-              Spørsmål
+              {t("review.questions")}
             </label>
             <select
               id="sporsmal-velger"
@@ -167,14 +177,13 @@ export default async function ReviewPage({
             >
               {questions.map((q) => (
                 <option key={q.id} value={q.position}>
-                  Spørsmål {q.position} av {total} –{" "}
-                  {q.reviewed ? "Gjennomgått" : "Ikke gjennomgått"}
+                  {`${t("review.questionOf", { n: q.position, total })} – ${t(q.reviewed ? "review.reviewed" : "review.notReviewed")}`}
                 </option>
               ))}
             </select>
           </div>
           <Button type="submit" variant="secondary">
-            Vis
+            {t("review.show")}
           </Button>
         </form>
 
@@ -185,7 +194,7 @@ export default async function ReviewPage({
               className="min-w-0 text-heading break-words"
             >
               <span className="block font-sans text-label">
-                Spørsmål {current.position} av {total}
+                {t("review.questionOf", { n: current.position, total })}
               </span>{" "}
               {question.text}
             </h2>

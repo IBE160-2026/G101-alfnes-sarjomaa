@@ -5,17 +5,19 @@ import { openInviteLink } from "@/app/svar/[gameId]/actions";
 import { AnswerForm } from "@/components/AnswerForm";
 import { Button } from "@/components/Button";
 import { LinkStatus } from "@/components/LinkStatus";
+import { useT } from "@/components/LocaleProvider";
 import { Notice } from "@/components/Notice";
 import { focusHeading } from "@/components/RouteFocus";
 import { useDocumentTitle } from "@/components/useDocumentTitle";
-import { callAction, NETWORK } from "@/components/useFormAction";
+import { callAction } from "@/components/useFormAction";
+import type { MessageKey } from "@/lib/i18n";
 import { readLinkStore } from "@/lib/invite-link";
 
 type Question = { id: string; text: string };
 type View =
   | { kind: "loading" }
   | { kind: "closed" | "unknown" }
-  | { kind: "failed"; message: string }
+  | { kind: "failed"; message: MessageKey }
   | {
       kind: "open";
       token: string;
@@ -32,14 +34,16 @@ async function fetchView(gameId: string): Promise<View> {
   const result = await callAction(() =>
     openInviteLink(gameId, token, readLinkStore(gameId, token)?.editSecret),
   );
-  if (!result) return { kind: "failed", message: NETWORK };
+  if (!result) return { kind: "failed", message: "common.network" };
   if (result.ok) return { kind: "open", token, ...result.data };
   if (result.code === "LINK_UNKNOWN") return { kind: "unknown" };
   if (result.code === "COLLECTION_CLOSED") return { kind: "closed" };
-  return { kind: "failed", message: result.message };
+  // A key, not the server's text, so the message follows a language switch.
+  return { kind: "failed", message: `error.${result.code}` };
 }
 
 export function InviteLinkView({ gameId }: { gameId: string }) {
+  const t = useT();
   const [view, setView] = useState<View>({ kind: "loading" });
   const load = useCallback(() => fetchView(gameId).then(setView), [gameId]);
   const refocus = useRef(false);
@@ -56,7 +60,7 @@ export function InviteLinkView({ gameId }: { gameId: string }) {
     return () => window.removeEventListener("hashchange", reload);
   }, []);
 
-  // "Prøv igjen" and a submit that finds the link gone unmount themselves, so focus goes
+  // "Try again" and a submit that finds the link gone unmount themselves, so focus goes
   // to what replaced them once the view settles.
   useEffect(() => {
     if (!refocus.current || view.kind === "loading") return;
@@ -69,7 +73,7 @@ export function InviteLinkView({ gameId }: { gameId: string }) {
     view.kind === "open"
       ? `${view.title} – Toppsvar`
       : view.kind === "failed"
-        ? "Noe gikk galt – Toppsvar"
+        ? `${t("common.serverErrorTitle")} – Toppsvar`
         : null,
   );
 
@@ -77,7 +81,7 @@ export function InviteLinkView({ gameId }: { gameId: string }) {
     case "loading":
       return (
         <p role="status" className="animate-appear">
-          Henter spørsmålene …
+          {t("answer.loading")}
         </p>
       );
     case "closed":
@@ -86,7 +90,7 @@ export function InviteLinkView({ gameId }: { gameId: string }) {
     case "failed":
       return (
         <>
-          <Notice tone="danger">{view.message}</Notice>
+          <Notice tone="danger">{t(view.message)}</Notice>
           <Button
             type="button"
             variant="secondary"
@@ -98,7 +102,7 @@ export function InviteLinkView({ gameId }: { gameId: string }) {
               void load();
             }}
           >
-            Prøv igjen
+            {t("common.retry")}
           </Button>
         </>
       );

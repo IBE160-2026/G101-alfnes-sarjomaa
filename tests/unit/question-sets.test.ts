@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BOARD_SIZE, LABEL_MAX, QUESTION_TEXT_MAX } from "@/lib/limits";
-import { QUESTION_SETS } from "@/lib/question-sets";
+import {
+  QUESTION_SETS,
+  QUESTION_SETS_BY_LOCALE,
+  setLocaleOf,
+} from "@/lib/question-sets";
+// eslint-disable-next-line no-restricted-imports -- data/ sits outside src, so @/ cannot reach it.
+import en from "../../data/question-sets/protoqa-en.json" with { type: "json" };
 
 type Row = {
   metadata: { id: string };
@@ -49,17 +55,49 @@ describe("the ProtoQA Question sets", () => {
     }
   });
 
-  it("FR-33, NFR-7: every Question text and label is trimmed and within the app's limits, and no label repeats on a Board", () => {
-    for (const q of questions) {
-      expect(q.text).toBe(q.text.trim());
-      expect(q.text.length).toBeGreaterThan(0);
-      expect(q.text.length).toBeLessThanOrEqual(QUESTION_TEXT_MAX);
-      for (const { label } of q.groups) {
-        expect(label).toBe(label.trim());
-        expect(label.length).toBeGreaterThan(0);
-        expect(label.length, label).toBeLessThanOrEqual(LABEL_MAX);
+  it.each(["nb", "en"] as const)(
+    "FR-33, NFR-7: every %s set name, Question text and label is trimmed and within the app's limits, and no label repeats on a Board",
+    (locale) => {
+      for (const set of QUESTION_SETS_BY_LOCALE[locale]) {
+        expect(set.name.trim()).toBe(set.name);
+        expect(set.name.length).toBeGreaterThan(0);
+        for (const q of set.questions) {
+          expect(q.text).toBe(q.text.trim());
+          expect(q.text.length).toBeGreaterThan(0);
+          expect(q.text.length).toBeLessThanOrEqual(QUESTION_TEXT_MAX);
+          for (const { label } of q.groups) {
+            expect(label).toBe(label.trim());
+            expect(label.length).toBeGreaterThan(0);
+            expect(label.length, label).toBeLessThanOrEqual(LABEL_MAX);
+          }
+          expect(new Set(q.groups.map((g) => g.label)).size).toBe(
+            q.groups.length,
+          );
+        }
       }
-      expect(new Set(q.groups.map((g) => g.label)).size).toBe(q.groups.length);
-    }
-  });
+    },
+  );
+});
+
+it("Story 10.1: the English file has exactly the Norwegian sets, Questions and clusters", () => {
+  expect(Object.keys(en.sets).sort()).toEqual(
+    QUESTION_SETS.map((s) => s.id).sort(),
+  );
+  expect(
+    Object.entries(en.questions)
+      .map(([id, q]) => [id, Object.keys(q.groups).sort()])
+      .sort(),
+  ).toEqual(
+    questions
+      .map((q) => [q.sourceId, q.groups.map((g) => g.cluster).sort()])
+      .sort(),
+  );
+});
+
+it("FR-33, NFR-7 (Story 10.1): a set Game's language is read from its Question text", () => {
+  const id = QUESTION_SETS[0].id;
+  expect(setLocaleOf(id, QUESTION_SETS[0].questions[2].text)).toBe("nb");
+  expect(setLocaleOf(id, QUESTION_SETS_BY_LOCALE.en[0].questions[2].text)).toBe(
+    "en",
+  );
 });

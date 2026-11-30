@@ -22,7 +22,11 @@ export const cookieJar = {
   }),
 };
 
-export const nextHeaders = { cookies: async () => cookieJar };
+// No Accept-Language, so actions answer in the default locale, as the tests expect.
+export const nextHeaders = {
+  cookies: async () => cookieJar,
+  headers: async () => new Headers(),
+};
 
 export class RedirectError extends Error {
   constructor(readonly url: string) {

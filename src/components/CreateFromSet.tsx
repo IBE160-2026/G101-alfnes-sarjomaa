@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/Button";
+import { useT } from "@/components/LocaleProvider";
 import { Notice } from "@/components/Notice";
 import { useFormAction } from "@/components/useFormAction";
 import type { Failure } from "@/lib/errors";
@@ -16,6 +17,7 @@ export function CreateFromSet({
   id: string;
   name: string;
 }) {
+  const t = useT();
   const { state, submit, pending, formRef, noticeRef } = useFormAction(action);
   return (
     <form ref={formRef} action={submit} className="flex flex-col gap-3">
@@ -25,10 +27,11 @@ export function CreateFromSet({
         type="submit"
         variant="secondary"
         pending={pending}
-        pendingLabel={"Lager spill\u00a0…"}
+        pendingLabel={t("games.creating")}
         className="self-start"
       >
-        Lag spill<span className="sr-only"> med «{name}»</span>
+        {t("games.createButton")}
+        <span className="sr-only"> {t("games.createFromSet", { name })}</span>
       </Button>
       {state && (
         <Notice tone="danger" ref={noticeRef} tabIndex={-1}>

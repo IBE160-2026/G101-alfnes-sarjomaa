@@ -83,8 +83,11 @@ describe("createGameSchema", () => {
   });
 });
 
-it("FR-2, NFR-7: formatDate gives the Norwegian date in Oslo time", () => {
-  expect(formatDate(new Date("2026-11-21T23:30:00Z"))).toBe(
+it("FR-2, NFR-7: formatDate gives the Norwegian or British English date in Oslo time", () => {
+  expect(formatDate(new Date("2026-11-21T23:30:00Z"), "nb")).toBe(
     "22. november 2026",
+  );
+  expect(formatDate(new Date("2026-11-21T23:30:00Z"), "en")).toBe(
+    "22 November 2026",
   );
 });

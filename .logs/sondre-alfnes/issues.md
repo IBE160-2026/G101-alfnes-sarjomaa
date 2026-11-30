@@ -32,7 +32,11 @@
 - [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): ponytail-audit og endelig zip før innleveringen 5. des.
 - [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): oppdater status-seksjonen i README ved frysen
 - [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): slett pilotdatabasen på Neon etter emnet
-- [ ] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — story 8.7: kjør `npm run db:migrate` mot Neon (migrering 0016) og merge PR-en rett etter, når ingen svarer. Tilbakerulling må rettes framover
+- [x] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — story 8.7: kjør `npm run db:migrate` mot Neon (migrering 0016) og merge PR-en rett etter, når ingen svarer. Tilbakerulling må rettes framover (løst 2026-11-29: migrert og merget som PR #22)
 - [ ] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — `wiki/prosjekt/beslutninger.md` mangler oppføring for felles lenke (story 8.7)
 - [ ] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — diagrammet `deltakerflyt.png` viser bare personlige lenker
 - [ ] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — grensen på 50 svarsett er ikke testet i svarskjemaet (bmad 9, utsatt)
+- [ ] 2026-11-29 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — gjennomgangsverktøyene i story 8.10 (flytt hel gruppe, legg til svar, endre antall) er ikke røyktestet på piloten
+- [ ] 2026-11-29 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — brett låst på piloten før migrering 0018 kan bare spilles med antall, ikke prosent
+- [ ] 2026-11-29 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — bestem «Festspillet» eller «selskapsspill» på forsiden og i README
+- [ ] 2026-11-29 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — forsiden mangler favicon, og impeccable N4 og N8 for story 9.1 er ikke gjort

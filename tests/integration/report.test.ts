@@ -344,6 +344,17 @@ describe("bumpCounters", () => {
 });
 
 describe("GET /api/spill/[gameId]/rapport", () => {
+  it("NFR-7 (Story 10.1): an English Host gets the English filename", async () => {
+    const { gameId } = await reviewed(THREE, {
+      [Q1]: [0, 0, 1],
+      [Q2]: "ERROR",
+    });
+    cookieJar.store.set("locale", "en");
+    expect((await get(gameId)).headers.get("content-disposition")).toBe(
+      'attachment; filename="toppsvar-usage-report.json"',
+    );
+  });
+
   it("FR-18, FR-12 (AC2): in review the owner gets 200 as an attachment, exactly the counters and per-Question source, fell_back, origin and edit_count, and no Answer, label, key, id, title or Question text", async () => {
     const { gameId, ids } = await reviewed(THREE, {
       [Q1]: [0, 0, 1],

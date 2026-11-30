@@ -5,10 +5,10 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { closeCollection } from "@/app/spill/[id]/actions";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { useT } from "@/components/LocaleProvider";
 import { Notice } from "@/components/Notice";
 import { focusHeading } from "@/components/RouteFocus";
-import { callAction, NETWORK } from "@/components/useFormAction";
-import { MESSAGES, TOO_FEW_ANSWER_SETS_SHARED } from "@/lib/errors";
+import { callAction } from "@/components/useFormAction";
 
 // Stale views: the page shows the Game's real state after a refresh.
 const REFRESH_ON = new Set(["WRONG_STATE", "NOT_FOUND", "TOO_FEW_ANSWER_SETS"]);
@@ -26,6 +26,7 @@ export function CloseCollection({
   noKey: boolean;
   shared: boolean;
 }) {
+  const t = useT();
   const router = useRouter();
   const reasonId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -74,7 +75,7 @@ export function CloseCollection({
         acted.current = true;
         router.refresh();
       }
-      setFailure(result ? result.message : NETWORK);
+      setFailure(result ? result.message : t("common.network"));
     });
   }
 
@@ -87,10 +88,14 @@ export function CloseCollection({
           aria-disabled="true"
           aria-describedby={reasonId}
         >
-          Steng innsamlingen
+          {t("collect.closeButton")}
         </Button>
         <p id={reasonId} className="mt-2 max-w-prose text-body-sm">
-          {shared ? TOO_FEW_ANSWER_SETS_SHARED : MESSAGES.TOO_FEW_ANSWER_SETS}
+          {t(
+            shared
+              ? "error.TOO_FEW_ANSWER_SETS_SHARED"
+              : "error.TOO_FEW_ANSWER_SETS",
+          )}
         </p>
       </div>
     );
@@ -98,9 +103,9 @@ export function CloseCollection({
   return (
     <div ref={rootRef} className="mt-6">
       <ConfirmDialog
-        triggerLabel="Steng innsamlingen"
+        triggerLabel={t("collect.closeButton")}
         triggerVariant="primary"
-        title="Stenge innsamlingen?"
+        title={t("collect.closeTitle")}
         beforeOpen={() => {
           setFailure(undefined);
           return true;
@@ -111,22 +116,15 @@ export function CloseCollection({
             type="button"
             variant="primary"
             pending={pending}
-            pendingLabel={"Stenger\u00a0…"}
+            pendingLabel={t("collect.closing")}
             onClick={close}
           >
-            Steng innsamlingen
+            {t("collect.closeButton")}
           </Button>
         }
       >
-        <p>
-          Dette kan ikke angres. Lenkene slutter å virke, og svarene grupperes.
-        </p>
-        {noKey && (
-          <p>
-            Ingen KI-nøkkel er satt opp, så du grupperer for hånd i
-            gjennomgangen.
-          </p>
-        )}
+        <p>{t("collect.closeBody")}</p>
+        {noKey && <p>{t("collect.closeNoKey")}</p>}
         {failure && (
           <Notice tone="danger" ref={noticeRef} tabIndex={-1}>
             {failure}

@@ -3,8 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FullscreenKey } from "@/components/FullscreenKey";
+import { useT } from "@/components/LocaleProvider";
 import { TV_IDLE_MS, TV_POLL_MS } from "@/lib/limits";
-import { playChannel, type PlayMessage } from "@/lib/play";
+import { playChannel, pointsSuffix, type PlayMessage } from "@/lib/play";
 import type { PlayView } from "@/server/play";
 
 // How long the Bom panel stays up.
@@ -88,15 +89,13 @@ export function SlotValue({
   value: number;
   percent: boolean;
 }) {
+  const t = useT();
   return percent ? (
-    <>
-      {value}
-      {"\u00a0%"}
-    </>
+    t("play.percentValue", { n: value })
   ) : (
     <>
       {value}
-      <span className="sr-only"> poeng</span>
+      <span className="sr-only">{pointsSuffix(t, value)}</span>
     </>
   );
 }
@@ -110,6 +109,7 @@ function BoardTiles({
   percent: boolean;
   revealing: (id: string) => boolean;
 }) {
+  const t = useT();
   const height = rowHeight(board.length);
   return (
     <ol className="col-start-1 row-start-2 flex min-h-0 flex-col gap-2">
@@ -139,11 +139,12 @@ function BoardTiles({
               ) : (
                 <span className="reveal-count ml-6 flex shrink-0 items-baseline gap-4">
                   <span className="text-tv-count tabular-nums text-stage-muted">
-                    {slot.count}
-                    {percent && "\u00a0%"}
+                    {percent
+                      ? t("play.percentValue", { n: slot.count })
+                      : slot.count}
                   </span>
                   <span className="font-sans text-tv-control text-stage-muted">
-                    uten poeng
+                    {t("play.noPointsTv")}
                   </span>
                 </span>
               )}
@@ -161,6 +162,7 @@ function BoardTiles({
 
 // "Bom" over the list; a new key restarts its animation. Visual only: a miss saves nothing.
 function BomPanel({ miss }: { miss: number }) {
+  const t = useT();
   if (miss === 0) return null;
   return (
     <div
@@ -168,12 +170,13 @@ function BomPanel({ miss }: { miss: number }) {
       aria-hidden="true"
       className="bom-panel pointer-events-none col-start-1 row-start-2 place-self-center rounded-md border-2 border-stage-line bg-stage-raised px-16 py-6 text-tv-score text-stage-ink"
     >
-      Bom
+      {t("play.miss")}
     </div>
   );
 }
 
 // The TV page's list: no controls, only F.
+// shortcut: labels and Questions carry the page's lang, not their own (WCAG 3.1.2), since a Host's language is unknown; give a Question set Game's containers its set's lang (setLocaleOf) if screen-reader users report the wrong voice.
 export function TvBoard({
   gameId,
   board,

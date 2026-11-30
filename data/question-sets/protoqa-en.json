@@ -1,0 +1,320 @@
+{
+  "source": "data/protoqa/dev.crowdsourced.jsonl",
+  "licence": "CC-BY-4.0",
+  "note": "English names, Question texts and Group labels for the sets in protoqa-nb.json, which holds their ids, clusters and Counts. Adapted from ProtoQA; see data/protoqa/ATTRIBUTION.md.",
+  "sets": {
+    "hjemme": "At home",
+    "mat-og-drikke": "Food and drink",
+    "jobb-og-reise": "Work and travel",
+    "barn-og-oppvekst": "Kids and growing up",
+    "blandet-drops": "Mixed bag"
+  },
+  "questions": {
+    "r1q5": {
+      "text": "Name something that people usually do before they leave the house for work.",
+      "groups": {
+        "r1q5.0": "Shower and brush teeth",
+        "r1q5.1": "Eat breakfast",
+        "r1q5.2": "Get dressed",
+        "r1q5.3": "Take keys and lock the door",
+        "r1q5.4": "Comb hair and check the mirror",
+        "r1q5.5": "Say goodbye",
+        "r1q5.6": "Go jogging",
+        "r1q5.7": "Pray"
+      }
+    },
+    "r1q10": {
+      "text": "Name something people might turn their garage into.",
+      "groups": {
+        "r1q10.0": "Family room or gym",
+        "r1q10.1": "Shop or business",
+        "r1q10.2": "Workshop or studio",
+        "r1q10.3": "Bar or cinema",
+        "r1q10.4": "Man cave or bedroom",
+        "r1q10.5": "Storage space"
+      }
+    },
+    "r2q6": {
+      "text": "Name something around the house that's often replaced.",
+      "groups": {
+        "r2q6.0": "Light bulbs",
+        "r2q6.1": "Toilet paper, soap and toothbrush",
+        "r2q6.2": "Brooms and cleaning supplies",
+        "r2q6.3": "Food and spices",
+        "r2q6.4": "Furniture and appliances",
+        "r2q6.5": "Carpets and curtains",
+        "r2q6.6": "TV and computer",
+        "r2q6.7": "Flowers and plants"
+      }
+    },
+    "r2q12": {
+      "text": "Name something people might buy for a house that they would not buy for an apartment.",
+      "groups": {
+        "r2q12.0": "Garden supplies and trees",
+        "r2q12.1": "Pool or water tank",
+        "r2q12.2": "Furniture and fireplace",
+        "r2q12.3": "Garage or car",
+        "r2q12.4": "Dog or kennel",
+        "r2q12.5": "Trampoline or swing",
+        "r2q12.6": "Barbecue",
+        "r2q12.7": "Land or roof"
+      }
+    },
+    "r2q38": {
+      "text": "Name something people buy that lasts a long time.",
+      "groups": {
+        "r2q38.0": "TV, computer or phone",
+        "r2q38.1": "House",
+        "r2q38.2": "Food and drink",
+        "r2q38.3": "Car",
+        "r2q38.4": "Clothes and shoes",
+        "r2q38.5": "Fridge or washing machine",
+        "r2q38.6": "Kitchen",
+        "r2q38.7": "Soap, shampoo and toothpaste"
+      }
+    },
+    "r1q6": {
+      "text": "Name something you are likely making if you buy milk, eggs, sugar and cream.",
+      "groups": {
+        "r1q6.0": "Cake",
+        "r1q6.1": "Pie",
+        "r1q6.2": "Ice cream or dessert",
+        "r1q6.3": "Pancakes or waffles"
+      }
+    },
+    "r1q7": {
+      "text": "Name a vegetable that is about as big as your head.",
+      "groups": {
+        "r1q7.0": "Pumpkin",
+        "r1q7.1": "Cabbage or lettuce",
+        "r1q7.2": "Melon",
+        "r1q7.3": "Cucumber or courgette",
+        "r1q7.4": "Cauliflower",
+        "r1q7.5": "Potato",
+        "r1q7.6": "Tomato"
+      }
+    },
+    "r2q21": {
+      "text": "Name something you need to make a pizza.",
+      "groups": {
+        "r2q21.0": "Cheese",
+        "r2q21.1": "Flour or dough",
+        "r2q21.2": "Tomato sauce",
+        "r2q21.3": "Pepperoni",
+        "r2q21.4": "Butter",
+        "r2q21.5": "Ham",
+        "r2q21.6": "Pasta",
+        "r2q21.7": "Yeast"
+      }
+    },
+    "r1q17": {
+      "text": "Name something that an athlete would not keep in her refrigerator.",
+      "groups": {
+        "r1q17.0": "Junk food and sweets",
+        "r1q17.1": "Clothes and shoes",
+        "r1q17.2": "Fizzy drinks or alcohol",
+        "r1q17.3": "Balls or medals"
+      }
+    },
+    "r1q20": {
+      "text": "Name something they give away free to attract customers to a store.",
+      "groups": {
+        "r1q20.0": "Food samples and sweets",
+        "r1q20.1": "Product samples",
+        "r1q20.2": "Coupons and discounts",
+        "r1q20.3": "Coffee, juice or water",
+        "r1q20.4": "Brochures and calendars",
+        "r1q20.5": "Perfume samples",
+        "r1q20.6": "Bags, pens and toys",
+        "r1q20.7": "Phone"
+      }
+    },
+    "r1q8": {
+      "text": "Name a luxury people give up while traveling.",
+      "groups": {
+        "r1q8.0": "Your own bed or home",
+        "r1q8.1": "Your own car",
+        "r1q8.2": "TV, computer or phone",
+        "r1q8.3": "Your own bathroom",
+        "r1q8.4": "Hotel or restaurant",
+        "r1q8.5": "Clothes and jewellery",
+        "r1q8.6": "Comfort or air conditioning",
+        "r1q8.7": "Home cooking and wine"
+      }
+    },
+    "r2q42": {
+      "text": "Name something that would make someone change their return flight.",
+      "groups": {
+        "r2q42.0": "Death or crisis in the family",
+        "r2q42.1": "Bad weather",
+        "r2q42.2": "Getting sick",
+        "r2q42.3": "Forgetting something important",
+        "r2q42.4": "Delays",
+        "r2q42.5": "Work",
+        "r2q42.6": "Money or a cheaper ticket",
+        "r2q42.7": "Bad news"
+      }
+    },
+    "r2q30": {
+      "text": "Name a reason why someone might have to pull off to the side of the road while driving.",
+      "groups": {
+        "r2q30.0": "Flat tyre or engine trouble",
+        "r2q30.1": "Phone call",
+        "r2q30.2": "Accident",
+        "r2q30.3": "Needing the toilet",
+        "r2q30.4": "Stopped by the police",
+        "r2q30.5": "Ambulance or emergency",
+        "r2q30.6": "Animal on the road",
+        "r2q30.7": "Feeling sleepy"
+      }
+    },
+    "r2q8": {
+      "text": "Name a job where you have to be awake at night.",
+      "groups": {
+        "r2q8.0": "Security guard",
+        "r2q8.1": "Doctor or nurse",
+        "r2q8.2": "Bartender or DJ",
+        "r2q8.3": "Police officer",
+        "r2q8.4": "Bakery or fast food",
+        "r2q8.5": "Air traffic controller",
+        "r2q8.6": "Programmer",
+        "r2q8.7": "Taxi driver"
+      }
+    },
+    "r2q46": {
+      "text": "Name a reason why you might give a waiter a good tip.",
+      "groups": {
+        "r2q46.0": "Good service",
+        "r2q46.1": "Being attentive",
+        "r2q46.2": "Being kind",
+        "r2q46.3": "Being friendly and smiling",
+        "r2q46.4": "Fast service",
+        "r2q46.5": "Good looks",
+        "r2q46.6": "Being polite",
+        "r2q46.7": "A good deal"
+      }
+    },
+    "r1q11": {
+      "text": "Name something that keeps children safe.",
+      "groups": {
+        "r1q11.0": "Seat belt, car seat or helmet",
+        "r1q11.1": "Parents and supervision",
+        "r1q11.2": "Police",
+        "r1q11.3": "Cot or teddy bear",
+        "r1q11.4": "Fences and locks",
+        "r1q11.5": "Rules and being careful",
+        "r1q11.6": "Clothes and nappies",
+        "r1q11.7": "Doctors and vaccines"
+      }
+    },
+    "r2q7": {
+      "text": "Name something parents tell their kids not to do.",
+      "groups": {
+        "r2q7.0": "Jump on the bed or be loud",
+        "r2q7.1": "Smoke, drink or take drugs",
+        "r2q7.2": "Fight",
+        "r2q7.3": "Steal",
+        "r2q7.4": "Run around",
+        "r2q7.5": "Lie",
+        "r2q7.6": "Swear",
+        "r2q7.7": "Talk to strangers"
+      }
+    },
+    "r2q14": {
+      "text": "Instead of going to college, name something a person might do after high school.",
+      "groups": {
+        "r2q14.0": "Get a job",
+        "r2q14.1": "Have fun or play sports",
+        "r2q14.2": "Take a course",
+        "r2q14.3": "Sleep",
+        "r2q14.4": "Travel",
+        "r2q14.5": "Study anyway",
+        "r2q14.6": "Military service",
+        "r2q14.7": "Start a business"
+      }
+    },
+    "r2q15": {
+      "text": "Name something that people often remember for a long time, even when they get old.",
+      "groups": {
+        "r2q15.0": "First love or first kiss",
+        "r2q15.1": "Family and friends",
+        "r2q15.2": "Names and ages",
+        "r2q15.3": "Childhood",
+        "r2q15.4": "Birthdays",
+        "r2q15.5": "Happy moments and travel",
+        "r2q15.6": "Accidents and bad experiences",
+        "r2q15.7": "Youth"
+      }
+    },
+    "r1q18": {
+      "text": "Name an item of clothing that you would not lend to someone.",
+      "groups": {
+        "r1q18.0": "Underwear",
+        "r1q18.1": "Sweater or shirt",
+        "r1q18.2": "Socks",
+        "r1q18.3": "Watch, tie or sunglasses"
+      }
+    },
+    "r2q26": {
+      "text": "Name an animal that someone might teach to do tricks.",
+      "groups": {
+        "r2q26.0": "Dog",
+        "r2q26.1": "Monkey",
+        "r2q26.2": "Dolphin",
+        "r2q26.3": "Parrot",
+        "r2q26.4": "Tiger"
+      }
+    },
+    "r1q1": {
+      "text": "Name something that is hard to guess about a person you are just meeting.",
+      "groups": {
+        "r1q1.0": "Age or birthday",
+        "r1q1.1": "Thoughts and favourites",
+        "r1q1.2": "Name",
+        "r1q1.3": "Past, job or religion",
+        "r1q1.4": "Parents or partner",
+        "r1q1.5": "Height, weight or IQ",
+        "r1q1.6": "Underwear"
+      }
+    },
+    "r2q4": {
+      "text": "Name a reason why someone would wear gloves.",
+      "groups": {
+        "r2q4.0": "Cold or heat",
+        "r2q4.1": "Cleaning",
+        "r2q4.2": "Germs and surgery",
+        "r2q4.3": "Protecting the hands",
+        "r2q4.4": "Work",
+        "r2q4.5": "Exercise and boxing",
+        "r2q4.6": "Not getting dirty",
+        "r2q4.7": "Hygiene"
+      }
+    },
+    "r2q27": {
+      "text": "Name something people do while getting checked by their dentist.",
+      "groups": {
+        "r2q27.0": "Open their mouth",
+        "r2q27.1": "Relax or close their eyes",
+        "r2q27.2": "Think or pray",
+        "r2q27.3": "Talk",
+        "r2q27.4": "Feel nervous or in pain",
+        "r2q27.5": "Check their phone",
+        "r2q27.6": "Sit and wait",
+        "r2q27.7": "Look at the ceiling"
+      }
+    },
+    "r2q47": {
+      "text": "Name something that you might break on purpose.",
+      "groups": {
+        "r2q47.0": "Plate or glass",
+        "r2q47.1": "Paper or envelope",
+        "r2q47.2": "Eggs",
+        "r2q47.3": "Pencil",
+        "r2q47.4": "Vase or jar",
+        "r2q47.5": "Spaghetti or biscuits",
+        "r2q47.6": "Mirror",
+        "r2q47.7": "Phone"
+      }
+    }
+  }
+}

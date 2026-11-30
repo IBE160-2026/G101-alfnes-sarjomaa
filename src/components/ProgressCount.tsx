@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/components/LocaleProvider";
 import { ANSWER_SETS_MAX, FEWER_THAN_3 } from "@/lib/limits";
 
 // Static on purpose: no bar, live region or motion. The floor hides arrivals below three;
@@ -12,19 +15,25 @@ export function ProgressCount({
   shared: boolean;
   submissions: number | typeof FEWER_THAN_3;
 }) {
-  const figure = submissions === FEWER_THAN_3 ? "færre enn 3" : submissions;
+  const t = useT();
+  const figure =
+    submissions === FEWER_THAN_3 ? t("collect.fewerThan3") : submissions;
   return (
     <>
       <p className="mt-4 text-body">
-        <span className="font-display text-display tabular-nums">{figure}</span>
-        {shared ? " svar mottatt" : ` av ${active} svar mottatt`}
+        <span className="font-display text-display tabular-nums">{figure}</span>{" "}
+        {shared
+          ? t("collect.progressShared")
+          : active === 1
+            ? t("collect.progressOfOne")
+            : t("collect.progressOf", { n: active })}
       </p>
       {/* Exact from three anyway, so the cap reveals nothing more (Story 8.7). */}
       {submissions === ANSWER_SETS_MAX && (
-        <p className="mt-2">Spillet tar ikke imot flere svar.</p>
+        <p className="mt-2">{t("collect.capReached")}</p>
       )}
       <p className="mt-2 text-body-sm text-ink-muted">
-        Du ser bare antallet, aldri hvem som har svart.
+        {t("collect.countOnly")}
       </p>
     </>
   );

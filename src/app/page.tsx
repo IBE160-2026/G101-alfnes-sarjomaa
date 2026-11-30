@@ -3,10 +3,12 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { FlowDemo } from "@/components/landing/FlowDemo";
 import { BoardStill, ReviewStill } from "@/components/landing/Stills";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { Notice } from "@/components/Notice";
 import { DEMO_HOST } from "@/lib/demo";
 import * as auth from "@/server/auth";
 import { env } from "@/server/env";
+import { getT } from "@/server/locale";
 
 const button =
   "inline-flex min-h-11 items-center justify-center rounded-md px-4 text-title active:translate-y-px";
@@ -16,23 +18,23 @@ const wrap = "mx-auto w-full max-w-320 px-4 sm:px-8";
 const h2 =
   "text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.15] font-bold text-balance";
 
-export const metadata: Metadata = {
-  description:
-    "Festspill med spørsmål om gjengen. Verten lager spørsmålene, opptil 50 svarer anonymt på mobilen, og dere spiller topplista på TV-en.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { description: (await getT())("landing.description") };
+}
 
 // Rendered per request, so DEMO_MODE and the session cookie are read at run time.
 export default async function Home() {
   await connection();
   // shortcut: cookie presence, not a valid session, so / renders with the DB down (as on the 404 page); a stale cookie shows "Gå til mine spill" until the next login, and /spill sends it on to log in. Upgrade when / must be right for expired sessions.
   const signedIn = await auth.hasSessionCookie();
+  const t = await getT();
   const mainAction = signedIn ? (
     <Link href="/spill" className={primary}>
-      Gå til mine spill
+      {t("landing.toMyGames")}
     </Link>
   ) : (
     <Link href="/registrer" className={primary}>
-      Opprett konto
+      {t("auth.register")}
     </Link>
   );
 
@@ -48,15 +50,18 @@ export default async function Home() {
         className={`${wrap} flex min-h-18 items-center justify-between gap-4`}
       >
         <span className="font-display text-heading">Toppsvar</span>
-        {signedIn ? (
-          <Link href="/spill" className={secondary}>
-            Gå til mine spill
-          </Link>
-        ) : (
-          <Link href="/logg-inn" className={secondary}>
-            Logg inn
-          </Link>
-        )}
+        <div className="flex items-center gap-2">
+          <LanguageSwitch />
+          {signedIn ? (
+            <Link href="/spill" className={secondary}>
+              {t("landing.toMyGames")}
+            </Link>
+          ) : (
+            <Link href="/logg-inn" className={secondary}>
+              {t("auth.logIn")}
+            </Link>
+          )}
+        </div>
       </header>
 
       <main>
@@ -65,19 +70,18 @@ export default async function Home() {
         >
           <div className="max-w-140 lg:self-center lg:pb-16">
             <h1 className="text-[clamp(2.5rem,5.2vw,4.25rem)] leading-[1.04] font-bold tracking-[-0.02em] text-balance [overflow-wrap:break-word]">
-              Festspillet med spørsmål om gjengen
+              {t("landing.headline")}
             </h1>
             <p className="mt-6 text-[clamp(1.125rem,1.6vw,1.375rem)] leading-normal text-pretty">
-              Opptil 50 svarer anonymt på mobilen, og dere spiller topplista på
-              TV-en.
+              {t("landing.comparison")} {t("landing.lead")}
             </p>
             {env.DEMO_MODE && !signedIn && (
               <Notice tone="info" live={false} className="mt-6">
-                <strong>Demomodus:</strong> logg inn som{" "}
+                <strong>{t("common.demoLabel")}</strong> {t("auth.demoLogInAs")}{" "}
                 <code className="font-mono whitespace-nowrap">
                   {DEMO_HOST.email}
                 </code>{" "}
-                med passordet{" "}
+                {t("auth.demoWithPassword")}{" "}
                 <code className="font-mono whitespace-nowrap">
                   {DEMO_HOST.password}
                 </code>
@@ -94,13 +98,11 @@ export default async function Home() {
             {/* The answer form's own notice, in the shape the form draws it. */}
             <div className="rounded-md bg-primary-soft p-6 sm:p-10">
               <h2 className="max-w-[30ch] text-[clamp(1.75rem,4vw,3.25rem)] leading-[1.12] font-semibold text-balance">
-                Ingen kan se hvem som skrev hvilket svar, heller ikke verten.
+                {t("landing.anonymity")}
               </h2>
             </div>
             <p className="mt-6 max-w-[60ch] text-pretty text-ink-muted lg:text-title lg:font-normal">
-              Det står øverst i svarskjemaet. Verten leser likevel svarene slik
-              de er skrevet, og de kan bli sendt til en ekstern KI-tjeneste for
-              gruppering.
+              {t("landing.anonymityMore")}
             </p>
           </div>
         </section>
@@ -109,12 +111,9 @@ export default async function Home() {
           className={`${wrap} grid items-center gap-x-12 gap-y-10 py-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:py-28`}
         >
           <div className="max-w-140">
-            <h2 className={h2}>KI-en samler like svar, du har siste ord</h2>
+            <h2 className={h2}>{t("landing.reviewHeading")}</h2>
             <p className="mt-6 text-pretty lg:text-title lg:font-normal">
-              En språkmodell kan slå sammen «Ullsokker» og «ullsokkar», og
-              gruppene rangeres etter hvor mange som svarte. Før topplista
-              låses, kan du slå sammen grupper, flytte svar, gi nytt navn eller
-              forkaste.
+              {t("landing.reviewText")}
             </p>
           </div>
           <div className="lg:order-first">
@@ -125,10 +124,9 @@ export default async function Home() {
         <section className="bg-stage text-stage-ink">
           <div className={`${wrap} py-20 lg:py-28`}>
             <div className="max-w-160">
-              <h2 className={h2}>Topplista spilles på TV-en</h2>
+              <h2 className={h2}>{t("landing.tvHeading")}</h2>
               <p className="mt-6 text-pretty text-stage-muted lg:text-title lg:font-normal">
-                TV-en viser spørsmålet, topplista og poengene. Du styrer fra
-                PC-en med fasit og avslører plass for plass.
+                {t("landing.tvText")}
               </p>
             </div>
             <div className="mt-12 overflow-hidden rounded-lg border border-stage-line">
@@ -140,11 +138,10 @@ export default async function Home() {
         <section className="bg-primary-soft">
           <div className={`${wrap} py-24 lg:py-32`}>
             <h2 className="text-[clamp(2.25rem,4.4vw,3.5rem)] leading-[1.08] font-bold tracking-[-0.01em] text-balance">
-              Bare verten trenger konto
+              {t("landing.accountHeading")}
             </h2>
             <p className="mt-6 max-w-[48ch] text-[clamp(1.125rem,1.6vw,1.375rem)] leading-normal text-pretty">
-              Deltakerne åpner lenken og svarer i nettleseren, uten app og uten
-              innlogging.
+              {t("landing.accountText")}
             </p>
             <div className="mt-10 flex flex-wrap gap-3">{mainAction}</div>
           </div>
@@ -155,14 +152,15 @@ export default async function Home() {
       <footer className="border-t border-line">
         <div className={`${wrap} py-8 text-body-sm text-ink-muted`}>
           <p>
-            Toppsvar er laget i emnet IBE160 ved Høgskolen i Molde, høsten 2026.{" "}
+            {t("landing.madeIn")}{" "}
             <a
               href="https://github.com/IBE160-2026/G101-alfnes-sarjomaa"
               className="inline-flex min-h-11 items-center text-primary underline"
             >
-              Kildekoden på GitHub
+              {t("landing.sourceCode")}
             </a>
           </p>
+          <p>{t("landing.notAffiliated")}</p>
         </div>
       </footer>
     </div>

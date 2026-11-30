@@ -2,7 +2,9 @@ import "@fontsource-variable/bricolage-grotesque";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { LocaleProvider } from "@/components/LocaleProvider";
 import { RouteFocus } from "@/components/RouteFocus";
+import { getLocale } from "@/server/locale";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,14 +27,17 @@ const bricolage = localFont({
   ],
 });
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
+  const locale = await getLocale();
   return (
-    <html lang="nb" className={bricolage.variable}>
+    <html lang={locale} className={bricolage.variable}>
       <body>
-        <RouteFocus />
-        {children}
+        <LocaleProvider locale={locale}>
+          <RouteFocus />
+          {children}
+        </LocaleProvider>
       </body>
     </html>
   );

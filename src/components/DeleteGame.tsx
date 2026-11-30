@@ -3,6 +3,7 @@
 import { deleteGame } from "@/app/spill/[id]/actions";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { useT } from "@/components/LocaleProvider";
 import { Notice } from "@/components/Notice";
 import { useFormAction } from "@/components/useFormAction";
 
@@ -13,15 +14,16 @@ export function DeleteGame({
   gameId: string;
   title: string;
 }) {
+  const t = useT();
   // No fields: every failure shows in the notice inside the dialog.
   const { state, submit, pending, noticeRef, showNotice } =
     useFormAction(deleteGame);
 
   return (
     <ConfirmDialog
-      triggerLabel="Slett spillet"
+      triggerLabel={t("games.deleteGame")}
       triggerVariant="secondary-danger"
-      title={`Slette «${title}»?`}
+      title={t("games.deleteTitle", { title })}
       busy={pending}
       confirm={
         <form action={submit}>
@@ -30,14 +32,14 @@ export function DeleteGame({
             type="submit"
             variant="danger"
             pending={pending}
-            pendingLabel={"Sletter\u00a0…"}
+            pendingLabel={t("games.deleting")}
           >
-            Slett for godt
+            {t("games.deleteConfirm")}
           </Button>
         </form>
       }
     >
-      <p>Spørsmål, lenker, svar, brett og poeng slettes for godt.</p>
+      <p>{t("games.deleteBody")}</p>
       {showNotice && (
         <Notice tone="danger" ref={noticeRef} tabIndex={-1}>
           {state?.message}

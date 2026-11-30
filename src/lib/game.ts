@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { nb } from "@/lib/i18n/messages";
 import { GAME_TITLE_MAX } from "@/lib/limits";
 
-const TITLE_LENGTH = "Navnet må ha 1–80 tegn.";
+const TITLE_LENGTH = nb["games.titleLength"];
 
 export const createGameSchema = z.object({
   title: z

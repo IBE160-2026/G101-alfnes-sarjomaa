@@ -66,8 +66,15 @@ test("Story 9.1: a visitor sees the headline, the section headings, the demo hid
     await expect(stage).toHaveAttribute("aria-hidden", "true");
   await expect(page.locator(".fd-stage :is(a, button, input)")).toHaveCount(0);
 
-  // PRD §6.3: the page never names the TV show.
-  await expect(page.locator("body")).not.toContainText(/family feud/i);
+  // PRD §6.3 as amended by Story 9.2: the show is named once as a comparison, beside the
+  // headline, and once in the footer's non-affiliation line, nowhere else.
+  await expect(page.getByText(/family feud/i)).toHaveCount(2);
+  await expect(page.getByRole("main").locator("p").first()).toContainText(
+    "Som Family Feud, men svarene kommer fra gjengen selv.",
+  );
+  await expect(page.locator("footer")).toContainText(
+    "Toppsvar har ingen tilknytning til Family Feud eller Fremantle.",
+  );
 });
 
 test("Story 9.1: a signed-in Host sees «Gå til mine spill» and no login or register links", async ({

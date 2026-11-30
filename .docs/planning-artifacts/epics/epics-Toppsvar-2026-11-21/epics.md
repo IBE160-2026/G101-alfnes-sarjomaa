@@ -219,7 +219,11 @@ Do not start any story here until SM-1 passes in full on `main` (PRD §6.5). FR-
 
 ### Epic 9: The landing page
 *Added 2026-11-29 at the group's request.* A visitor understands what Toppsvar is and how an evening with it goes from the landing page, and a signed-in Host goes straight on to their Games. Increment: the landing page as a marketing surface; the app screens are unchanged.
-**FRs covered:** none new; it describes the existing flow (Questions, Invite links, anonymous Answers, Grouping, Review, play) without claiming more. **Also:** NFR-1, NFR-3, NFR-6; UX-DR1, UX-DR15, UX-DR28 (superseded for `/`).
+**FRs covered:** none new; it describes the existing flow (Questions, Invite links, anonymous Answers, Grouping, Review, play) without claiming more. **Also:** NFR-1, NFR-3, NFR-6; UX-DR1, UX-DR15, UX-DR28 (superseded for `/`). *Amended 2026-11-29:* Story 9.2 names Family Feud on the page as a comparison (PRD §6.3, amended).
+
+### Epic 10: English and Norwegian
+*Added 2026-11-29 at the product owner's request.* Every screen of the app is in Norwegian and English, chosen per device with a switch in the header, so English-speaking guests and groups can host, answer and play. Increment: the same app in two languages; behaviour, data and the Judge are unchanged.
+**FRs covered:** none new; NFR-7 (amended) across every screen, and FR-33 (amended: the Question sets in English). **Also:** NFR-3, NFR-6; UX-DR24, UX-DR25.
 
 ## Story Conventions
 
@@ -1812,6 +1816,54 @@ So that I understand it within seconds and know where to start; and as a signed-
 **AC7 (e2e)** The demo and stills are `aria-hidden` with nothing focusable inside, and the page never names the TV show (PRD §6.3)
 
 **AC8 (process)** `sloplint` and an impeccable critique and audit are run on the page files, with the results in the spec
+
+*Amended 2026-11-29 by Story 9.2:* AC7's "never names the TV show" is replaced by Story 9.2 AC1 and AC2.
+
+### Story 9.2: Mention Family Feud on the landing page
+
+As a visitor,
+I want the landing page to compare Toppsvar with Family Feud,
+So that I can place the game at once and remember it afterwards.
+
+*Added 2026-11-29* at the product owner's request («Gjerne nevn også ordet "Family Feud" i landing pagen som gjør det enklere for folk å huske spillet»). It amends PRD §6.3. The spec is `.docs/implementation-artifacts/spec-9-2-mention-family-feud-on-the-landing-page.md`.
+
+**Acceptance Criteria:**
+
+**AC1 (e2e)** **Given** a visitor **When** they open `/` **Then** the hero's first paragraph names Family Feud once as a comparison («Som Family Feud, men svarene kommer fra gjengen selv.»), and the footer says «Toppsvar har ingen tilknytning til Family Feud eller Fremantle.»; the name appears nowhere else on the page
+
+**AC2 (PRD §6.3)** No logo, show styling, theme music, catchphrase or look-alike board is added; the headline, section headings and stills are unchanged
+
+**AC3 (e2e)** The Story 9.1 checks still pass: axe at 375 and 1280 px, no horizontal scroll at 320 to 1920 px
+
+## Epic 10: English and Norwegian
+
+The whole app in a second language, with a typed dictionary per area and no i18n library.
+
+### Story 10.1: English and Norwegian across the app
+
+As a Host, a Participant or a visitor who reads English better than Norwegian,
+I want to switch the app to English on my device,
+So that I can make, answer and play a Game in English.
+
+*Added 2026-11-29* at the product owner's request («Kunne du også nå legge til både engelsk og norsk?»), for the whole app. It amends PRD NFR-7 and FR-33. The spec is `.docs/implementation-artifacts/spec-10-1-english-and-norwegian.md`.
+
+**Acceptance Criteria:**
+
+*Aligned with the spec on 2026-11-30, after the Epic 10 review, so an AC number means the same here, in the spec and in `tests/TRACE.md`.*
+
+**AC1 (unit)** Every dictionary key exists in `nb` and `en`, non-empty, with the same placeholders, prefixed by its area; no key is shared by two areas; one Norwegian text has one English text. `parseLocale` and `localize` behave as the spec says.
+
+**AC2 (e2e)** On the landing page, "English" turns the header and hero English with `<html lang="en">`, the choice holds on the next page, and "Norsk" switches back.
+
+**AC3 (e2e)** `Accept-Language: en` without a cookie gives English.
+
+**AC4 (e2e)** In English, a Host registers, creates a Game, writes a Question and makes a shared link; three English devices answer; the Host closes, reviews, locks, sets up Teams, and a reveal on the Host view shows on the TV page, which is English.
+
+**AC5 (NFR-6 · e2e)** axe finds no serious or critical violations on the English landing page, Game page, answer form, Review and TV page; the switch is 44 px with its `lang`; `/spill` and the answer form have no horizontal scroll at 320 px.
+
+**AC6 (integration)** Norwegian is unchanged (the whole suite passes without edits beyond Story 9.2), and a Game created from a Question set in English stores the English texts.
+
+**AC7 (process)** Leftover Norwegian is searched for in every changed file; anything left untranslated is listed in the spec.
 
 ## FR Coverage by Story
 

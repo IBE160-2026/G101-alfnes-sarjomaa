@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { prerenderToNodeStream } from "react-dom/static";
 import { asc, eq, inArray } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -11,9 +12,11 @@ import {
   saveQuestion,
   startPlay,
 } from "@/app/spill/[id]/actions";
+import TvPage from "@/app/spill/[id]/tv/page";
 import { createGame } from "@/app/spill/actions";
+import { en, nb } from "@/lib/i18n/messages";
 import { DomainError } from "@/lib/errors";
-import { QUESTION_SETS } from "@/lib/question-sets";
+import { QUESTION_SETS, QUESTION_SETS_BY_LOCALE } from "@/lib/question-sets";
 import { boardCut, rankGroups } from "@/lib/ranking";
 import * as auth from "@/server/auth";
 import { getDb } from "@/server/db/client";
@@ -89,6 +92,64 @@ describe("createGame with a Question set", () => {
     expect(qs).toEqual(
       home.questions.map((q, i) => ({ position: i + 1, text: q.text })),
     );
+  });
+
+  it("FR-33, NFR-7 (Story 10.1, AC6): a Host whose locale is English gets the set's English Questions and labels, with the same Counts, stored in the Game", async () => {
+    as("A");
+    cookieJar.store.set("locale", "en");
+    const { redirect } = (await run(createGame, {
+      title: "Friday",
+      questionSet: "hjemme",
+    })) as { redirect: string };
+    const id = redirect.slice("/spill/".length);
+    const db = await getDb();
+    const englishHome = QUESTION_SETS_BY_LOCALE.en.find(
+      (s) => s.id === "hjemme",
+    )!;
+    const slots = await review.getBoard(db, id);
+    const first = englishHome.questions[0];
+    expect(
+      (
+        await db
+          .select({ text: question.text })
+          .from(question)
+          .where(eq(question.gameId, id))
+          .orderBy(asc(question.position))
+      ).map((q) => q.text),
+    ).toEqual(englishHome.questions.map((q) => q.text));
+    expect(
+      new Set(slots.slice(0, first.groups.length).map((s) => s.label)),
+    ).toEqual(new Set(first.groups.map((g) => g.label)));
+    expect(slots.map((s) => s.count).sort()).toEqual(
+      home.questions.flatMap((q) => q.groups.map((g) => g.count)).sort(),
+    );
+  });
+
+  it("FR-33, NFR-7 (Story 10.1): the TV credit follows the Game's language: a Norwegian set says translated, also to an English viewer, and an English set does not, also to a Norwegian one", async () => {
+    const tvText = async (gameId: string) => {
+      const { prelude } = await prerenderToNodeStream(
+        await TvPage({
+          params: Promise.resolve({ id: gameId }),
+          searchParams: Promise.resolve({}),
+        }),
+      );
+      let html = "";
+      for await (const chunk of prelude) html += chunk;
+      return html;
+    };
+    const norwegian = await createFromSet();
+    await startPlay({ gameId: norwegian, teams: ["Lag 1", "Lag 2"] });
+    cookieJar.store.set("locale", "en");
+    expect(await tvText(norwegian)).toContain(en["games.setCredit"]);
+
+    const { redirect } = (await run(createGame, {
+      title: "Friday",
+      questionSet: "hjemme",
+    })) as { redirect: string };
+    const english = redirect.slice("/spill/".length);
+    await startPlay({ gameId: english, teams: ["A", "B"] });
+    cookieJar.store.delete("locale");
+    expect(await tvText(english)).toContain(nb["games.setCreditEn"]);
   });
 
   it("FR-33 (AC2), AD-15: review.getBoard returns each Question's slots as the data's Groups in rankGroups order, with Counts unchanged and no group_id", async () => {

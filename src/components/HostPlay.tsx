@@ -1,10 +1,12 @@
 "use client";
 
 import { Button } from "@/components/Button";
+import { useT } from "@/components/LocaleProvider";
 import { Notice } from "@/components/Notice";
 import { OpenTvLink } from "@/components/OpenTvLink";
 import { SlotValue } from "@/components/TvBoard";
 import { SHORTCUTS, usePlay } from "@/components/usePlay";
+import { pointsSuffix } from "@/lib/play";
 import type { AnswerKey } from "@/server/play";
 
 // FR-24 to FR-27: the Host view on a light Host page. The answer key with every slot's
@@ -19,6 +21,7 @@ export function HostPlay({
   percent,
   lastReveal,
 }: AnswerKey & { gameId: string }) {
+  const t = useT();
   const {
     listRef,
     undoRef,
@@ -54,10 +57,10 @@ export function HostPlay({
           {question.text}
         </h1>
         <p className="mt-2 text-ink-muted">
-          Spørsmål {question.position} av {total}
+          {t("play.questionOf", { n: question.position, total })}
         </p>
         <h2 id="fasit" className="sr-only">
-          Fasit
+          {t("play.answerKey")}
         </h2>
         <ol
           ref={listRef}
@@ -88,18 +91,18 @@ export function HostPlay({
                       : "justify-self-end text-label text-ink-muted"
                   }
                 >
-                  {slot.scored ? "Avslørt" : "Uten poeng"}
+                  {slot.scored ? t("play.revealed") : t("play.noPoints")}
                 </span>
               ) : (
                 <Button
                   variant="secondary"
                   data-slot={slot.id}
-                  aria-label={`Avslør plass ${slot.position}`}
+                  aria-label={t("play.revealSlot", { n: slot.position })}
                   pending={pending && slot.id === clicked}
                   className="justify-self-end"
                   onClick={() => reveal(slot.id)}
                 >
-                  Avslør
+                  {t("play.reveal")}
                 </Button>
               )}
             </li>
@@ -107,15 +110,15 @@ export function HostPlay({
         </ol>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button variant="secondary" onClick={bom}>
-            Bom [M]
+            {`${t("play.miss")} [M]`}
           </Button>
           {canUndo && (
             <Button ref={undoRef} variant="secondary" onClick={undo}>
-              Angre [Z]
+              {`${t("play.undo")} [Z]`}
             </Button>
           )}
           <Button variant="secondary" onClick={nextTeam}>
-            Neste lag [T]
+            {`${t("play.nextTeam")} [T]`}
           </Button>
           <Button
             variant="secondary"
@@ -123,20 +126,18 @@ export function HostPlay({
             className="aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:font-bold"
             onClick={toggleUnscored}
           >
-            {unscored ? "Avslører uten poeng [U]" : "Vis resten uten poeng [U]"}
+            {`${t(unscored ? "play.revealingUnscored" : "play.revealRestUnscored")} [U]`}
           </Button>
           {/* Primary once every slot is out: the one next step left (UX-DR16). */}
           <Button
             variant={allRevealed ? "primary" : "secondary"}
             onClick={next}
           >
-            {question.position === total
-              ? "Vis sluttstilling [N]"
-              : "Neste spørsmål [N]"}
+            {`${t(question.position === total ? "play.showFinal" : "play.nextQuestion")} [N]`}
           </Button>
           <Button
             variant="secondary"
-            aria-label="Hurtigtaster"
+            aria-label={t("play.shortcuts")}
             className="min-w-11"
             onClick={() => helpRef.current?.showModal()}
           >
@@ -154,7 +155,7 @@ export function HostPlay({
       </div>
       <section aria-labelledby="lagene">
         <h2 id="lagene" className="text-heading">
-          Lag
+          {t("play.teams")}
         </h2>
         <ol className="mt-4 flex flex-col gap-2">
           {teams.map((team) => (
@@ -168,13 +169,15 @@ export function HostPlay({
               }`}
             >
               {team.current && (
-                <p className="text-label text-primary">Svarer nå</p>
+                <p className="text-label text-primary">
+                  {t("play.answeringNow")}
+                </p>
               )}
               <div className="flex items-baseline justify-between gap-4">
                 <p className="min-w-0 text-title break-words">{team.name}</p>
                 <p className="font-display text-display tabular-nums">
                   {team.score}
-                  <span className="sr-only"> poeng</span>
+                  <span className="sr-only">{pointsSuffix(t, team.score)}</span>
                 </p>
               </div>
             </li>
@@ -186,11 +189,10 @@ export function HostPlay({
             className="inline-flex min-h-11 items-center justify-center rounded-md border border-line-strong bg-surface px-4 text-primary hover:bg-surface-sunken"
           />
           <p className="mt-2 text-body-sm text-ink-muted">
-            Trykk F i TV-vinduet for fullskjerm.
+            {t("play.fullscreenHint")}
           </p>
           <p className="mt-1 text-body-sm text-ink-muted">
-            Bruk TV-en som utvidet skjerm, ikke speilet, ellers ser alle i
-            rommet fasiten.
+            {t("play.mirrorHint")}
           </p>
         </div>
       </section>
@@ -200,7 +202,7 @@ export function HostPlay({
         className="m-auto w-[calc(100%-2rem)] max-w-120 rounded-lg bg-surface p-6 text-ink shadow-xl backdrop:bg-ink/55"
       >
         <h2 id="hurtigtaster" className="text-heading">
-          Hurtigtaster
+          {t("play.shortcuts")}
         </h2>
         <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
           {SHORTCUTS.map(([key, action]) => (
@@ -208,13 +210,13 @@ export function HostPlay({
               <dt>
                 <kbd className="font-sans font-bold">{key}</kbd>
               </dt>
-              <dd>{action}</dd>
+              <dd>{t(action)}</dd>
             </div>
           ))}
         </dl>
         <div className="mt-6 flex justify-end">
           <Button variant="secondary" onClick={() => helpRef.current?.close()}>
-            Lukk
+            {t("play.close")}
           </Button>
         </div>
       </dialog>

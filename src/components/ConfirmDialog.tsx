@@ -2,6 +2,7 @@
 
 import { useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { Button } from "@/components/Button";
+import { useT } from "@/components/LocaleProvider";
 
 // Native modal <dialog>: focus starts on cancel, Esc cancels, focus returns to
 // the trigger (UX-DR8). The caller supplies the confirm control and its form.
@@ -24,6 +25,7 @@ export function ConfirmDialog({
   beforeOpen?: () => boolean;
   busy?: boolean;
 }) {
+  const t = useT();
   const id = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -83,7 +85,7 @@ export function ConfirmDialog({
               if (!busy) dialogRef.current?.close();
             }}
           >
-            Avbryt
+            {t("games.cancel")}
           </Button>
           {confirm}
         </div>

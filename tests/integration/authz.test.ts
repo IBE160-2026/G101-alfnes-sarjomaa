@@ -160,6 +160,17 @@ describe("createGame", () => {
     },
   );
 
+  it("NFR-7 (Story 10.1): with the English locale cookie the refusal and the field error are English", async () => {
+    as("A");
+    cookieJar.store.set("locale", "en");
+    expect(await run(createGame, { title: "" })).toEqual({
+      ok: false,
+      code: "INVALID_INPUT",
+      message: "Check the marked fields and try again.",
+      fieldErrors: { title: "The name must be 1–80 characters." },
+    });
+  });
+
   it("FR-1, AD-5: logged out it redirects to /logg-inn and creates no Game", async () => {
     const before = await gameCount();
     expect(await run(createGame, { title: "Uten konto" })).toEqual({

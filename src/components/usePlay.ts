@@ -9,10 +9,12 @@ import {
   undoReveal,
 } from "@/app/spill/[id]/actions";
 import { isShortcut } from "@/components/FullscreenKey";
+import { useT } from "@/components/LocaleProvider";
 import { focusHeading } from "@/components/RouteFocus";
 import { callAction } from "@/components/useFormAction";
 import type { ActionResult, ErrorCode } from "@/lib/errors";
-import { playChannel, type PlayMessage } from "@/lib/play";
+import type { MessageKey } from "@/lib/i18n";
+import { playChannel, points, type PlayMessage } from "@/lib/play";
 
 // Another tab already moved on: the saved state is the answer, so refresh, no banner.
 const STALE: ErrorCode[] = [
@@ -23,15 +25,16 @@ const STALE: ErrorCode[] = [
   "NOTHING_TO_UNDO",
 ];
 
-export const SHORTCUTS = [
-  ["1–8", "Avslør plassen med det nummeret"],
-  ["M", "Bom"],
-  ["Z", "Angre siste avsløring"],
-  ["T", "Neste lag"],
-  ["U", "Vis resten uten poeng"],
-  ["N, →", "Neste spørsmål"],
-  ["?", "Vis hurtigtastene"],
-  ["Esc", "Lukk"],
+// The keys stay as they are; each description is a dictionary key for the viewer's language.
+export const SHORTCUTS: [string, MessageKey][] = [
+  ["1–8", "play.shortcutReveal"],
+  ["M", "play.miss"],
+  ["Z", "play.shortcutUndo"],
+  ["T", "play.nextTeam"],
+  ["U", "play.revealRestUnscored"],
+  ["N, →", "play.nextQuestion"],
+  ["?", "play.shortcutHelp"],
+  ["Esc", "play.close"],
 ];
 
 // Tells the TV page in this browser to re-read saved state, or to show Bom (AD-17).
@@ -57,6 +60,7 @@ export function usePlay({
   board: { id: string; position: number; revealed: boolean }[];
   lastReveal: string | null;
 }) {
+  const t = useT();
   const router = useRouter();
   const listRef = useRef<HTMLOListElement>(null);
   const undoRef = useRef<HTMLButtonElement>(null);
@@ -98,11 +102,11 @@ export function usePlay({
       }
       // Not saved, so the Avslør leaves its pending state.
       setClicked(undefined);
-      if (!result) setFailure("Mistet forbindelsen.");
+      if (!result) setFailure(t("play.lostConnection"));
       else if (STALE.includes(result.code)) {
         onStale?.();
         router.refresh();
-      } else setFailure("Fikk ikke lagret trekket. Prøv igjen.");
+      } else setFailure(t("play.moveNotSaved"));
     });
   }
 
@@ -117,15 +121,19 @@ export function usePlay({
     // The last hidden tile: the one live region says both sentences (EXPERIENCE.md).
     const done =
       board.filter((s) => !s.revealed).length === 1
-        ? " Alle svarene er avslørt."
+        ? ` ${t("play.allRevealed")}`
         : "";
     run(
       () => revealSlot({ gameId, boardSlotId: id, scored: !unscored }),
       ({ label, count, team }) => {
         setSaid(
           (team
-            ? `«${label}», ${count} poeng til ${team}.`
-            : `«${label}» er avslørt uten poeng.`) + done,
+            ? t("play.saidScored", {
+                label,
+                points: points(t, count),
+                team,
+              })
+            : t("play.saidUnscored", { label })) + done,
         );
         focusRow();
       },
@@ -147,8 +155,12 @@ export function usePlay({
         setClicked(undefined);
         setSaid(
           team
-            ? `Angret. «${label}» er skjult igjen, ${count} poeng trukket fra ${team}.`
-            : `Angret. «${label}» er skjult igjen.`,
+            ? t("play.saidUndoneScored", {
+                label,
+                points: points(t, count),
+                team,
+              })
+            : t("play.saidUndone", { label }),
         );
         // Angre goes with the last Reveal, so focus goes to the Avslør it shows again.
         if ((hadFocus && last) || focusedSlot === boardSlotId)
@@ -160,7 +172,7 @@ export function usePlay({
   function nextTeam() {
     run(
       () => passTurn({ gameId }),
-      ({ team }) => setSaid(`${team} svarer nå.`),
+      ({ team }) => setSaid(t("play.saidTeam", { team })),
     );
   }
 
@@ -171,7 +183,7 @@ export function usePlay({
       () => nextQuestion({ gameId, position: questionPosition }),
       (result) => {
         if (result.finished) return;
-        setSaid(`Spørsmål ${result.position} av ${total}.`);
+        setSaid(`${t("play.questionOf", { n: result.position, total })}.`);
         if (inList) focusQuestion.current = result.position;
       },
     );
@@ -181,12 +193,15 @@ export function usePlay({
   function bom() {
     postToTv(gameId, "bom");
     // A trailing no-break space on every other miss, so a repeat is announced again.
-    setSaid((said) => (said === "Bom." ? "Bom.\u00a0" : "Bom."));
+    const miss = t("play.saidMiss");
+    setSaid((said) => (said === miss ? `${miss}\u00a0` : miss));
   }
 
   function toggleUnscored() {
     setUnscoredFor(unscored ? undefined : questionPosition);
-    setSaid(unscored ? "Avslører med poeng." : "Avslører uten poeng.");
+    setSaid(
+      unscored ? t("play.saidScoring") : `${t("play.revealingUnscored")}.`,
+    );
   }
 
   // Shortcuts (EXPERIENCE.md). Re-bound each render, so the listener sees the current
