@@ -380,14 +380,14 @@ nøkkel.
 **Med nøkkel** (`OPENROUTER_API_KEY` i `.env` eller `.env.local`) grupperer dommeren live under
 `npm run dev` og `npm start`
 ([målinger](.docs/planning-artifacts/architecture/architecture-Toppsvar-2026-11-21/delivery-notes.md)).
-Det koster lite: med standardmodellen `deepseek/deepseek-v4.1-flash` på OpenRouter (USD 0,05 per
-million tokens inn og 0,20 ut) er grupperingen av et vanlig spill, 30 svarsett og 15 spørsmål,
-anslått til rundt USD 0,004, altså under 5 øre. Det største spillet appen tillater, 50 lenker og
-20 spørsmål, er anslått til rundt USD 0,008, og høyst det dobbelte om kall må gjentas. Tallene er
-estimater fra tokentellingen, ikke en faktura.
 Bare et spørsmål med nøyaktig de samme svarene som en lagret avgjørelse hentes derfra. Feiler
 kallet, for eksempel uten nett eller med en ugyldig nøkkel, faller spørsmålet tilbake til én
 gruppe per svar med årsaken `ERROR`.
+Det koster lite: med standardmodellen `deepseek/deepseek-v4.1-flash` på OpenRouter (USD 0,05 per
+million tokens inn og 0,20 ut) er grupperingen av et vanlig spill, 30 svarsett, 15 spørsmål og opptil 5 svar per spørsmål,
+anslått til rundt USD 0,004, altså under 5 øre. Det største spillet appen tillater, 50 lenker og
+20 spørsmål, er anslått til rundt USD 0,008, og høyst det dobbelte om kall må gjentas. Tallene er
+estimater fra tokentellingen, ikke en faktura.
 En nøkkel eksportert i skallet vinner over `.env` i nøkkelskriptene (Nodes `--env-file`
 overstyrer ikke), så sjekk `echo $OPENROUTER_API_KEY` først.
 
