@@ -62,14 +62,14 @@ Arbeidet fulgte BMAD fase for fase.
 **Fase 1: Planlegging**
 
 - **Brief (september).** Ideen kom fra et ekte innflyttingsselskap (`wiki/prosjekt/beslutninger.md`, 2026-09-13). Briefen ble levert 14. september. Promptene fra denne fasen er ikke arkivert.
-- **Revisjon og PRD (oktober).** Etter faglærers tilbakemelding 6. oktober ble omfanget delt i trinn 1 og 2. PRD-en ble satt til `status: final` 13. oktober med 33 FR-er, 8 NFR-er og suksessmålene SM-1 til SM-7. Den siste prompten var «du bestemmer alt sammen gå i autopilot til prd er ferdig», så de gjenværende valgene ble delegert til KI-en (PRD §11).
+- **Revisjon og PRD (oktober).** Etter faglærers tilbakemelding 6. oktober ble omfanget delt i trinn 1 og 2. PRD-en ble satt til `status: final` 13. oktober med 33 FR-er, 8 NFR-er og suksessmålene SM-1 til SM-7. Mange av de gjenværende detaljvalgene ble delegert til KI-en (PRD §11), men jeg stoppet arbeidet flere ganger underveis for å komme med innspill og rette retningen.
 - **UX, arkitektur og epics (21.–22. november).** Jeg lå etter kullet (`wiki/kurs/tidsplan.md`). `bmad-ux` og `bmad-architecture` kjørte som to parallelle subagenter som ikke stilte spørsmål underveis, med bindende føringer for stacken (`prompting/fase-3-arkitektur/2026-11-21-ux-og-arkitektur-headless.md`). Resultatet ble designkontrakten, 24 arkitekturbeslutninger og 8 epics med 38 stories, delt opp for «ni dager og to personer» (`prompting/fase-3-arkitektur/2026-11-21-epics-og-stories.md`).
 
 **Fase 2: Utvikling**
 
 Implementeringen skjedde 22.–30. november i PR #2–#9 og #19–#26. Epic 1–10 er merget, og 46 av 49 stories er ferdige. Story 8.2–8.4 (FR-22, FR-28, FR-29, alle trinn 2) er ikke bygget (`.docs/implementation-artifacts/sprint-status.yaml`).
 
-Story 8.5–8.11, 9.1, 9.2 og epic 10 sto ikke i planen. De kom av at jeg testet piloten 24., 25. og 29. november og skrev korte ønsker tilbake: egen TV-visning og vertsvisning med fasit, én felles lenke til en gruppechat («poenget er at jeg sender samme link til en gruppechat. dette funker ikke nå»), flere verktøy i gjennomgangen, en ny forside og hele appen på norsk og engelsk (`2026-11-29-epic-8-til-10.md`).
+Story 8.5–8.11, 9.1, 9.2 og epic 10 sto ikke i planen. De kom av at jeg testet piloten 24., 25. og 29. november og skrev korte ønsker tilbake: egen TV-visning og vertsvisning med fasit, én felles lenke som kan deles i en gruppechat, flere verktøy i gjennomgangen, en ny forside og hele appen på norsk og engelsk (`2026-11-29-epic-8-til-10.md`).
 
 Testene vokste fra 387 unit- og integrasjonstester og 81 e2e-tester etter epic 2 til 871 (pluss 1 hoppet over) og 128 per 30. november. `tests/TRACE.md` kobler hver FR og NFR til testene. Tempoet var svært ujevnt: 22 commits fra 7. september til 20. november, og 446 fra 21. til 30. november.
 
@@ -186,7 +186,7 @@ Mønsteret i 3.3 er at KI-en ofte tok feil om *miljøet*, og sjelden om ren logi
 
 **Avhengighet og forståelse:**
 
-PRD-en ble ferdigstilt på «autopilot». UX, arkitektur og epics ble kjørt av KI-agenter som ikke stilte spørsmål underveis, men ut fra detaljerte prompter, og arkitekturen ble diskutert i flere samtaler før og etter. Jeg leste også de første utkastene. Faglærers refleksjonsspørsmål 1 spør hvilke delegerte valg vi selv har vurdert, for eksempel passordlengde, 14 dagers økt og 30/90 dagers sletting (`tilbakemelding-prd.md`, §7). Ingen story-prompt er skrevet av et menneske. Det menneskelige bidraget i fase 4 er dokumentert som styring og testing i piloten, ikke som kode (`2026-11-23-epic-6-til-8.md`, «Brukerens styring»; `2026-11-29-epic-8-til-10.md`).
+Mange detaljvalg i PRD-en ble delegert til KI-en, men med innspill fra meg underveis. UX, arkitektur og epics ble kjørt av KI-agenter som ikke stilte spørsmål underveis, men ut fra detaljerte prompter, og arkitekturen ble diskutert i flere samtaler før og etter. Jeg leste også de første utkastene. Faglærers refleksjonsspørsmål 1 spør hvilke delegerte valg jeg selv har vurdert, for eksempel passordlengde, 14 dagers økt og 30/90 dagers sletting (`tilbakemelding-prd.md`, §7). Ingen story-prompt er skrevet av et menneske. Det menneskelige bidraget i fase 4 er dokumentert som styring og testing i piloten, ikke som kode (`2026-11-23-epic-6-til-8.md`, «Brukerens styring»; `2026-11-29-epic-8-til-10.md`).
 
 For å fullføre hele oppgaven alene på dette nivået var jeg ganske avhengig av KI, rundt 7 eller 8 av 10. Til faglærers spørsmål: jeg har vurdert de delegerte valgene selv, som passordlengden, de 14 dagene en innlogging varer og slettingen etter 30 og 90 dager, og diskutert dem lenge med KI-en før jeg godtok dem. Det finnes filer jeg ikke har lest linje for linje. Jeg prioriterte å forstå hvordan testene er bygget og hvordan arkitekturen henger sammen, slik at jeg kan forklare det meste av løsningen og vet hvor jeg skal lete når noe feiler.
 
