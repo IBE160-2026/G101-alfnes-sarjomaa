@@ -45,3 +45,6 @@
 - [ ] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — Daniel har ikke bidratt; alle sjekker gjort av Sondre alene. Skal stå i refleksjonsrapporten
 - [x] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — CLAUDE.md sier at et gruppemedlem merger hver epic-PR, som ikke stemmer med auto-merge-regelen fra 30. nov. (løst 2026-11-30)
 - [ ] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — ny runde med manuelle sjekker før innleveringen 5. des., med enhet, maskin og tider notert
+- [ ] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — skriv de 23 stedene merket `[Gruppa skriver]` i refleksjonsrapporten, og fyll inn studentnummer og dato
+- [ ] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — 4. des.: siste ponytail-debt, zip med `scripts/make-zip.sh`, og en sjekk av at den kjører uten nøkkel
+- [ ] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — lever zip og rapport i Canvas innen 5. des.
