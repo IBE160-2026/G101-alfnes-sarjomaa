@@ -120,7 +120,9 @@ beslutningsdokumentasjonen. Vår [[beslutninger]] fyller samme rolle inntil `_bm
 ## Forskjell fra vår arbeidsflyt
 
 G23 bruker personlige feature-branches (`carmen/product-brief-forbedringer`) for dokumentgjennomgang.
-**G101 jobber kun på `main`** — ingen feature branches.
+G101 legger **dokumentasjon rett på `main`**, og **implementeringen på én branch per epic** (og
+planleggingen i fase 3 på sin egen), som ender i én PR. Ingen andre feature branches. Regelen
+gjelder fra 2026-11-21, se [[beslutninger]]. Før det jobbet G101 bare på `main`.
 
 
 ## Hva G101 faktisk har levert

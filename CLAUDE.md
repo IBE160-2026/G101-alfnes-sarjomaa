@@ -240,7 +240,7 @@ Se [[sensorveiledning-del-1]] **før hver fase**. Tre konsekvenser som lett glem
 - [x] `proposal.md` (fjorårets format, ikke krevd i år). Se [[proposal]]
 - [x] **Fase 2 — `PRD.md`** (skill: `bmad-prd`), `status: final` 2026-10-13. 33 FR-er merket Stage 1/2. Se [[beslutninger]]
 - [x] **Fase 3** 2026-11-21/22 på branchen `fase-3-planlegging`: UX, arkitektur, krysssjekk, impeccable-critique, 38 stories, sprintplan. Se [[plan-fase-3-og-4]]
-- [ ] Fase 4 — implementering, én branch per epic ← **nå**. Epic 1–7 og story 8.1 merget til `main` 2026-11-23/24 (PR #2–#9 og #19, CI grønn på Node 22/26 og Postgres). SM-1-porten er åpen til de manuelle sjekkene er gjort. Pilot på https://toppsvar.vercel.app, med månedlig Vercel Cron
+- [ ] Fase 4 — implementering, én branch per epic ← **nå**. Epic 1–10 merget til `main` 2026-11-23 til 30 (PR #2–#25, CI grønn på Node 22/26 og Postgres). Story 8.2–8.4 er ikke bygget. SM-1-porten bestått 2026-11-30: de manuelle sjekkene og anonymitetsrevisjonen er gjort av Sondre alene. Trinn 1 fryses 1. des. Pilot på https://toppsvar.vercel.app, med månedlig Vercel Cron
 - [ ] Refleksjonsrapport
 
 Fase 1 er satt til `status: final`. Samme status brukes på `addendum.md`, og skal brukes
