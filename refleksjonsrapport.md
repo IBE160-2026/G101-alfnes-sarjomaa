@@ -7,8 +7,8 @@
 
 **Gruppemedlemmer:**
 
-- Sondre Alfnes - [Student-ID/E-post]
-- Daniel P Sarjomaa - [Student-ID/E-post]
+- Sondre Alfnes - studentnummer og e-post står i utgaven som er levert i Canvas
+- Daniel P Sarjomaa
 
 **Dato:** 01.12.2026
 
