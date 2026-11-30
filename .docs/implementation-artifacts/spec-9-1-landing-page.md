@@ -2,7 +2,7 @@
 title: 'Story 9.1: Launch-style landing page'
 type: 'feature'
 created: '2026-11-29'
-status: 'review'
+status: 'done'
 baseline_revision: '341bfd5'
 review_loop_iteration: 1
 followup_review_recommended: true

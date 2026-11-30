@@ -2,7 +2,7 @@
 title: 'Story 9.2: Mention Family Feud on the landing page'
 type: 'feature'
 created: '2026-11-29'
-status: 'review'
+status: 'done'
 baseline_revision: 'a1701d1'
 context:
   - '{project-root}/.docs/planning-artifacts/prds/prd-Toppsvar-2026-10-12/prd.md'

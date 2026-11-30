@@ -2,7 +2,7 @@
 title: 'Story 10.1: English and Norwegian across the app'
 type: 'feature'
 created: '2026-11-29'
-status: 'review'
+status: 'done'
 baseline_revision: 'a1701d1'
 context:
   - '{project-root}/.docs/planning-artifacts/prds/prd-Toppsvar-2026-10-12/prd.md'

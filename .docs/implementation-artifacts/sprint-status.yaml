@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 00:10
-last_updated: 11-29-2026 23:30
+last_updated: 11-30-2026 12:00
 project: Toppsvar
 project_key: NOKEY
 tracking_system: file-system
@@ -83,7 +83,7 @@ development_status:
   6-5-a-full-round-without-a-model-key-end-to-end: done
   epic-6-retrospective: optional
 
-  epic-7: in-progress
+  epic-7: done
   7-1-demo-mode-with-one-command: done
   7-2-judge-evaluation-against-protoqa: done
   7-3-traceability-manual-checklists-and-the-sm-1-gate: done
@@ -91,7 +91,10 @@ development_status:
   7-5-pilot-deployment-first-to-cut: done
   epic-7-retrospective: optional
 
-  epic-8: in-progress
+  # epic-8 is done: every built story is merged. 8-2, 8-3 and 8-4 (FR-22, FR-28,
+  # FR-29) were not built by the Stage 1 freeze and are left for later Stage 2 work.
+  # The status vocabulary has no value for that, so they stay backlog.
+  epic-8: done
   8-1-play-a-ready-made-question-set: done
   8-2-reorder-groups-in-review: backlog
   8-3-assisted-guess-matching: backlog
@@ -105,11 +108,11 @@ development_status:
   8-11-score-by-count-or-by-percent: done
   epic-8-retrospective: optional
 
-  epic-9: in-progress
+  epic-9: done
   9-1-launch-style-landing-page: done
-  9-2-mention-family-feud-on-the-landing-page: review
+  9-2-mention-family-feud-on-the-landing-page: done
   epic-9-retrospective: optional
 
-  epic-10: in-progress
-  10-1-english-and-norwegian: review
+  epic-10: done
+  10-1-english-and-norwegian: done
   epic-10-retrospective: optional
