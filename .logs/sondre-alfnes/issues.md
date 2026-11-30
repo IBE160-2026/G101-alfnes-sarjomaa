@@ -43,5 +43,5 @@
 - [ ] 2026-11-30 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — velg standardspråk: nettleserens språk (nå) eller alltid norsk (én linje i `parseLocale`)
 - [ ] 2026-11-30 [tilbakemeldinger-og-forside](993-2026-11-29-23-06-00-tilbakemeldinger-og-forside.md) — les over den engelske teksten i appen, særlig forsiden
 - [ ] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — Daniel har ikke bidratt; alle sjekker gjort av Sondre alene. Skal stå i refleksjonsrapporten
-- [ ] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — CLAUDE.md sier at et gruppemedlem merger hver epic-PR, som ikke stemmer med auto-merge-regelen fra 30. nov.
+- [x] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — CLAUDE.md sier at et gruppemedlem merger hver epic-PR, som ikke stemmer med auto-merge-regelen fra 30. nov. (løst 2026-11-30)
 - [ ] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — ny runde med manuelle sjekker før innleveringen 5. des., med enhet, maskin og tider notert
