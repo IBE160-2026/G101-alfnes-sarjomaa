@@ -30,7 +30,11 @@ ingen `hooks:`, og ingen fil gjør nettverkskall eller starter prosesser.
 
 **Bruk i appen:** forsiden kopierer bare de kit-filene den bruker til `src/components/stageshow/`,
 med lisensteksten øverst i hver fil. Kopien av `cursor.tsx` og `cursors.tsx` er trimmet til de
-tre markørene demoen viser (pil, I-strek og hånd); resten finnes i `kit/` her. `lucide-react` (som `kit/parts/Icon.tsx` trenger) er ikke
+tre markørene demoen viser (pil, I-strek og hånd); resten finnes i `kit/` her. Fra 2026-11-30 er
+også det forsiden ikke bruker tatt ut av kopien (funn 7 i ponytail-revisjonen): `clock.ts` med
+filmklokka, `LockScreen`, `Notification` og `WALLPAPER` i `phone.tsx` med CSS-en sin, `startSlope`,
+film-kroken `window.__stageshow` i `stage.tsx` og klassene `ss-fade-*`, `ss-recede`, `ss-glass`,
+`ss-window`, `ss-popover` og `ss-keep-mono`, og keyframes `ss-spin` og `ss-fade-in`. `lucide-react` (som `kit/parts/Icon.tsx` trenger) er ikke
 lagt til som avhengighet; de kopierte filene bruker det ikke. Kittet er skrevet for React 18,
 men virker på React 19.
 

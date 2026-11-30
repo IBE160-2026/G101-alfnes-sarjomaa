@@ -38,7 +38,6 @@ import {
   type Target,
 } from "./measure";
 import { StillContext, useReducedMotion } from "./reduced-motion";
-import { clock } from "./clock";
 import { clamp, easeInOutCubic, isDev, warn } from "./util";
 
 // The stage: fits a design-size scene into its container, runs the script
@@ -143,12 +142,12 @@ export function Stage<S extends object>({
   fidelity = "standard",
   specimen,
   unframed,
-  speed: speedProp = 1,
+  speed = 1,
   accent,
   tokens,
   ground,
   fill: fillProp = false,
-  theme: themeProp = "light",
+  theme = "light",
   className,
   children,
 }: StageProps<S>) {
@@ -186,17 +185,6 @@ export function Stage<S extends object>({
   const [scale, setScale] = useState(1);
   const scaleRef = useRef(1);
   scaleRef.current = scale;
-  // film.mjs can slow every stage down (--slow) and film any stage dark (--dark)
-  const film =
-    typeof window === "undefined"
-      ? {}
-      : ((
-          window as unknown as {
-            __stageshow?: { slow?: number; theme?: Theme };
-          }
-        ).__stageshow ?? {});
-  const speed = speedProp / (film.slow ?? 1);
-  const theme = film.theme ?? themeProp;
   const [kind, setKind] = useState<CursorKind>(cursor?.kind ?? "pointer");
   // A ring that spreads from the click point and fades, drawn under the cursor
   const ripple = (at: Point) => {
@@ -287,7 +275,7 @@ export function Stage<S extends object>({
   const remeasure = useCallback(() => {
     const p = passes.current;
     if (!p.frame)
-      p.frame = clock.layoutRaf(() => {
+      p.frame = requestAnimationFrame(() => {
         p.n = 0;
         p.frame = 0;
         if (!p.owed) return;
@@ -306,7 +294,7 @@ export function Stage<S extends object>({
   useLayoutEffect(remeasure);
   useLayoutEffect(
     () => () => {
-      clock.cancelLayoutRaf(passes.current.frame);
+      cancelAnimationFrame(passes.current.frame);
       passes.current = { n: 0, frame: 0, owed: false };
     },
     [],
@@ -334,15 +322,15 @@ export function Stage<S extends object>({
     let live = true;
     let frame = 0;
     const release = () => {
-      frame = clock.layoutRaf(() => {
-        frame = clock.layoutRaf(() => live && setSettling(false));
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => live && setSettling(false));
       });
     };
     if (!document.fonts || document.fonts.status === "loaded") release();
     else document.fonts.ready.then(() => live && release());
     return () => {
       live = false;
-      clock.cancelLayoutRaf(frame);
+      cancelAnimationFrame(frame);
     };
   }, [layout]);
 
