@@ -1,9 +1,9 @@
 # Refleksjonsrapport - Programmering med KI
 
-> **Status:** Utkast laget med KI 2026-11-24 fra kildene i repoet. Gruppa må lese, rette og skrive de markerte delene før innlevering i Canvas 5. desember.
+> **Status:** Utkast laget med KI 2026-11-24 fra kildene i repoet, oppdatert 2026-11-30. Gruppa må lese, rette og skrive de markerte delene før innlevering i Canvas 5. desember.
 >
-> Ordantall i utkastet: ca. 5 300 ord, medregnet stiene og de ca. 750 ordene i **[Gruppa skriver]**-markeringene. Når markeringene er byttet ut med gruppas egen tekst, bør rapporten holdes rundt 5 000 ord (malen sier 3 000–5 000). Kutt i 3.3 eller 8 ved behov.
-> Steder merket **[Gruppa skriver]** handler om meninger, opplevelser og samarbeid som repoet ikke kan vise. Alle tall og eksempler har en sti i repoet, slik at de kan kontrolleres. Tallene gjelder per 24. november (HEAD `7bbc4a1`) og må oppdateres hvis noe endres før innlevering.
+> Ordantall i utkastet: ca. 5 600 ord, medregnet stiene og **[Gruppa skriver]**-markeringene. Når markeringene er byttet ut med gruppas egen tekst, bør rapporten holdes rundt 5 000 ord (malen sier 3 000–5 000).
+> Steder merket **[Gruppa skriver]** handler om meninger, opplevelser og samarbeid som repoet ikke kan vise. Alle tall og eksempler har en sti i repoet, slik at de kan kontrolleres. Tallene gjelder per 30. november (HEAD `61056e8`) og må oppdateres hvis noe endres før innlevering.
 
 ## 1. Gruppeinformasjon
 
@@ -45,8 +45,8 @@ Piloten kjører på <https://toppsvar.vercel.app>.
 
 Repoet viser dette:
 
-- Alle 296 commits fra gruppa er gjort av Sondre Alfnes. De 6 andre er faglærers tilbakemeldingsfiler og oppsett (`git log --format='%an' | sort | uniq -c`).
-- Alle ni pull requests er opprettet og merget av samme konto (`gh pr list --state merged`).
+- Alle 462 commits fra gruppa er gjort av Sondre Alfnes. De 6 andre er faglærers tilbakemeldingsfiler og oppsett (`git shortlog -sne`).
+- Alle 17 pull requests (#1–#9 og #19–#26) er opprettet og merget av samme konto (`gh pr list --state merged`).
 - Ingen rad i `wiki/prosjekt/beslutninger.md` navngir hvem i gruppa som tok beslutningen.
 
 > **[Gruppa skriver]** Beskriv hvordan arbeidet faktisk ble fordelt mellom dere to, også arbeid som ikke synes i git: diskusjoner, testing, lesing og godkjenning av dokumenter, møter. Hvorfor ble all committing gjort fra én konto? Var det et bevisst valg, for eksempel parprogrammering ved én maskin, eller ble det bare slik?
@@ -55,7 +55,7 @@ Repoet viser dette:
 
 - **Git og GitHub.** Fra 21. november var regelen dokumentasjon på `main` og én branch med én PR per epic, fordi sensorveiledningen nevner «branches, pull requests, issues» (`CLAUDE.md`, `wiki/kurs/sensorveiledning-del-1.md`). KI-en committet lokalt i små biter med norske meldinger. Et menneske leste gjennom og pushet.
 - **Wikien.** Obsidian-lik wiki i `wiki/` med beslutningslogg.
-- **Logger.** Sesjonslogger i `.logs/sondre-alfnes/`, og en liste over åpne punkter i `.logs/sondre-alfnes/issues.md`. GitHub Issues ble ikke brukt.
+- **Logger og issues.** Sesjonslogger i `.logs/sondre-alfnes/`, og en liste over åpne punkter i `.logs/sondre-alfnes/issues.md`. Fra 24. november ble de åpne punktene før frysen også lagt inn som GitHub Issues (#10–#18). Sju av dem ble lukket 30. november.
 
 > **[Gruppa skriver]** Hvilke kanaler brukte dere seg imellom (Teams, Discord, fysiske møter)? Hvordan fungerte det?
 
@@ -67,7 +67,7 @@ KI ble brukt i alle faser, og stadig mer selvstendig. I fase 1–2 brukte vi Cla
 - Mellom storiene kjørte orkestratoren lint, typesjekk og testene selv, «i stedet for å stole på agentens rapport» (`prompting/fase-4-implementering/2026-11-22-epic-1.md`).
 - Etter hver epic kjørte tre gjennomganger parallelt (`bmad-code-review`, `ponytail-review` og en `impeccable`-audit), fulgt av én opprettingsrunde (`prompting/fase-4-implementering/2026-11-23-epic-2-til-5.md`).
 
-Av 302 commits har 282 en `Co-Authored-By: Claude`-linje. Det viser hvor stor del av arbeidet som gikk gjennom KI.
+Av 468 commits har 440 en `Co-Authored-By: Claude`-linje. Det viser hvor stor del av arbeidet som gikk gjennom KI.
 
 ### 2.3 Teknologi og verktøy
 
@@ -91,13 +91,13 @@ Arbeidet fulgte BMAD fase for fase: brief → PRD → UX og arkitektur → epics
 
 **Fase 2: Utvikling**
 
-Implementeringen skjedde 22.–24. november på én branch per epic, og endte i PR #2–#9. Per 24. november er 36 av 39 stories ferdige. De 3 i backlog er resten av trinn 2 (FR-22, FR-28, FR-29). Story 5.6 kom i tillegg etter faglærers PRD-tilbakemelding (`.docs/implementation-artifacts/sprint-status.yaml`).
+Implementeringen skjedde 22.–30. november på én branch per epic, og endte i PR #2–#9 og #19–#26. Per 30. november er epic 1–10 merget, og 46 av 49 stories er ferdige. De 3 som ikke er bygget, er story 8.2–8.4 (FR-22, FR-28, FR-29, alle trinn 2). Story 5.6 kom i tillegg etter faglærers PRD-tilbakemelding (`.docs/implementation-artifacts/sprint-status.yaml`).
 
-Hver story har en spesifikasjon med en egen gjennomgangsdel (`.docs/implementation-artifacts/spec-*.md`). Epic-gjennomgangene ligger i `.docs/implementation-artifacts/reviews/`, og PR-tekstene i `prompting/fase-4-implementering/pr/`. En PR ble merget først når `ponytail-review` hadde gitt «Ship» og CI var grønn på Node 22 og 26.
+Hver story har en spesifikasjon med en egen gjennomgangsdel (`.docs/implementation-artifacts/spec-*.md`). Epic-gjennomgangene ligger i `.docs/implementation-artifacts/reviews/`, og PR-tekstene i `prompting/fase-4-implementering/pr/`. En PR ble merget først når funnene fra `ponytail-review` var rettet og CI var grønn på Node 22, Node 26 og Postgres.
 
-Testene vokste fra 387 unit- og integrasjonstester og 81 e2e-tester etter epic 2, til 820 og 100 etter epic 8 (`pr/pr-epic-8-trinn-2.md`). `tests/TRACE.md` kobler hver FR og NFR til testene som beviser den.
+Testene vokste fra 387 unit- og integrasjonstester og 81 e2e-tester etter epic 2, til 820 og 100 etter epic 8, og til 871 (pluss 1 hoppet over) og 128 per 30. november (`pr/pr-epic-10-norsk-standard.md`). `tests/TRACE.md` kobler hver FR og NFR til testene som beviser den.
 
-Tempoet var svært ujevnt. Det kom 22 commits fra 7. september til 20. november, og 280 fra 21. til 24. november. Se 3.2 og 4.2.
+Tempoet var svært ujevnt. Det kom 22 commits fra 7. september til 20. november, og 446 fra 21. til 30. november. Se 3.2 og 4.2.
 
 ---
 
@@ -109,7 +109,7 @@ Tempoet var svært ujevnt. Det kom 22 commits fra 7. september til 20. november,
 
 - **Problem.** PRD-en lover at ingenting kobler et svar til en lenke eller et tidspunkt etter at innsamlingen er stengt (FR-11 til FR-13). Det er lett å bryte uten å merke det, for eksempel med et `created_at`-felt, en auto-økende ID, radrekkefølgen i en databasedump eller en logglinje. Det første PRD-utkastet hadde selv slike hull. En svarsett-ID kunne for eksempel koble én persons svar på tvers av spørsmål (`prompting/fase-2-planlegging/...`, punkt 4).
 - **Løsning.** Arkitekturen gjorde stengingen til det eneste anonymiseringssteget (AD-7 til AD-10). Lenkehashene slettes, svarene får en tilfeldig nøkkel per spørsmål, og tabellen ryddes med `VACUUM FULL`. Epic 3 bygde tester som inspiserer skjema og data etter stenging. Gjennomgangen av epic 3 fant at tre av testene ville vært grønne selv om beskyttelsen var fjernet: en `VACUUM` som kunne hoppes over i stillhet, en test som ikke skilte `VACUUM FULL` fra vanlig `VACUUM`, og låsetester som passerte uten `FOR UPDATE` (`reviews/epic-3-bmad-code-review.md`). Testene ble skrevet om, og det ble kontrollert at de feiler når beskyttelsen fjernes. Grensene som gjenstår, står i README under «Anonymitet».
-- **KI sin rolle.** KI-en skrev både skjemaet og testene, og bommet begge steder. Feilene ble fanget av KI-gjennomganger med eget anonymitetsfokus, og av kravet om at en test må kunne bli rød. Faglærer spurte direkte hvordan vi har kontrollert at et KI-generert skjema oppfyller FR-12 og FR-13 (`tilbakemelding-prd.md`, §7). Den manuelle anonymitetsrevisjonen (`tests/manual/anonymity-audit.md`) er ennå ikke kjørt.
+- **KI sin rolle.** KI-en skrev både skjemaet og testene, og bommet begge steder. Feilene ble fanget av KI-gjennomganger med eget anonymitetsfokus, og av kravet om at en test må kunne bli rød. Faglærer spurte direkte hvordan vi har kontrollert at et KI-generert skjema oppfyller FR-12 og FR-13 (`tilbakemelding-prd.md`, §7). Den manuelle anonymitetsrevisjonen (`tests/manual/anonymity-audit.md`) ble kjørt 30. november med resultatet «pass». Sondre gjorde den alene og hadde begge rollene, og han var også forfatter av siste endring i stiene som ble revidert. Kravet om en uavhengig revisor ble derfor ikke oppfylt.
 
 > **[Gruppa skriver]** Svar på faglærers spørsmål med egne ord. Har noen av dere selv lest skjemaet (`src/server/db/schema.ts`) og en databasedump etter stenging?
 
@@ -133,13 +133,8 @@ Tempoet var svært ujevnt. Det kom 22 commits fra 7. september til 20. november,
 Repoet viser lite om samarbeidet. Fakta er disse:
 
 - Daniel P Sarjomaa har ingen commits, PR-er, sesjonslogger eller navngitte beslutninger i repoet. Ifølge `wiki/kurs/kunngjoringer.md` var GitHub-invitasjonen hans ennå ikke godtatt 20. september. Det ble løst senere, og begge har skrivetilgang.
-- Alle ni PR-er er opprettet og merget av samme konto, uten kommentarer fra et annet gruppemedlem. Kodegjennomgangen i PR-ene er derfor KI-gjennomganger, ikke gjennomgang fra en medstudent.
-- Flere manuelle sjekker krever en annen person enn den som gjorde den siste endringen (`tests/manual/checklist.md`, `tests/manual/anonymity-audit.md`):
-  - anonymitetsrevisjonen;
-  - en kjøring på en annen maskin;
-  - en runde på ekte telefoner.
-
-  Ingen av dem er gjort.
+- Alle 17 PR-er er opprettet og merget av samme konto, uten kommentarer fra et annet gruppemedlem. Kodegjennomgangen i PR-ene er derfor KI-gjennomganger, ikke gjennomgang fra en medstudent.
+- Flere manuelle sjekker krever en annen person enn den som gjorde den siste endringen (`tests/manual/checklist.md`, `tests/manual/anonymity-audit.md`): anonymitetsrevisjonen, en kjøring på en annen maskin og en runde på ekte telefoner. Alle ble gjort av Sondre alene 30. november.
 - Det var lange perioder uten aktivitet. Mellom 14. oktober og 20. november er det bare to commits fra gruppa, begge 3. november.
 - Den eneste dokumenterte flettekonflikten var to rader i `wiki/prosjekt/beslutninger.md` fra hver sin branch. Begge radene ble beholdt (`prompting/fase-4-implementering/2026-11-23-epic-6-til-8.md`).
 
@@ -175,7 +170,7 @@ CI kjørte på GitHub først 23. november, og fant feil som ikke viste seg lokal
 
 Gjennomgangene ga mye støy. I epic 1 rapporterte gjennomgangene per story i alt 200 funn: 53 ble rettet og 120 avvist som feil eller irrelevante (`2026-11-22-epic-1.md`). Rapportene for epic-gjennomgangene lister også mange «dismissed» funn (`reviews/epic-*-bmad-code-review.md`). Det krevde vurdering å skille ekte feil fra falske alarmer. Ett eksempel: et forslag om å importere varselteksten inn i testen ble avvist, fordi en test som importerer teksten den skal sjekke, ikke kan fange en feil tekst (`spec-5-6-*.md`).
 
-**Et avvik som fortsatt står**
+**Et avvik som ble funnet sent**
 
 `data/protoqa/ATTRIBUTION.md` sa først at spørsmålssettene ble oversatt «by hand» og at «No model or API was used». Prompt- og beslutningsloggen sier at settene ble «oversatt av KI uten modellkall»: Claude Code-agenten oversatte, men dommerens API ble ikke brukt. Avviket ble funnet da dette utkastet ble skrevet, og `ATTRIBUTION.md` er rettet 2026-11-24 til å si at kodeassistenten oversatte og gruppa gjennomgikk. Oversettelsene ble også rettet etter gjennomgangen av epic 8 (`reviews/epic-8-bmad-code-review.md`, commit `1886bef`).
 
@@ -189,7 +184,7 @@ Gjennomgangene ga mye støy. I epic 1 rapporterte gjennomgangene per story i alt
 
 **Effektivitet og produktivitet:**
 
-Fra 21. til 24. november ble UX, arkitektur, epics og 36 stories laget, med 820 unit- og integrasjonstester, 100 e2e-tester, åtte epic-PR-er og en pilot i drift. KI-en gjorde mye parallelt: UX og arkitektur som to samtidige subagenter, tre gjennomganger per epic, og to subagenter som laget skjermbilder og diagrammer til README. Konsekvensanalysen av faglærers PRD-tilbakemelding (3.1) tok kort tid.
+Fra 21. til 30. november ble UX, arkitektur, epics og 46 stories laget, med 871 unit- og integrasjonstester, 128 e2e-tester, 17 PR-er og en pilot i drift. KI-en gjorde mye parallelt: UX og arkitektur som to samtidige subagenter, tre gjennomganger per epic, og to subagenter som laget skjermbilder og diagrammer til README. Konsekvensanalysen av faglærers PRD-tilbakemelding (3.1) tok kort tid.
 
 > **[Gruppa skriver]** Hvilke oppgaver opplevde dere at gikk mye raskere? Finnes det noe som gikk *tregere* med KI, for eksempel på grunn av gjennomgang, retting eller bruksgrenser? (Én økt hadde 70 minutters pause på grunn av bruksgrensene, ifølge `2026-11-23-epic-6-til-8.md`.)
 
@@ -234,8 +229,8 @@ PRD-en ble ferdigstilt på «autopilot», og UX, arkitektur og epics ble kjørt 
 
 **Prosessrisiko:**
 
-- **Tidsfordeling.** 280 av 302 commits er fra fire dager i november. Sensorveiledningen nevner «nesten all kode lagt inn i én eller noen få commits rett før fristen» som et varseltegn. Vi har mange små commits, men de er samlet i tid.
-- **SM-1-porten er ikke bestått.** De manuelle sjekkene gjenstår: tilgjengelighet på ekte enheter, tidsmålinger, en kjøring utført av en person og anonymitetsrevisjonen (`tests/manual/checklist.md`: «Status: not passed»).
+- **Tidsfordeling.** 446 av 468 commits er fra de ti dagene 21.–30. november. Sensorveiledningen nevner «nesten all kode lagt inn i én eller noen få commits rett før fristen» som et varseltegn. Vi har mange små commits, men de er samlet i tid.
+- **SM-1-porten ble bestått 30. november**, dagen før frysen (`tests/manual/checklist.md`: «Status: passed»). Sondre kjørte alle radene alene på piloten. Enhet, maskin og målte tider ble ikke notert, og radene som ber om en annen person, ble gjort av ham selv.
 - **Trinn 2 er startet før trinn 1 er godkjent**, som et bevisst avvik fra PRD §6.5 (`wiki/prosjekt/beslutninger.md`, 2026-11-23).
 - **Ingen retrospektiver.** Ingen epic-retrospektiver er kjørt (`sprint-status.yaml`).
 
@@ -252,9 +247,9 @@ PRD-en ble ferdigstilt på «autopilot», og UX, arkitektur og epics ble kjørt 
 
 En kort, nøytral oppsummering av det repoet viser:
 
-- **Leveransen.** Trinn 1 er bygget og testet automatisk. Trinn 2 er delvis levert. Piloten kjører.
-- **Kvalitetskontrollen** var omfattende, men nesten helt KI-basert. Den menneskelige kontrollen er dokumentert som styring og enkeltrettelser, ikke som linje-for-linje-gjennomgang.
-- **Det som gjenstår**, og som bare mennesker kan gjøre: de manuelle sjekkene, anonymitetsrevisjonen og vurderingen av de delegerte valgene.
+- **Leveransen.** Trinn 1 er bygget, testet automatisk og har bestått SM-1. Trinn 2 er delvis levert: story 8.2–8.4 er ikke bygget. Piloten kjører.
+- **Kvalitetskontrollen** var omfattende, men nesten helt KI-basert. Den menneskelige kontrollen er dokumentert som styring, testing i piloten og én manuell runde, ikke som linje-for-linje-gjennomgang.
+- **Det som gjenstår**, og som bare mennesker kan gjøre: vurderingen av de delegerte valgene, og en ny manuell runde med notert enhet og tid før innleveringen.
 - **Måltallene.** SM-2 er under målet, og SM-4 er ikke målt.
 
 > **[Gruppa skriver]** Var KI en netto positiv eller negativ faktor for dere? Hva er den viktigste lærdommen om å bruke KI i utviklingsprosessen? Svar med egne ord, gjerne med ett konkret eksempel som begrunnelse.
@@ -267,7 +262,7 @@ En kort, nøytral oppsummering av det repoet viser:
 
 **Hvem er ansvarlig for koden når KI har bidratt?**
 
-> **[Gruppa skriver]** Hvem er ansvarlig når 282 av 302 commits har KI som medforfatter? Står dere inne for hver linje? Hva betyr det at koden er merget uten at et annet menneske har lest PR-en?
+> **[Gruppa skriver]** Hvem er ansvarlig når 440 av 468 commits har KI som medforfatter? Står dere inne for hver linje? Hva betyr det at koden er merget uten at et annet menneske har lest PR-en?
 
 **Hvordan sikrer man kvalitet når KI genererer kode?**
 
@@ -339,7 +334,7 @@ Fra repoet:
 - Repoet er offentlig. Ekte navn fra `.idea/` skal aldri inn i en sporet fil, og demo- og testdata er oppdiktet (`CLAUDE.md`).
 - Lokale absolutte stier med brukernavn kom inn i en spesifikasjon og i promptarkivet. De ble erstattet med plassholdere (`2026-11-23-epic-2-til-5.md`).
 - Lenketokens lekket til terminalloggen (se 3.3).
-- I svarskjemaet står det alltid at svar kan sendes til en ekstern KI-tjeneste. Kallene ber leverandøren om ikke å lagre dataene (`data_collection: "deny"`), og nøkkelen har en kredittgrense på USD 0,10 (`delivery-notes.md`).
+- I svarskjemaet står det alltid at svar kan sendes til en ekstern KI-tjeneste. Kallene ber leverandøren om ikke å lagre dataene (`data_collection: "deny"`), og nøkkelen har en kredittgrense på USD 0,10 (`ARCHITECTURE-SPINE.md`).
 - Spill slettes etter 30 eller 90 dager. Pilotdatabasen slettes når emnet er over (README, «Anonymitet»).
 
 **Hemmeligheter.** Ingen nøkler ligger i repoet, og `.env.example` er uten verdier. Subagentene hadde ingen nøkkel, og testene kjører uten nett. Skallnøkkelen fra et annet prosjekt (3.3) viser likevel at hemmeligheter på utviklermaskinen er en risiko når en KI-agent kjører kommandoer der.
@@ -356,7 +351,7 @@ Flere tiltak skal gjøre koden vedlikeholdbar. Mappestrukturen følger arkitektu
 
 Utfordringene er av en annen type enn ved menneskeskrevet kode:
 
-- **Mengden.** Med 36 spesifikasjoner, 24 gjennomgangsrapporter og over 900 tester er det mye å sette seg inn i for en ny utvikler.
+- **Mengden.** Med 48 spesifikasjoner, 48 gjennomgangsfiler og nesten 1 000 tester er det mye å sette seg inn i for en ny utvikler.
 - **Feilsøking.** De vanskeligste feilene oppsto i grensen mellom koden og miljøet, ikke i KI-ens logikk: Next 16, axe og animasjoner, og forskjeller mellom PGlite og ekte Postgres. KI-en fant ofte årsaken selv, men først etter at CI eller et ekte kall hadde vist symptomet. Tre ustabile tester ble rettet ved å vente på den faktiske tilstanden, uten å svekke sjekken (`2026-11-23-epic-2-til-5.md`).
 
 ### 6.2 Standarder og beste praksis
@@ -464,16 +459,19 @@ Denne delen må hvert gruppemedlem skrive selv. Utkastet gir bare spørsmål å 
 | Testsporing og manuelle sjekker | `tests/TRACE.md`, `tests/manual/checklist.md`, `tests/manual/anonymity-audit.md` |
 | Dommerevaluering og kreditering | `spec-7-2-judge-evaluation-against-protoqa.md`, `data/protoqa/ATTRIBUTION.md`, `npm run judge:eval` |
 
-**Nøkkeltall per 24. november:**
+**Nøkkeltall per 30. november:**
 
 | Hva | Tall |
 |---|---|
-| Commits | 302: 296 fra gruppa, 6 fra faglærer. 282 med KI som medforfatter |
-| Pull requests | 9 merget |
-| Stories | 36 av 39 ferdige |
-| Tester | 820 unit og integrasjon, 100 e2e |
+| Commits | 468: 462 fra gruppa (alle fra Sondre Alfnes), 6 fra faglærer. 440 med KI som medforfatter |
+| Pull requests | 17 merget |
+| Stories | 46 av 49 ferdige, epic 1–10. Story 8.2–8.4 ikke bygget |
+| Tester | 871 unit og integrasjon (pluss 1 hoppet over), 128 e2e |
+| SM-1 | Bestått 30. november, kjørt av én person |
 | SM-2 | B-cubed F1 0,6849 (mål 0,70) |
-| SM-1 | Ikke bestått, fordi de manuelle sjekkene gjenstår |
+| SM-3 | Anonymitetsrevisjon «pass» 30. november, én person i begge roller |
+| SM-4 | Ikke kjørt, flyttet til trinn 2 |
+| Snarveier | 23 `shortcut:`-kommentarer (`reviews/ponytail-debt-2026-11-30.md`) |
 
 ---
 
