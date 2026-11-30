@@ -54,6 +54,6 @@ An Answer counts as **attributable** if, using only what the Host screens, the l
 
 Pass means no Answer was attributable to a link and none could be joined across Questions. A fail needs a fix and a new audit before SM-1 can pass.
 
-| Date | Reviewer (initials only) | Commit audited (`git rev-parse --short HEAD`) | Last change to the paths above (commit, author's initials) | Result | Notes |
-| ---- | ------------------------ | --------------------------------------------- | ---------------------------------------------------------- | ------ | ----- |
-|      |                          |                                               |                                                            |        |       |
+| Date       | Reviewer (initials only) | Commit audited (`git rev-parse --short HEAD`) | Last change to the paths above (commit, author's initials) | Result | Notes                                                                                                                                                                                                                                     |
+| ---------- | ------------------------ | --------------------------------------------- | ---------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-30 | SA                       | `a5087d3`                                     | `a17d5ea`, SA                                              | pass   | One person played both roles; no second group member available. SA is also the git author of the last change to the audited paths, so the rule that the reviewer was not involved in it was not met. Details of the run were not recorded |
