@@ -9,7 +9,7 @@
 > Mal: `IBE160/beergame/.grading/reflection-report-template.md` (910 ord).
 > Årets mal ligger i Canvas under Moduler → Prosjektoppgaven → Refleksjonsrapport, som
 > `reflection-report-template.md` (6,1 kB). Fjorårets fil er 6 246 byte, så de er trolig
-> identiske. Canvas har ingen forhåndsvisning, så det er ikke sjekket ord for ord (2026-11-21).
+> identiske. **Sjekket 2026-11-30:** årets mal ble lastet ned fra Canvas og er byte for byte lik fjorårets. `refleksjonsrapport.md` har nøyaktig de samme overskriftene.
 > Frist: **5. desember**, sammen med repoet som zip. Se [[tidsplan]].
 
 ## Hvorfor promptarkivet fortsatt er viktig
@@ -81,7 +81,7 @@ Malen selv sier 3 000–5 000 ord.
 
 ## Merk
 
-- Seksjon 7.4 var **individuell** i fjorårets mal. I år er rapporten gruppevis, så sjekk malen i Canvas før vi skriver den.
+- Seksjon 7.4 er **individuell** også i årets mal («Personlig refleksjon (individuelt)», én bolk per gruppemedlem), selv om resten av rapporten er gruppevis. Malen ber også om ordantall nederst. Sjekket 2026-11-30.
 - Emneansvarlig la fjorårets innleverte rapporter inn i gruppenes repo i etterkant som
   Canvas-eksport (`<4 siffer>_438085554_1.md`). Selve innleveringen skjedde altså i Canvas.
 - `SG-Closed-Group` lagde en `REFLECTION_REPORT_GUIDE.md` som kobler hver malseksjon til en

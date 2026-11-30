@@ -1,6 +1,9 @@
 # Kunngjøringer i Canvas — det som angår oss
 
-> Kilde: kunngjøringssiden i Canvas-emnet *IBE160 26H*, gjennomgått 2026-11-21. Den har ca. 50
+> Kilde: kunngjøringssiden i Canvas-emnet *IBE160 26H*, gjennomgått 2026-11-21 og sjekket på nytt 2026-11-30.
+> Siden 19. nov. har det bare kommet to kunngjøringer (22. nov.), begge om faglærers egen beergame. Ingen
+> av dem endrer kravene. Sensorveiledningen i Moduler er den samme som før (7 sider, laget 5. okt.).
+> Den har ca. 50
 > kunngjøringer fra 15. aug. til 19. nov. Her står bare det som påvirker prosjektet. Flyttede
 > forelesninger, studieteknikk-kvelder og «video lastet opp» er utelatt.
 > Kunngjøringene nevner studenter med navn, og har Teams-lenker. Ingenting av det skal hit,
