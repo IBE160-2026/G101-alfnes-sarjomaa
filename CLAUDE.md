@@ -16,6 +16,9 @@ kanonisk kilde for hva som gjelder — les den før du gjetter.
   planleggingen i fase 3) får sin egen branch, som ender i én PR som et gruppemedlem merger.
   Sensorveiledningen nevner «branches, pull requests, issues» under Prosess (30 %). Ingen andre
   feature branches. Se [[sensorveiledning-del-1]].
+- **KI-en kan merge selv** (fra 2026-11-30, Sondres valg) når en ny `ponytail-review` av den
+  endelige koden sier «Ship» uten Must-funn og CI er grønn. PR-er med en migrering som ikke bare
+  legger til, eller med et åpent produktvalg, venter på et gruppemedlem.
 - **Bruk subagenter** for å holde hovedkonteksten ren. Ikke la orkestratoren lese mange
   små filer den ikke faktisk trenger — deleger lesing/søk og behold konklusjonen. Eller bruk også subagents til å få egne eksperter innen egne domener.
 - **Dokumentér i `./wiki`.** Obsidian-lik vault med `[[wikilenker]]`. Nye notater skal
