@@ -1,10 +1,17 @@
 node_modules
 .next
 .data
-.env*
+**/.env*
 !.env.example
 .git
-.claude/worktrees
+.claude
+.docs
+docs-assets
+_bmad
+prompting
+wiki
+.logs
+tests
 .idea
 .vercel
 .hallmark
@@ -14,3 +21,4 @@ coverage
 *.zip
 *.log
 .DS_Store
+*.tsbuildinfo

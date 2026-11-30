@@ -347,6 +347,8 @@ Er port 3000 opptatt, bruk samme port begge steder, fordi lenkene i appen følge
 avgjørelsene. Vil du ha live gruppering, start appen tom med nøkkelen i stedet:
 `docker run --rm -p 3000:3000 -e OPENROUTER_API_KEY=<nøkkel> toppsvar npm run dev`.
 
+### Nøkler og dommeren
+
 **Appen kjører uten noen nøkkel.** Variablene står i [`.env.example`](.env.example). Kopier den
 til `.env.local` for å endre noe.
 
@@ -398,6 +400,8 @@ npm run judge:record -- inn.json .data/rulings/ut.json   # tar opp avgjørelser 
 ```
 
 </details>
+
+### Tester
 
 Testene trenger verken nøkkel eller nettverk:
 
