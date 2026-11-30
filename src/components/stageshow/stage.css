@@ -333,13 +333,6 @@
       var(--ss-well);
   }
 
-  .ss-stage[data-theme="glass"] .ss-window,
-  .ss-stage[data-theme="glass"] .ss-popover,
-  .ss-stage[data-theme="glass"] .ss-glass {
-    backdrop-filter: blur(24px) saturate(1.6);
-    -webkit-backdrop-filter: blur(24px) saturate(1.6);
-  }
-
   /* Cool grays (Stage greys="cool"): the canvas and well lose their warmth,
      for a scene that wants one cool family (macOS, a blue ground). Light
      theme only; dark, blueprint and glass have their own grounds */
@@ -380,51 +373,8 @@
   }
 
   /* Images, logos and avatars lose their color in grayscale */
-  .ss-stage[data-palette="mono"] img,
-  .ss-stage[data-palette="mono"] .ss-keep-mono {
+  .ss-stage[data-palette="mono"] img {
     filter: grayscale(1);
-  }
-
-  /* Edge fades. A crop must explain itself: content fades into the page
-     instead of being sliced. Length via --ss-fade. */
-  .ss-fade-b {
-    mask-image: linear-gradient(
-      to bottom,
-      #000 calc(100% - var(--ss-fade, 64px)),
-      transparent
-    );
-  }
-
-  .ss-fade-r {
-    mask-image: linear-gradient(
-      to right,
-      #000 calc(100% - var(--ss-fade, 64px)),
-      transparent
-    );
-  }
-
-  .ss-fade-br {
-    mask-image:
-      linear-gradient(
-        to bottom,
-        #000 calc(100% - var(--ss-fade, 64px)),
-        transparent
-      ),
-      linear-gradient(
-        to right,
-        #000 calc(100% - var(--ss-fade, 64px)),
-        transparent
-      );
-    mask-composite: intersect;
-  }
-
-  /* A layer that steps back when another comes forward */
-  .ss-recede {
-    transition: opacity 0.3s ease;
-  }
-
-  .ss-recede[data-receded="true"] {
-    opacity: 0.4;
   }
 
   /* Transitions off for one patch (act.snap), stage-wide or in one target */
@@ -434,20 +384,6 @@
   .ss-stage[data-instant] *::before,
   .ss-stage[data-instant] *::after {
     transition: none !important;
-  }
-
-  @keyframes ss-spin {
-    to {
-      transform: rotate(1turn);
-    }
-  }
-
-  @keyframes ss-fade-in {
-    from {
-      opacity: 0;
-      filter: blur(2px);
-      transform: translateY(3px);
-    }
   }
 
   /* A still (reduced motion, or no script) is the poster, settled: nothing in
