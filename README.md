@@ -321,6 +321,34 @@ found», noen advarsler om utdaterte pakker og 4 moderate funn fra `npm audit`. 
 `drizzle-kit`, som bare brukes i utvikling (`npm audit --omit=dev` gir 0). Ikke kjør
 `npm audit fix --force`: den nedgraderer `drizzle-kit` og ødelegger `db:generate`.
 
+### Med Docker
+
+Med Docker trengs bare Docker (Docker Desktop eller OrbStack), ikke Node. Én kommando starter
+samme demo, også uten nøkkel:
+
+```bash
+docker compose up --build
+```
+
+Åpne <http://localhost:3000> og logg inn med `demo@toppsvar.test` og `demo-passord`. Første bygg
+tar rundt ett minutt. Databasen er med i containeren: en innebygd PostgreSQL (PGlite), som får
+demodataene ved hver start. Det er ingen egen databasecontainer, og ingenting annet skal
+installeres. Stopp med Ctrl+C eller `docker compose down`. Dataene forsvinner med containeren.
+
+Uten Compose:
+
+```bash
+docker build -t toppsvar .
+docker run --rm -p 3000:3000 toppsvar
+```
+
+Er port 3000 opptatt, bruk samme port begge steder, fordi lenkene i appen følger `PORT`:
+`docker run --rm -e PORT=4000 -p 4000:4000 toppsvar`. Demoen bruker alltid de lagrede
+avgjørelsene. Vil du ha live gruppering, start appen tom med nøkkelen i stedet:
+`docker run --rm -p 3000:3000 -e OPENROUTER_API_KEY=<nøkkel> toppsvar npm run dev`.
+
+### Nøkler og dommeren
+
 **Appen kjører uten noen nøkkel.** Variablene står i [`.env.example`](.env.example). Kopier den
 til `.env.local` for å endre noe.
 
@@ -355,6 +383,11 @@ nøkkel.
 Bare et spørsmål med nøyaktig de samme svarene som en lagret avgjørelse hentes derfra. Feiler
 kallet, for eksempel uten nett eller med en ugyldig nøkkel, faller spørsmålet tilbake til én
 gruppe per svar med årsaken `ERROR`.
+Det koster lite: med standardmodellen `deepseek/deepseek-v4.1-flash` på OpenRouter (USD 0,05 per
+million tokens inn og 0,20 ut) er grupperingen av et vanlig spill, 30 svarsett, 15 spørsmål og opptil 5 svar per spørsmål,
+anslått til rundt USD 0,004, altså under 5 øre. Det største spillet appen tillater, 50 lenker og
+20 spørsmål, er anslått til rundt USD 0,008, og høyst det dobbelte om kall må gjentas. Tallene er
+estimater fra tokentellingen, ikke en faktura.
 En nøkkel eksportert i skallet vinner over `.env` i nøkkelskriptene (Nodes `--env-file`
 overstyrer ikke), så sjekk `echo $OPENROUTER_API_KEY` først.
 
@@ -367,6 +400,8 @@ npm run judge:record -- inn.json .data/rulings/ut.json   # tar opp avgjørelser 
 ```
 
 </details>
+
+### Tester
 
 Testene trenger verken nøkkel eller nettverk:
 
