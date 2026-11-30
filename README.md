@@ -19,18 +19,20 @@ Pilot: <https://toppsvar.vercel.app>. Lokalt trengs verken nøkkel eller konto, 
 
 ## Slik ser det ut
 
-Et oppdiktet spill, «Hyttetur 2026». Gjennomgang, låst brett og lagoppsett er fra piloten, der
-dommeren grupperte live. Spillet på TV-en og i vertsvisningen er tatt lokalt i demomodus, med et
-ferdig spørsmålssett. Resten er lokalt, uten nøkkel.
+Et oppdiktet spill, «Hyttetur 2026». Alle bildene er tatt lokalt uten nøkkel, i demomodus der
+dommeren bruker lagrede avgjørelser. Sju svarsett kom inn: tre fra telefoner som delte én felles
+lenke, og fire via personlige lenker. Bildene tas på nytt med `scripts/skjermbilder.mjs`.
 
 **Gjennomgangen.** Verten slår sammen, flytter, gir nytt navn og forkaster grupper. Verten kan
 også flytte en hel gruppe inn i en annen, legge til et svar med eget antall og endre antallet
-på en gruppe, og da står det «justert av deg» ved tallet. Her er to valgt. Dommeren hadde alt slått sammen «Ullsokker», «ullsokker» og «ullsokkar».
+på en gruppe, og da står det «justert av deg» ved tallet. Her er én gruppe valgt, og «Egg og
+bacon» flyttes inn i «Egg». Dommeren hadde alt slått sammen «Grøt» og «Havregrøt».
 
-![Gjennomgangen med to grupper valgt og valglinja nederst](docs-assets/skjermbilder/gjennomgang-valg.png)
+![Gjennomgangen med gruppen «Egg og bacon» valgt og valglinja med Flytt til gruppe nederst](docs-assets/skjermbilder/gjennomgang-valg.png)
 
 **Spillet på TV-en.** Spillet spilles alltid med to vinduer eller to enheter. «Start spillet»
-åpner lagoppsettet. Når lagene er navngitt, havner verten på spillsiden og åpner «Vertsvisning med
+åpner lagoppsettet, der verten også velger om et svar gir poeng etter antallet som svarte det,
+eller etter prosent av dem som svarte. Når lagene er navngitt, havner verten på spillsiden og åpner «Vertsvisning med
 fasit» på PC-en og «Åpne TV-visning» på TV-en. Bruk TV-en som utvidet skjerm, ikke speilet, ellers
 ser alle fasiten. I vertsvisningen avslører tall plasser, `M` gir bom, `Z` angrer, `T` gir neste
 lag, `U` avslører uten poeng og `N` går til neste spørsmål. `F` i TV-vinduet gir fullskjerm.
@@ -46,31 +48,34 @@ det fram igjen.
 
 </details>
 
-![TV-visningen med to avslørte svar, kilden til spørsmålssettet og poengene til tre lag](docs-assets/skjermbilder/spill-brett.png)
+![TV-visningen med to avslørte svar og poengene til tre lag](docs-assets/skjermbilder/spill-brett.png)
 
-| Deltakeren svarer på mobilen | Verten følger innsamlingen |
+| Deltakeren svarer på mobilen | Tre telefoner har svart via den felles lenken |
 |---|---|
-| <img src="docs-assets/skjermbilder/svarskjema-mobil.png" alt="Svarskjemaet på mobil med anonymitetsvarselet øverst" width="300"> | <img src="docs-assets/skjermbilder/spill-oversikt.png" alt="Spillsiden under innsamling med antall svar mottatt" width="520"> |
+| <img src="docs-assets/skjermbilder/svarskjema-mobil.png" alt="Svarskjemaet på mobil med anonymitetsvarselet øverst" width="300"> | <img src="docs-assets/skjermbilder/felles-lenke-svar.png" alt="Spillsiden under innsamling med 3 svar mottatt" width="520"> |
 
 <details>
 <summary>Flere skjermbilder</summary>
 
 | Skjerm | Bilde |
 |---|---|
-| Forsiden, med en markørdemo laget med Stageshow (her stillbildet som vises ved redusert bevegelse) | ![Forsiden på PC med overskrift, knapp og demoen av vertens side og en telefon](docs-assets/skjermbilder/forside-1440.png) |
-| Forsiden på mobil | <img src="docs-assets/skjermbilder/forside-375.png" alt="Forsiden på mobil med overskrift, knapp og starten på demoen" width="300"> |
-| Spørsmålene skrives | ![Spørsmålsredigering med fem spørsmål](docs-assets/skjermbilder/sporsmal.png) |
+| Forsiden, med en markørdemo laget med Stageshow (her stillbildet som vises ved redusert bevegelse) | ![Forsiden på PC med overskrift, sammenligningen med Family Feud, språkknappen og demoen av vertens side og en telefon](docs-assets/skjermbilder/forside-1440.png) |
+| Forsiden på mobil | <img src="docs-assets/skjermbilder/forside-375.png" alt="Forsiden på mobil med språkknappen, overskrift, knapp og starten på demoen" width="300"> |
+| Appen finnes på norsk og engelsk, og språkknappen øverst bytter | ![Forsiden på engelsk med knappen Norsk øverst](docs-assets/skjermbilder/forside-engelsk.png) |
+| Spørsmålene skrives, og «Lag felles lenke» er hovedknappen | ![Spørsmålsredigering med tre spørsmål og knappene for felles og personlige lenker](docs-assets/skjermbilder/sporsmal.png) |
 | Innsamlingen åpnes | ![Bekreftelsesdialog før innsamlingen åpnes](docs-assets/skjermbilder/apne-innsamling-dialog.png) |
-| Engangslenkene | ![Lista med invitasjonslenker](docs-assets/skjermbilder/invitasjonslenker.png) |
+| Den felles lenken vises bare én gang | ![Panelet Kopier lenken nå med den felles lenken](docs-assets/skjermbilder/invitasjonslenker.png) |
 | Svaret er lagret | <img src="docs-assets/skjermbilder/svar-lagret-mobil.png" alt="Bekreftelsen etter innsending på mobil" width="300"> |
-| Innsamlingen stenges (lokalt, uten nøkkel) | ![Bekreftelsesdialog før innsamlingen stenges](docs-assets/skjermbilder/steng-dialog.png) |
-| Dommeren er ferdig (5 spørsmål, 30 grupper, ingen til manuell gruppering) | ![Spillsiden etter live gruppering](docs-assets/skjermbilder/gruppering-ferdig.png) |
-| Gjennomgang av ett spørsmål | ![Gjennomgangen med sammenslåtte og omdøpte grupper](docs-assets/skjermbilder/gjennomgang.png) |
+| Innsamlingen stenges | ![Bekreftelsesdialog før innsamlingen stenges](docs-assets/skjermbilder/steng-dialog.png) |
+| Dommeren er ferdig (3 spørsmål, 17 grupper, ingen til manuell gruppering) | ![Spillsiden etter grupperingen](docs-assets/skjermbilder/gruppering-ferdig.png) |
+| Gjennomgang av ett spørsmål, med et svar lagt til av verten og en forkastet gruppe | ![Gjennomgangen med «Rundstykker» justert av deg, «Egg og bacon» flyttet inn i «Egg» og «Kaffe» forkastet](docs-assets/skjermbilder/gjennomgang.png) |
 | Forkastede grupper | ![Forkastet-seksjonen med Angre forkasting](docs-assets/skjermbilder/gjennomgang-forkastet.png) |
 | Brettet er låst | ![Spillsiden etter at brettet er låst](docs-assets/skjermbilder/brett-last.png) |
-| Lagene navngis | ![Lagoppsettet med tre lag](docs-assets/skjermbilder/lagoppsett.png) |
-| Vertsvisningen med fasit | ![Vertsvisningen med fasiten, lagene og oversikten over hurtigtaster åpen](docs-assets/skjermbilder/spill-hurtigtaster.png) |
+| Lagene navngis, og poengene velges | ![Lagoppsettet med tre lag og valget mellom antall og prosent](docs-assets/skjermbilder/lagoppsett.png) |
+| Vertsvisningen med fasit | ![Vertsvisningen med fasiten, to avslørte svar, knappene med hurtigtaster og lagene](docs-assets/skjermbilder/spill-hurtigtaster.png) |
 | Sluttstillingen på TV-en | ![Sluttstillingen på TV-visningen med vinnerlaget øverst](docs-assets/skjermbilder/sluttstilling.png) |
+| Ferdige sett (trinn 2): et spill som er klart uten innsamling | ![Siden Ferdige sett med spørsmålene i settet Hjemme](docs-assets/skjermbilder/ferdige-sett.png) |
+| TV-en med prosent av dem som svarte, i et spill fra et ferdig sett | ![TV-visningen med 43 % og 30 % på de to avslørte svarene og kilden til settet](docs-assets/skjermbilder/tv-prosent.png) |
 
 </details>
 
@@ -94,7 +99,7 @@ redigeres der.
 </details>
 
 <details>
-<summary><b>Deltakerflyt</b>: personlig lenke, anonyme svar, kan endres til innsamlingen stenges</summary>
+<summary><b>Deltakerflyt</b>: felles eller personlig lenke, ett svarsett per enhet, kan endres til innsamlingen stenges</summary>
 
 ![Deltakerens flyt fra lenke til lagrede svar](docs-assets/diagrammer/deltakerflyt.png)
 
