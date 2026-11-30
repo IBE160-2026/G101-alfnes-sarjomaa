@@ -223,6 +223,9 @@ denne funksjonen kom, kan bare spilles med antall.
 - Sondre Alfnes
 - Daniel P Sarjomaa
 
+Arbeidet i repoet er gjort av Sondre, med KI. Daniel har ikke bidratt: ingen commits, PR-er,
+logger eller sjekker.
+
 ## Leveranser
 
 | Dokument | Fase | Innhold |
@@ -248,19 +251,22 @@ om kilde, lisens og hva som er utelatt. Promptene arkiveres i [`prompting/`](pro
 
 ## Status
 
-Per 25. november. Trinn 1 fryses 1. desember.
+Per 30. november. Trinn 1 fryses 1. desember.
 
-- **Trinn 1 er ikke godkjent ennå (SM-1).** Testene og [sporingen](tests/TRACE.md) er grønne. De
-  [manuelle sjekkene](tests/manual/checklist.md) og
-  [anonymitetsrevisjonen](tests/manual/anonymity-audit.md) gjenstår.
-- **Ingenting er kuttet, og ingenting har glidd.** Av glidelista i PRD §6.5 kjører piloten (med
-  Vercel Cron én gang i måneden), og kjennelsene er tatt opp live på nytt. Målingen på ekte norske svar (SM-4) er
-  ikke kjørt. Det som ikke er ferdig ved frysen, flyttes til trinn 2.
-- **Trinn 2 er startet** før trinn 1 er godkjent, etter gruppens valg. [Ferdige
-  spørsmålssett](#ferdige-spørsmålssett) (FR-33) er på plass, og det samme er TV-visning og
-  vertsvisning med fasit (story 8.5), som siden story 8.6 er den eneste måten å spille på. Egen
-  rekkefølge på brettet (FR-22), hjelp til gjetninger (FR-28) og strikes og steals (FR-29)
-  gjenstår.
+- **Trinn 1 har bestått SM-1.** Testene og [sporingen](tests/TRACE.md) er grønne, og de
+  [manuelle sjekkene](tests/manual/checklist.md) (A1–A10, T1–T9, D1, F1, P1–P3) og
+  [anonymitetsrevisjonen](tests/manual/anonymity-audit.md) besto 30. november. Sondre gjorde
+  alle sjekkene alene, også de som ber om en andre person. Det er et avvik fra fremgangsmåten,
+  og det står ved hver sjekk.
+- **Det som har glidd.** Målingen på ekte norske svar (SM-4) er ikke kjørt og flyttes til
+  trinn 2. Av trinn 2 er egen rekkefølge på brettet (FR-22), hjelp til gjetninger (FR-28) og
+  strikes og steals (FR-29) ikke bygget. Piloten kjører, med Vercel Cron én gang i måneden, og
+  kjennelsene er tatt opp live på nytt.
+- **Mye av trinn 2 er levert** ved siden av trinn 1, etter gruppens valg: [ferdige
+  spørsmålssett](#ferdige-spørsmålssett) (FR-33), TV-visning og vertsvisning med fasit, som er
+  den eneste måten å spille på, en felles lenke til gruppechatten, flere verktøy i
+  gjennomgangen (flytte en hel gruppe, legge til svar og sette antall), [poeng i
+  prosent](#poeng-som-antall-eller-prosent), ny forside og [engelsk](#norsk-og-engelsk).
 - **Dommeren mot ProtoQA (SM-2): B-cubed F1 0.6849**, under målet på 0.70. Spørsmål med mange
   ulike svar faller tilbake til én gruppe per svar, og verten slår sammen i gjennomgangen.
   ProtoQA er engelsk. `npm run judge:eval` gjentar tallet uten nett.
