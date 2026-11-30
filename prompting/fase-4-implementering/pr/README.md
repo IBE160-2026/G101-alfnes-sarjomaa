@@ -20,6 +20,7 @@ Ferdigskrevne beskrivelser for PR-ene, én per branch. Mergerekkefølge (branche
 16. `epic-10-to-sprak` (story 9.2 og epic 10)
 17. `epic-10-norsk-standard` (norsk er alltid standardspråket)
 18. `fase-4-trim-stageshow` (ubrukt kode fjernet fra Stageshow-kitet)
+19. `fase-4-docker` (demoen i en container, uten nøkkel)
 
 Hver tekst oppsummerer storiene, reviewene av hele epicen (`bmad-code-review`, `ponytail-review`,
 `impeccable`) og hva som ble rettet, slik CLAUDE.md krever.
