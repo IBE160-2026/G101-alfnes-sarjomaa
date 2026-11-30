@@ -102,9 +102,9 @@ The pilot is optional and the first item on the cut list. P1 to P3 are the three
 
 **Status: passed** (2026-11-30).
 
-SM-1 counts every testable Stage 1 consequence, except slip-list items the README names as moved to Stage 2. The automated part is `tests/TRACE.md`, checked by `tests/unit/trace.test.ts`, and runs green in CI with no key and no network. SM-1 passes only when every item below is closed: each row above has a Result and Date with "pass" (or a fix and a new pass), and each open trace item is done.
+SM-1 counts every testable Stage 1 consequence, except slip-list items the README names as moved to Stage 2. The automated part is `tests/TRACE.md`, checked by `tests/unit/trace.test.ts`, and runs green in CI with no key and no network. SM-1 passes only when every item is closed: each row above has a Result and Date with "pass" (or a fix and a new pass), and each open trace item is done.
 
-What closed it, all on 2026-11-30 and all by Sondre Alfnes alone (see "Round of 2026-11-30" above):
+What closed it, all on 2026-11-30. Every check was run by Sondre Alfnes alone (see "Round of 2026-11-30" above):
 
 - Accessibility: A1 to A10 pass.
 - Timing: T1 to T9 pass.
@@ -112,9 +112,9 @@ What closed it, all on 2026-11-30 and all by Sondre Alfnes alone (see "Round of 
 - Fresh clone: F1 pass, run by Sondre himself, not by a second person on another machine.
 - SM-3 anonymity audit: pass, recorded in `tests/manual/anonymity-audit.md`, with one person playing both roles.
 - Pilot: P1, P2 and P3 pass.
-- README: the "Status" section is dated 30 November and states what slipped.
+- README: the "Status" section, updated by the AI the same day, is dated 30 November and states what slipped.
 
-The procedure asked for a second person in F1, P2 and the SM-3 audit (where the audit itself allows one person playing both roles). The other group member, Daniel P Sarjomaa, has not contributed, so these deviate from the procedure. Update this section and the README again before hand-in if any row is re-run.
+The procedure asked for a second person in F1 and P2, and for an audit reviewer who was not involved in the last change to the audited paths; the audit itself allows one person to play both Host and Participants. The other group member, Daniel P Sarjomaa, has not contributed, so F1, P2 and the choice of reviewer deviate from the procedure. Update this section and the README again before hand-in if any row is re-run.
 
 SM-2 is reported, not gated. The live ProtoQA figure, recorded 2026-11-23 with prompt version 1 and `deepseek/deepseek-v4.1-flash`, is B-cubed F1 0.6849 (precision 0.9809, recall 0.5261), 1.40 calls per Question, with 15 of 52 Questions falling back on `INVALID_OUTPUT`. Reasoning was tried and rejected (see `.docs/implementation-artifacts/spec-7-2-judge-evaluation-against-protoqa.md`). The figure is below 0.70, which does not fail SM-1. The README reports it, with every version tried, in its "Status" section.
 
