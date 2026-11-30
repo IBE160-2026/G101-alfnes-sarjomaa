@@ -39,6 +39,7 @@ import {
 import { createOpenRouterJudge } from "@/server/judge/providers/openrouter";
 import { createReplayJudge } from "@/server/judge/providers/replay";
 import * as review from "@/server/review";
+import { DEMO_QUESTIONS, DEMO_SETS } from "@/server/demo";
 import { afterTasks, cookieJar, runAfterTasks } from "./next-mocks";
 
 vi.mock("next/headers", () =>
@@ -620,6 +621,35 @@ describe("run", () => {
       { origin: "judge", texts: ["eple", "eple"] },
       { origin: "fallback", texts: ["mango"] },
     ]);
+  });
+
+  it("FR-15, FR-17 (4.4 AC4): the demo Game with two Answers no stored ruling covers is source replay from data/rulings, with each uncovered Answer a fallback singleton and the covered ones in their stored Groups", async () => {
+    const sets = DEMO_SETS.map((set) => set.map((answers) => [...answers]));
+    sets.push([["Kvikk Lunsj", "Ingenting"], ["Egg"], ["Sover"]]);
+    const { gameId, ids } = await groupingGame(
+      DEMO_QUESTIONS.map((text, q) => [text, sets.map((set) => set[q])]),
+    );
+    install(createReplayJudge({ hasKey: false }));
+    await grouping.run(gameId);
+    expect(await resultOf(ids[0])).toMatchObject({
+      source: "replay",
+      judgeCalls: 0,
+      uncoveredItems: 2,
+      fellBack: false,
+      fallbackReason: null,
+    });
+    const groups = await groupsOf(ids[0]);
+    expect(groups.filter((g) => g.origin === "fallback")).toEqual([
+      { origin: "fallback", texts: ["ingenting"] },
+      { origin: "fallback", texts: ["kvikk lunsj"] },
+    ]);
+    expect(groups.filter((g) => g.origin === "judge")).toHaveLength(5);
+    for (const id of ids.slice(1))
+      expect(await resultOf(id)).toMatchObject({
+        source: "replay",
+        uncoveredItems: 0,
+        fellBack: false,
+      });
   });
 
   it("FR-15, FR-18, AD-12 (AC2, 4.3 AC1): repeated reads and a run after a finished run make no partition call and change no Group, group_id, result or counter", async () => {
