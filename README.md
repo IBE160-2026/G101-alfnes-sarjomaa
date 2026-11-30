@@ -165,6 +165,8 @@ Pilotdatabasen slettes når emnet er over.
    lese det.
 10. På en felles lenke hindres dobbeltsvar per enhet, ikke per person. Én person kan svare to
     ganger fra to nettlesere, og alle som har lenken, kan svare. Del den derfor bare i gruppa.
+    Én person med lenken kan fylle taket på 50 svarsett, og å trekke tilbake lenken sletter også
+    de ærlige svarsettene som kom gjennom den.
 11. Antall som verten har satt eller lagt til i gjennomgangen, er ikke svar fra deltakerne. Et
     brett med slike tall viser altså ikke bare hva gjengen svarte. Gjennomgangen merker tallene
     «justert av deg», men TV-en viser bare tallet. Justeringen er ett tall på gruppen og er ikke
@@ -240,7 +242,8 @@ logger eller sjekker.
 | [`PRD.md`](PRD.md) | Fase 2 | Krav i trinn 1 og trinn 2 |
 | [`DESIGN.md`](.docs/planning-artifacts/ux-designs/ux-Toppsvar-2026-11-21/DESIGN.md) og [`EXPERIENCE.md`](.docs/planning-artifacts/ux-designs/ux-Toppsvar-2026-11-21/EXPERIENCE.md) | Fase 3 | UX, med [mockup](.docs/planning-artifacts/ux-designs/ux-Toppsvar-2026-11-21/mockups/key-screens.html) |
 | [`ARCHITECTURE-SPINE.md`](.docs/planning-artifacts/architecture/architecture-Toppsvar-2026-11-21/ARCHITECTURE-SPINE.md) | Fase 3 | Arkitekturbeslutninger AD-1 til AD-24 |
-| Refleksjonsrapport | Uke 48–49 | 30 % av karakteren. Leveres 5. desember |
+| [`refleksjonsrapport.md`](refleksjonsrapport.md) | Uke 48–49 | Refleksjonsrapporten, 30 % av karakteren |
+| [`tilbakemelding-prd.md`](tilbakemelding-prd.md) | Fase 2 | Formativ tilbakemelding på PRD-en, 12. november |
 
 `product-brief.md` og `PRD.md` genereres fra `.docs/planning-artifacts/` med
 `./scripts/sync-brief.sh`. Rediger kildene der.
@@ -251,8 +254,10 @@ Vi følger **BMAD Method v6.12.0**: brief → PRD → UX og arkitektur → epics
 implementering. Rammeverket ligger i `_bmad/`, skillene i `.claude/skills/`. `ponytail` er alltid
 på ved koding: minste endring som løser oppgaven, uten å kutte krav, tester eller sikkerhet.
 Designet følger `impeccable`. Forsiden er laget med `stageshow` (demoen), `design-taste-frontend`
-og `hallmark` (regler mot KI-preg og linteren `sloplint`); hver vendret skill har en `VENDORED.md`
-om kilde, lisens og hva som er utelatt. Promptene arkiveres i [`prompting/`](prompting/README.md).
+og `hallmark` (regler mot KI-preg og linteren `sloplint`). Disse fire har en `VENDORED.md` om
+kilde, lisens og hva som er utelatt. UI/UX Pro-skillene (`ui-ux-pro-max`, `ui-styling`, `design`,
+`design-system`, `brand`, `banner-design` og `slides`) ble lagt inn i fase 1 og er ikke brukt i
+appen. Promptene arkiveres i [`prompting/`](prompting/README.md).
 
 ## Status
 
@@ -295,7 +300,8 @@ over tidsgrensen på 30 s. Se [historie 7.2](.docs/implementation-artifacts/spec
 
 ## Utvikling
 
-Krever Node.js 22.13 eller nyere (testet på 22 og 26) og git. Ingen database, nøkkel eller konto.
+Krever Node.js 22.13 eller nyere (testet på 22 og 26). Ingen database, nøkkel eller konto.
+Pakk ut zip-fila i en tom mappe og gå inn i den, eller klon repoet:
 
 ```bash
 git clone https://github.com/IBE160-2026/G101-alfnes-sarjomaa.git
@@ -305,9 +311,15 @@ npm run demo                # skriver ut innloggingen
 ```
 
 Åpne <http://localhost:3000/logg-inn> og logg inn med `demo@toppsvar.test` og `demo-passord`.
+Er port 3000 opptatt, kjør `PORT=4000 npm run demo` og åpne samme port.
 Demospillet er oppdiktet og har seks svarsett. Steng innsamlingen, så grupperer dommeren fra
 lagrede avgjørelser. Demoverten kan også lage et spill fra et ferdig spørsmålssett.
 `.data/demo` lages på nytt ved hver start. `npm run dev` starter tomt i `.data/local`.
+
+Installasjonen og demoen skriver ut noe som ser ut som feil, men er ventet: «.env.local not
+found», noen advarsler om utdaterte pakker og 4 moderate funn fra `npm audit`. Funnene ligger i
+`drizzle-kit`, som bare brukes i utvikling (`npm audit --omit=dev` gir 0). Ikke kjør
+`npm audit fix --force`: den nedgraderer `drizzle-kit` og ødelegger `db:generate`.
 
 **Appen kjører uten noen nøkkel.** Variablene står i [`.env.example`](.env.example). Kopier den
 til `.env.local` for å endre noe.
@@ -318,7 +330,7 @@ til `.env.local` for å endre noe.
 | Variabel | Standard | Hva den gjør |
 |---|---|---|
 | `DATABASE_URL` | `pglite://.data/local` | `pglite://<mappe>`, `pglite://:memory:` eller `postgres://…` |
-| `PORT` | `3000` | Porten appen lytter på. For `npm run dev` og `npm start` settes den i skallet (`PORT=4000 npm run dev`), fordi Next leser porten før `.env.local`. Bare `npm run demo` tar den fra `.env.local`. Står `PORT` likevel i `.env.local`, peker lenkene dit (via `APP_BASE_URL`) mens appen lytter på 3000 |
+| `PORT` | `3000` | Porten appen lytter på. For `npm run dev` og `npm start` settes den i skallet (`PORT=4000 npm run dev`), fordi Next leser porten før `.env.local`. `npm run demo` tar den fra skallet eller fra `.env.local`. Står `PORT` likevel i `.env.local`, peker lenkene dit (via `APP_BASE_URL`) mens appen lytter på 3000 |
 | `APP_BASE_URL` | `http://localhost:<PORT>` | Adressen i lenkene. `https` slår på sikre informasjonskapsler |
 | `OPENROUTER_API_KEY` | tom | Slår på live gruppering gjennom OpenRouter |
 | `JUDGE_PROVIDER` | `openrouter` med nøkkel, ellers `replay` | `openrouter`, `replay` eller `mock` |
@@ -366,6 +378,9 @@ npm run judge:eval                # dommeren mot ProtoQA, fra lagrede avgjørels
 ```
 
 Stopp `npm run dev` og `npm run demo` før e2e: Next tillater bare én `next dev` per repo.
+Går en test i `tests/integration/auth.test.ts` ut på tid på en travel maskin, kjør den alene på
+nytt med `npx vitest run tests/integration/auth.test.ts`. Passordhashingen er treg med vilje, og
+testfilene kjører parallelt.
 
 CI kjører lint, format, typesjekk, migrasjonssjekk, testene, `judge:eval`, e2e og en
 demosjekk på Node 22 og 26 uten nøkkel, og integrasjonstestene mot Postgres 17 i en egen jobb
