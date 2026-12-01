@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FullscreenKey } from "@/components/FullscreenKey";
 import { useT } from "@/components/LocaleProvider";
-import { TV_IDLE_MS, TV_POLL_MS } from "@/lib/limits";
+import { TV_IDLE_MS, TV_IDLE_POLL_MS, TV_POLL_MS } from "@/lib/limits";
 import { playChannel, pointsSuffix, type PlayMessage } from "@/lib/play";
 import type { PlayView } from "@/server/play";
 
@@ -22,9 +22,9 @@ const revealedIds = (board: PlayView["board"]) =>
     .join(" ");
 
 // The TV page follows the Host view by re-reading saved state on a channel message and on
-// a poll (AD-16, AD-17); nothing on the channel is state. The poll rests once `version`
-// (what the TV shows) has not changed for TV_IDLE_MS, and wakes on focus, on becoming
-// visible or on a channel message. Returns the Bom count.
+// a poll (AD-16, AD-17); nothing on the channel is state. The poll slows to TV_IDLE_POLL_MS
+// once `version` (what the TV shows) has not changed for TV_IDLE_MS, and is fast again after
+// a change, focus, becoming visible or a channel message. Returns the Bom count.
 function useTvSync(gameId: string, version = "") {
   const router = useRouter();
   const [miss, setMiss] = useState(0);
@@ -50,14 +50,20 @@ function useTvSync(gameId: string, version = "") {
       clearTimeout(missTimer.current);
       missTimer.current = setTimeout(() => setMiss(0), BOM_MS);
     };
-    // shortcut: a TV on another device stops following after TV_IDLE_MS without a move
-    // until someone wakes it; push from the server if long pauses mid-Game are common.
+    // shortcut: after TV_IDLE_MS without a move a TV on another device follows within
+    // TV_IDLE_POLL_MS, not 2 s, and a forgotten visible window keeps polling at that pace;
+    // push from the server if long pauses mid-Game are common.
+    let polledAt = 0;
     const poll = setInterval(() => {
+      const now = Date.now();
       if (
         document.visibilityState === "visible" &&
-        Date.now() - changedAt.current < TV_IDLE_MS
-      )
+        (now - changedAt.current < TV_IDLE_MS ||
+          now - polledAt >= TV_IDLE_POLL_MS)
+      ) {
+        polledAt = now;
         router.refresh();
+      }
     }, TV_POLL_MS);
     window.addEventListener("focus", wake);
     document.addEventListener("visibilitychange", wake);
@@ -74,7 +80,6 @@ function useTvSync(gameId: string, version = "") {
 }
 
 // On the TV's waiting screen, so it moves into play once the Host starts.
-// shortcut: a waiting TV on another device stops polling after TV_IDLE_MS and follows the start only once focused or visible again; poll until play starts if TVs wait that long.
 export function TvRefresh({ gameId }: { gameId: string }) {
   useTvSync(gameId);
   return null;
