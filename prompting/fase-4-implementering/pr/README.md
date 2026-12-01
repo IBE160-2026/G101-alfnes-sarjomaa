@@ -21,6 +21,7 @@ Ferdigskrevne beskrivelser for PR-ene, én per branch. Mergerekkefølge (branche
 17. `epic-10-norsk-standard` (norsk er alltid standardspråket)
 18. `fase-4-trim-stageshow` (ubrukt kode fjernet fra Stageshow-kitet)
 19. `fase-4-docker` (demoen i en container, uten nøkkel)
+20. `fase-4-feilrettinger` (tre feilrettinger etter vurderingsgjennomgangen, etter frysen)
 
 Hver tekst oppsummerer storiene, reviewene av hele epicen (`bmad-code-review`, `ponytail-review`,
 `impeccable`) og hva som ble rettet, slik CLAUDE.md krever.
