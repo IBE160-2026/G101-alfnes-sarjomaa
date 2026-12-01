@@ -167,12 +167,17 @@ test("FR-24, AD-17: a TV page in another browser (the same Host's login) follows
   await other.close();
 });
 
-test("AD-17: a TV page polls while it shows something new, rests after 10 minutes with no change, and focus wakes it", async ({
+test("AD-17, FR-27: a TV page on another device polls every 2 s, slows to every 10 s after 10 minutes with no change but never stops, so it still follows a Reveal, and a change or focus brings back the 2 s poll", async ({
   page,
   context,
+  browser,
 }) => {
   const gamePath = await playingOnHostView(page);
-  const tv = await context.newPage();
+  // A separate context shares no BroadcastChannel with the Host view, so only the poll moves the TV.
+  const other = await browser.newContext({
+    storageState: await context.storageState(),
+  });
+  const tv = await other.newPage();
   await tv.clock.install();
   await tv.goto(`${gamePath}/tv`);
   await expect(tv.locator("h1")).toHaveText(home.questions[0].text);
@@ -189,14 +194,40 @@ test("AD-17: a TV page polls while it shows something new, rests after 10 minute
     return refreshes > before;
   };
 
+  const pollsOver10s = async () => {
+    const results = [];
+    for (let i = 0; i < 5; i++) results.push(await polled());
+    return results.filter(Boolean).length;
+  };
+
   await tv.clock.pauseAt(Date.now() + 1_000);
   expect(await polled()).toBe(true);
-  // fastForward fires the poll once at the end: nothing changed for 10 minutes, so no refresh.
+  // Nothing changed for 10 minutes: one refresh per 10 s instead of five, and not none.
   await tv.clock.fastForward(10 * 60_000);
-  expect(await polled()).toBe(false);
-  expect(await polled()).toBe(false);
+  await tv.waitForTimeout(1_000);
+  expect(await pollsOver10s()).toBe(1);
+
+  // A Reveal on the Host view reaches the idle TV on its slow poll.
+  const label = home.questions[0].groups[0].label;
+  await page.getByRole("button", { name: "Avslør plass 1" }).click();
+  await expect(
+    page.getByRole("list", { name: "Fasit" }).getByRole("listitem").first(),
+  ).toContainText("Avslørt");
+  const board = tv.locator(".stage-canvas > ol");
+  for (let i = 0; i < 6 && !(await board.textContent())?.includes(label); i++)
+    await polled();
+  await expect(board).toContainText(label);
+  // What the TV shows changed, so it polls every 2 s again.
+  expect(await polled()).toBe(true);
+  expect(await polled()).toBe(true);
+
+  // Focus also brings back the 2 s poll after another idle stretch.
+  await tv.clock.fastForward(10 * 60_000);
+  await tv.waitForTimeout(1_000);
   await tv.evaluate(() => window.dispatchEvent(new Event("focus")));
   expect(await polled()).toBe(true);
+  expect(await polled()).toBe(true);
+  await other.close();
 });
 
 test("FR-24 (AC5): on the TV page the play keys do nothing and there is no button; F toggles fullscreen", async ({

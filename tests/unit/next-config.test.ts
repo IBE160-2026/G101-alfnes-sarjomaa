@@ -17,6 +17,10 @@ describe("next.config.ts", () => {
     });
   });
 
+  it("NFR-6: next dev, which npm run demo runs, shows no dev indicator over the content", async () => {
+    expect((await loadConfig()).devIndicators).toBe(false);
+  });
+
   it("FR-15: the stored rulings are traced into every route's bundle (AD-14)", async () => {
     expect((await loadConfig()).outputFileTracingIncludes).toEqual({
       "/*": ["./data/rulings/**"],

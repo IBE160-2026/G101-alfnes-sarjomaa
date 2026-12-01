@@ -60,7 +60,7 @@ deferred:
   - `count` is distinct Contributor keys, computed in SQL;
   - `position` is its 1-based place among the non-discarded ranked Groups.
 
-  A move does not freeze the target's label; only merge does (AD-11).
+  A move does not freeze the target's label; only merge does (AD-11). *Amended 2026-12-01: a move that empties its source Group (a whole-Group move, Story 8.10) now keeps the target's label, as FR-20 says; a partial move still does not freeze it.*
 - **`review.rename`** has the same lock, resolution (non-discarded, owned Group) and transaction. `grouping.renameGroup` sets `custom_label` and adds `edit_count + 1`. Then `bumpCounters({ groupsRenamed: 1 })` and `setReviewed(false)`. It returns `{ groupId, label }`.
 - **Actions.** Add `moveAnswers` and `renameGroup` to `src/app/spill/[id]/actions.ts` through `hostAction(…, "gjennomgang")`.
 - **Chips (UX-DR11).** The DTO chip becomes `{ text, n, ids }`, where `ids` are the chip's Answer IDs (random v4 UUIDs, no order signal). `collapseChips` gathers them.
