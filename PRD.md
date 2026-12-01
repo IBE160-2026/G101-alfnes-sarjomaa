@@ -20,6 +20,8 @@ On 2026-11-29 the product owner also amended §6.3, so the landing page may name
 
 On 2026-11-30 the product owner amended §5 NFR-7 again: Norwegian is always the default, and English is shown only when the device has chosen it with the language switch. The browser's language is no longer used. The passage is marked "Amended 2026-11-30", and §11 lists the amendment.
 
+On 2026-12-01, after Stage 1 was frozen, a grading-panel review found that §4.7 FR-24 still described one shared screen, and that a TV page on another device stopped following after 10 minutes without a change, against FR-27. FR-24 now describes the TV view and the Host view, and FR-27 says how fast an idle TV page follows. Those passages are marked "Amended 2026-12-01", and §11 lists the amendment.
+
 ## 1. Vision
 
 Toppsvar is a party game in the shape of a TV survey show, where the Questions are about the people in the room. A Host writes Questions about a closed group, sends each Participant a personal Invite link or the whole group one shared Invite link (amended 2026-11-29, Story 8.7), and collects anonymous free-text Answers in the days before a gathering. When the Host closes Collection, a language model acting as a Judge groups Answers that mean the same thing. The Host corrects that Grouping in Review, and the group plays live from one shared screen, guessing what most people said.
@@ -371,10 +373,10 @@ A Host can start play on a Game in *ready* by naming two to four Teams. (Two to 
 - Scoring by Count is the default; the choice is saved when play starts and does not change during the Game. (Amended 2026-11-29, Story 8.11.)
 
 #### FR-24: Show the Board — Stage 1
-The shared screen shows one Question at a time, with its Groups hidden and the number of Groups visible, the current Team and every Team's Score. (Amended 2026-11-24, group decision after the pilot test: on the two-page layout the TV page is the shared screen and shows only this. Amended 2026-11-25: the two-page layout is the only one. The Host page shows, besides the Teams and Scores, the answer key: the label and Count of every Group on the current Question's Board, and nothing else from Review.)
+Play has two views: a TV view, which the room watches, and a Host view, which only the Host sees (Story 8.6). The TV view shows one Question at a time, with its Groups hidden and the number of Groups visible, the current Team and every Team's Score, and nothing else. The Host view shows, besides the Teams and Scores, the answer key: the label and Count of every Group on the current Question's Board, and nothing else from Review. (Amended 2026-11-24, group decision after the pilot test: on the two-page layout the TV page is the shared screen. Amended 2026-11-25: the two-page layout is the only one, and the Host page shows the answer key. Amended 2026-12-01, after a grading-panel review: this paragraph still described one shared screen although Story 8.6 split play into a TV view and a Host view; it now describes the two views, and the behaviour is unchanged.)
 
 **Consequences (testable):**
-- The play view fills a 1920×1080 browser window, and Group labels and Scores render at no less than 48 px. (Legible from about 3 metres; checked manually against this bound.)
+- The TV view fills a 1920×1080 browser window, and Group labels and Scores render at no less than 48 px. (Legible from about 3 metres; checked manually against this bound.)
 - The play view never shows raw Answers or discarded Groups.
 - The TV page carries no hidden Group's label or Count, in what it shows or in what it is sent. (Amended 2026-11-24, group decision after the pilot test: new consequence.)
 
@@ -401,7 +403,7 @@ The Host passes the turn to the next Team and moves to the next Question manuall
 - An unscored Reveal changes no Score.
 - After the last Question the screen shows the final Score of every Team, and the Game moves to *played*.
 - Play state (current Question, current Team, Reveals and Scores) survives a reload of the play view. (Amended 2026-11-24, group decision after the pilot test: of either page.)
-- On the two-page layout, a Reveal, Undo, turn or Question change made on the Host page shows on the TV page without a manual reload: within 1.5 seconds when both pages are open in the same browser, and within about 2 seconds on another device that is signed in as the Host. (Amended 2026-11-24, group decision after the pilot test: new consequence. Amended 2026-11-25: the two-page layout is the only one, and the start of play reaches a waiting TV page the same way.)
+- On the two-page layout, a Reveal, Undo, turn or Question change made on the Host page shows on the TV page without a manual reload: within 1.5 seconds when both pages are open in the same browser, and within about 2 seconds on another device that is signed in as the Host. (Amended 2026-11-24, group decision after the pilot test: new consequence. Amended 2026-11-25: the two-page layout is the only one, and the start of play reaches a waiting TV page the same way. Amended 2026-12-01, after a grading-panel review: the TV page never stops following. After 10 minutes without a change it re-reads saved state every 10 seconds instead of every 2, so the first change after such a pause can take up to about 10 seconds on another device; after that change, or when the TV page gets focus or is shown again, it follows within about 2 seconds again.)
 
 #### FR-28: Assisted Guess matching — Stage 2
 The Host types a Guess, the Judge proposes which Group it matches, and the Host accepts or overrides the proposal before the Reveal.
@@ -683,6 +685,13 @@ The product owner asked for the landing page to mention Family Feud, so people f
 The product owner decided that Norwegian is always the default.
 
 - §5 NFR-7 — English only when the device has chosen it with the language switch; without that choice the interface is Norwegian, and the browser's language (`Accept-Language`) is not used.
+
+**Amendment after the grading-panel review (2026-12-01)**
+
+A grading-panel review after the Stage 1 freeze found two places where the PRD and the code disagreed. Both are corrections, not new features.
+
+- §4.7 FR-24 — The requirement describes the TV view and the Host view of Story 8.6 instead of one shared screen; the behaviour is unchanged.
+- §4.7 FR-27 — A TV page never stops following. After 10 minutes without a change it re-reads every 10 seconds instead of every 2, and a change, focus or being shown again brings back the 2-second pace.
 
 **Numeric parameters**
 
