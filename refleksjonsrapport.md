@@ -62,7 +62,7 @@ Arbeidet fulgte BMAD fase for fase.
 **Fase 1: Planlegging**
 
 - **Brief (september).** Ideen kom fra et ekte innflyttingsselskap (`wiki/prosjekt/beslutninger.md`, 2026-09-13). Briefen ble levert 14. september. Promptene fra denne fasen er ikke arkivert.
-- **Revisjon og PRD (oktober).** Etter faglærers tilbakemelding 6. oktober ble omfanget delt i trinn 1 og 2. PRD-en ble satt til `status: final` 13. oktober med 33 FR-er, 8 NFR-er og suksessmålene SM-1 til SM-7. Mange av de gjenværende detaljvalgene ble delegert til KI-en (PRD §11), men jeg stoppet arbeidet flere ganger underveis for å komme med innspill og rette retningen.
+- **Revisjon og PRD (oktober).** Etter faglærers tilbakemelding 6. oktober ble omfanget delt i trinn 1 og 2. PRD-en ble satt til `status: final` 13. oktober med 33 FR-er, 8 NFR-er og suksessmålene SM-1 til SM-7. Den siste prompten i PRD-fasen ga KI-en de gjenværende valgene, og den satte PRD-en til `final` 13. oktober (PRD §11, `prompting/fase-2-planlegging/`). PRD-en ble likevel ikke stående: den har 69 senere endringsmerknader, mange av dem etter mine innspill fra pilottestingen i november.
 - **UX, arkitektur og epics (21.–22. november).** Jeg lå etter kullet (`wiki/kurs/tidsplan.md`). `bmad-ux` og `bmad-architecture` kjørte som to parallelle subagenter som ikke stilte spørsmål underveis, med bindende føringer for stacken (`prompting/fase-3-arkitektur/2026-11-21-ux-og-arkitektur-headless.md`). Resultatet ble designkontrakten, 24 arkitekturbeslutninger og 8 epics med 38 stories, delt opp for «ni dager og to personer» (`prompting/fase-3-arkitektur/2026-11-21-epics-og-stories.md`).
 
 **Fase 2: Utvikling**
@@ -71,7 +71,7 @@ Implementeringen skjedde 22.–30. november i PR #2–#9 og #19–#26. Epic 1–
 
 Story 8.5–8.11, 9.1, 9.2 og epic 10 sto ikke i planen. De kom av at jeg testet piloten 24., 25. og 29. november og skrev korte ønsker tilbake: egen TV-visning og vertsvisning med fasit, én felles lenke som kan deles i en gruppechat, flere verktøy i gjennomgangen, en ny forside og hele appen på norsk og engelsk (`2026-11-29-epic-8-til-10.md`).
 
-Testene vokste fra 387 unit- og integrasjonstester og 81 e2e-tester etter epic 2 til 871 (pluss 1 hoppet over) og 128 per 30. november. `tests/TRACE.md` kobler hver FR og NFR til testene. Tempoet var svært ujevnt: 22 commits fra 7. september til 20. november, og 446 fra 21. til 30. november.
+Testene vokste fra 387 unit- og integrasjonstester og 81 e2e-tester etter epic 2 til 871 (pluss 1 hoppet over) og 128 per 30. november. `tests/TRACE.md` kobler hver FR og NFR til testene. Tempoet var svært ujevnt: gruppa har 16 commits fra 7. september til 20. november, og resten, over 460, kom fra 21. november til innleveringen.
 
 ---
 
@@ -186,7 +186,7 @@ Mønsteret i 3.3 er at KI-en ofte tok feil om *miljøet*, og sjelden om ren logi
 
 **Avhengighet og forståelse:**
 
-Mange detaljvalg i PRD-en ble delegert til KI-en, men med innspill fra meg underveis. UX, arkitektur og epics ble kjørt av KI-agenter som ikke stilte spørsmål underveis, men ut fra detaljerte prompter, og arkitekturen ble diskutert i flere samtaler før og etter. Jeg leste også de første utkastene. Faglærers refleksjonsspørsmål 1 spør hvilke delegerte valg jeg selv har vurdert, for eksempel passordlengde, 14 dagers økt og 30/90 dagers sletting (`tilbakemelding-prd.md`, §7). Ingen story-prompt er skrevet av et menneske. Det menneskelige bidraget i fase 4 er dokumentert som styring og testing i piloten, ikke som kode (`2026-11-23-epic-6-til-8.md`, «Brukerens styring»; `2026-11-29-epic-8-til-10.md`).
+De siste detaljvalgene i PRD-en ble delegert til KI-en 13. oktober, og jeg vurderte dem først senere (se under). UX, arkitektur og epics ble kjørt av KI-agenter som ikke stilte spørsmål underveis, men ut fra detaljerte prompter, og arkitekturen ble diskutert i flere samtaler før og etter. Jeg leste også de første utkastene. Faglærers refleksjonsspørsmål 1 spør hvilke delegerte valg jeg selv har vurdert, for eksempel passordlengde, 14 dagers økt og 30/90 dagers sletting (`tilbakemelding-prd.md`, §7). Ingen story-prompt er skrevet av et menneske. Det menneskelige bidraget i fase 4 er dokumentert som styring og testing i piloten, ikke som kode (`2026-11-23-epic-6-til-8.md`, «Brukerens styring»; `2026-11-29-epic-8-til-10.md`).
 
 For å fullføre hele oppgaven alene på dette nivået var jeg ganske avhengig av KI, rundt 7 eller 8 av 10. Til faglærers spørsmål: jeg har vurdert de delegerte valgene selv, som passordlengden, de 14 dagene en innlogging varer og slettingen etter 30 og 90 dager, og diskutert dem lenge med KI-en før jeg godtok dem. Det finnes filer jeg ikke har lest linje for linje. Jeg prioriterte å forstå hvordan testene er bygget og hvordan arkitekturen henger sammen, slik at jeg kan forklare det meste av løsningen og vet hvor jeg skal lete når noe feiler.
 
@@ -207,7 +207,7 @@ Uten KI tror jeg at jeg kunne laget en lignende prototype på samme tid, men med
 
 Trinn 1 er bygget, testet automatisk og har bestått SM-1. Trinn 2 er delvis levert. Kvalitetskontrollen var omfattende, men nesten helt KI-basert. SM-2 er under målet, og SM-4 er ikke målt.
 
-KI var klart positivt for prosjektet. På en skala fra 1 til 10 gir jeg den 8 brukt uten verktøy og struktur, og 10 når den får riktige verktøy, nok informasjon og et godt samarbeid. Jeg ville aldri klart å lage noe lignende alene på denne tiden.
+KI var klart positivt for prosjektet. På en skala fra 1 til 10 gir jeg den 8 brukt uten verktøy og struktur, og 10 når den får riktige verktøy, nok informasjon og et godt samarbeid. Uten KI kunne jeg laget en enklere prototype (se 4.3), men aldri noe med samme omfang, testdekning og robusthet alene på denne tiden. Tallet 10 betyr ikke at resultatet er feilfritt: dommeren er under målet sitt, SM-4 er ikke målt, og nesten all kontroll er gjort av KI.
 
 Den viktigste lærdommen er at jeg må være med i hele prosessen, og at KI-en må få god informasjon, en fast arbeidsflyt, struktur og verktøy. Et eksempel er standardspråket. KI-en bygde engelsk og norsk slik at appen fulgte nettleserens språk, noe som er vanlig praksis. Men en sensor med engelsk nettleser ville da møtt en annen app enn den README og skjermbildene viser. Det kunne ingen test fange, fordi feilen lå i hvem som skal bruke appen, ikke i koden. Valget om at norsk alltid er standard måtte tas av meg (`wiki/prosjekt/beslutninger.md`, 30. november).
 
@@ -272,7 +272,7 @@ Det jeg tar med meg, er at anonymisering må skje før data når KI-en, ikke ett
 
 Mappestrukturen følger arkitekturen, og koden viser til nummererte arkitekturbeslutninger (AD-n). Kjente snarveier er merket med `shortcut:`, 23 per 30. november, alle med en utløser for når de bør oppgraderes (`reviews/ponytail-debt-2026-11-30.md`).
 
-Med 48 spesifikasjoner, 48 gjennomgangsfiler og nesten 1 000 tester er det mye å sette seg inn i. De vanskeligste feilene oppsto i grensen mot miljøet og ble ofte funnet først etter at CI eller et ekte kall hadde vist symptomet.
+Med 48 spesifikasjoner, over 50 gjennomgangsfiler og nesten 1 000 tester er det mye å sette seg inn i. De vanskeligste feilene oppsto i grensen mot miljøet og ble ofte funnet først etter at CI eller et ekte kall hadde vist symptomet.
 
 ### 6.2 Standarder og beste praksis
 
