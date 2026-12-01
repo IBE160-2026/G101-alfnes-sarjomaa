@@ -261,11 +261,11 @@ appen. Promptene arkiveres i [`prompting/`](prompting/README.md).
 
 ## Status
 
-Per 30. november. Trinn 1 ble fryst 30. november (git-taggen `trinn-1-frys`). Etter det kommer bare feilrettinger, tester og dokumentasjon.
+Per 1. desember. Trinn 1 ble fryst 30. november (git-taggen `trinn-1-frys`). Etter det kommer bare feilrettinger, tester og dokumentasjon.
 
 - **Trinn 1 har bestått SM-1.** Testene og [sporingen](tests/TRACE.md) er grønne, og de
   [manuelle sjekkene](tests/manual/checklist.md) (A1–A10, T1–T9, D1, F1, P1–P3) og
-  [anonymitetsrevisjonen](tests/manual/anonymity-audit.md) besto 30. november. Sondre gjorde
+  [anonymitetsrevisjonen](tests/manual/anonymity-audit.md) besto 30. november. En ny revisjon 1. desember, med dump rett etter stenging, fant at svar kan kobles på tvers av spørsmål fram til brettet låses. Det står som grense 4 under «Anonymitet» og som kjent grense i PRD-en (SM-3). Sondre gjorde
   alle sjekkene alene, også de som ber om en andre person. Det er et avvik fra fremgangsmåten,
   og det står ved hver sjekk.
 - **Det som har glidd.** Målingen på ekte norske svar (SM-4) er ikke kjørt og flyttes til

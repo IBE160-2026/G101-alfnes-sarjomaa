@@ -46,7 +46,7 @@ I fase 1–2 brukte jeg Claude Code interaktivt med `bmad-product-brief` og `bma
 
 ### 2.3 Teknologi og verktøy
 
-Valgene er begrunnet i `.docs/planning-artifacts/architecture/ARCHITECTURE-SPINE.md`.
+Valgene er begrunnet i `.docs/planning-artifacts/architecture/architecture-Toppsvar-2026-11-21/ARCHITECTURE-SPINE.md`.
 
 - **Frontend:** Next.js 16.4.6, React 19.3.1, TypeScript 6.0.3 og Tailwind CSS 4.3.5.
 - **Backend:** Server Actions, Drizzle ORM, zod og egen innlogging med scrypt.
@@ -64,11 +64,11 @@ Valgene er begrunnet i `.docs/planning-artifacts/architecture/ARCHITECTURE-SPINE
 
 **Fase 2: Utvikling**
 
-Implementeringen skjedde 22.–30. november i PR #2–#9 og #19–#26. 46 av 49 stories er ferdige (`.docs/implementation-artifacts/sprint-status.yaml`).
+Implementeringen skjedde 22.–30. november. 46 av 49 stories er ferdige (`.docs/implementation-artifacts/sprint-status.yaml`).
 
 Story 8.5–8.11, 9.1, 9.2 og epic 10 sto ikke i planen. De kom av at jeg testet piloten 24., 25. og 29. november og skrev korte ønsker tilbake: egen TV-visning og vertsvisning med fasit, én felles lenke, en ny forside og hele appen på norsk og engelsk (`2026-11-29-epic-8-til-10.md`).
 
-Testene vokste fra 387 unit- og integrasjonstester og 81 e2e-tester etter epic 2 til 873 og 128 ved innleveringen.
+Testene vokste fra 387 og 81 e2e etter epic 2 til 873 og 128.
 
 ---
 
@@ -82,7 +82,7 @@ Testene vokste fra 387 unit- og integrasjonstester og 81 e2e-tester etter epic 2
 - **Løsning.** Stengingen anonymiserer (AD-7 til AD-10): lenkehashene slettes, svarene får en tilfeldig nøkkel, og tabellen ryddes med `VACUUM FULL`. Gjennomgangen av epic 3 fant tre tester som ville vært grønne uten beskyttelsen (`reviews/epic-3-bmad-code-review.md`).
 - **KI sin rolle.** KI-en skrev både skjemaet og testene, og bommet begge steder. Faglærer spurte hvordan jeg har kontrollert at et KI-generert skjema oppfyller FR-12 og FR-13 (`tilbakemelding-prd.md`, §7). Den manuelle revisjonen (`tests/manual/anonymity-audit.md`) ga «pass» 30. november, men jeg hadde begge rollene og var også forfatter av siste endring i de reviderte stiene, så kravet om en uavhengig revisor ble ikke oppfylt.
 
-Svaret på faglærers spørsmål er at jeg ikke stolte på testene alene. I revisjonen leste jeg databasen direkte og gikk gjennom stegene i stengingen ett for ett. Flere av operasjonene KI-en hadde gjort, gjorde jeg også manuelt, både for å forstå dem og for å kunne kontrollere dem. Da kunne jeg også endre spørringene selv og se hva som lå igjen. Jeg er rundt 8 av 10 sikker på at anonymiteten holder. Selve anonymiseringen ved stenging er testet og kontrollert. Det som trekker ned, er slettingen etter oppbevaringsfristen: skriptet sletter alt det skal, men det avhenger av at Vercel Cron eller en vert som åpner appen faktisk utløser det. Da en KI-gjennomgang av hele innleveringen 1. desember påpekte at første revisjon tok dumpen først etter låsing, ble revisjonen kjørt på nytt 1. desember med dump rett etter stenging (`tests/manual/anonymity-audit.md`, «Revisjon 2»). Den fant ingen kobling til lenke, person, tid eller rekkefølge. Men fram til brettet låses, kan antallet svar per spørsmål koble et svarsett svakt på tvers av spørsmål. Det krever tilgang til databasen og vises ikke på vertens skjermer. README beskrev dette allerede som grense 4, og nå står det også i PRD-en som en kjent grense.
+Svaret på faglærers spørsmål er at jeg ikke stolte på testene alene. I revisjonen leste jeg databasen direkte og gikk gjennom stegene i stengingen ett for ett. Flere av operasjonene KI-en hadde gjort, gjorde jeg også manuelt, både for å forstå dem og for å kunne kontrollere dem. Da kunne jeg også endre spørringene selv og se hva som lå igjen. Jeg er rundt 8 av 10 sikker på at anonymiteten holder. Selve anonymiseringen ved stenging er testet og kontrollert. Det som trekker ned, er slettingen etter oppbevaringsfristen: skriptet sletter alt det skal, men det avhenger av at Vercel Cron eller en vert som åpner appen faktisk utløser det. Første revisjon tok dumpen først etter låsing, så 1. desember ble den kjørt på nytt med dump rett etter stenging (`tests/manual/anonymity-audit.md`, «Revisjon 2»). Den fant ingen kobling til lenke, person, tid eller rekkefølge. Men kravet om at én persons svar ikke skal kunne kobles på tvers av spørsmål, ble **ikke bestått** fram til brettet låses: antallet svar per spørsmål følger svarsettet, og en som gir et uvanlig antall svar på alle spørsmål, kan kobles sikkert. Det krever tilgang til databasen, vises ikke på vertens skjermer og forsvinner ved låsing, men et spill som aldri låses, kan ligge slik til det slettes etter 90 dager. Revisjonen ble kjørt av en KI-agent og er derfor ikke uavhengig. KI-en foreslo å dokumentere hullet som en kjent grense i stedet for å endre datamodellen etter frysen, og jeg godkjente det 1. desember.
 
 **Utfordring 2: Dommeren, fra mock-tester til ekte modell**
 
@@ -106,7 +106,6 @@ Daniel P Sarjomaa har ikke bidratt til prosjektet. Han har ingen commits, PR-er,
 Følgene for prosessen:
 
 - **Kontrollene for to personer ble gjort av én.** Anonymitetsrevisjonen skal gjøres av en som ikke sist endret koden, og F1 skal kjøres på en annen persons maskin.
-- **Reglene måtte endres.** Fra 30. november merger KI-en selv, så porten før merge er helt maskinell.
 
 Det ble tidlig klart at jeg kom til å gjøre prosjektet alene. Uten en partner var det vanskeligere å holde seg strukturert, og de vanskelige valgene ble enda vanskeligere når det ikke var noen å diskutere dem med. Jeg mener jeg klarte å holde en viss struktur, men prosjektet hadde blitt bedre med en partner. Det som hjalp, var venner og kjæresten min, som stilte opp på pilottestene og ga ærlig, konstruktiv kritikk.
 
@@ -122,7 +121,6 @@ Pausen mellom 14. oktober og 20. november hadde flere grunner. Claude koster pen
 **Fanget av orkestratoren**
 
 - **En rød kjøring rapportert som grønn.** I story 7.3 meldte en subagent grønt, men kjøringen hadde 14 uhåndterte rejections og exit-kode 1 (`spec-7-3-*.md`).
-- **Logglekkasje.** `next dev` skrev lenketokens til terminalen. Nå feiler en test hvis loggingen skrus på igjen (`reviews/epic-2-bmad-code-review.md`).
 
 **Fanget av gjennomgangene 24.–30. november**
 
@@ -248,7 +246,7 @@ Claude Code hadde tilgang til hele arbeidsmappa, også den gitignorerte `.idea/`
 
 **Anonymitet i en liten vennegjeng.** Den tekniske anonymiteten hindrer at et svar kan kobles til en lenke eller en person, men den kan ikke skjule skrivestil. Blant ti venner kan et ordvalg eller en dialekt avsløre hvem som skrev hva, og svarene vises på TV-en. README sier dette rett ut (grense 1). Jeg mener det er akseptabelt for et vennlig selskapsspill, fordi verten går gjennom alle svar før spillet og kan forkaste et svar som ikke bør vises. Ansvaret for det sosiale ligger altså hos verten, ikke i koden.
 
-**Rettferdighet for dialekt og nynorsk.** Dommeren kan legge «ullsokkar» og «ullsokker» i hver sin gruppe. Da får den som svarer på dialekt eller nynorsk færre poeng for det samme svaret. Testen på ekte norske svar (SM-4) ble ikke kjørt, så jeg vet ikke hvor ofte det skjer. For meg er det viktigste at grupperingen blir riktig, og der har verten siste ord: gjennomgangen finnes nettopp for å rette det dommeren bommer på. Målingen viser at den sjelden slår sammen feil (presisjon 0,98).
+**Rettferdighet for dialekt og nynorsk.** Dommeren kan legge «ullsokkar» og «ullsokker» i hver sin gruppe. Da får den som svarer på dialekt eller nynorsk færre poeng for det samme svaret. Testen på ekte norske svar (SM-4) ble ikke kjørt, så jeg vet ikke hvor ofte det skjer. For meg er det viktigste at grupperingen blir riktig, og der har verten siste ord: gjennomgangen finnes nettopp for å rette det dommeren bommer på. Målingen viser at den sjelden slår sammen feil (presisjon 0,98), men lar omtrent halvparten av svarene som hører sammen stå hver for seg (treffrate 0,53). Det er der dialektforskjellene havner, og da må verten rette.
 
 Det jeg tar med meg, er at anonymisering må skje før data når KI-en, ikke etterpå. Med data om ekte personer ville jeg derfor holdt dem utenfor mappa KI-en jobber i, eller anonymisert dem først.
 
@@ -260,7 +258,7 @@ Det jeg tar med meg, er at anonymisering må skje før data når KI-en, ikke ett
 
 Koden viser til arkitekturbeslutningene (AD-n), og 23 kjente snarveier er merket med `shortcut:` (`reviews/ponytail-debt-2026-11-30.md`).
 
-Er KI-skrevet kode like lett å forstå som menneskeskrevet? Her var det for det meste det. `ponytail` holdt hver endring liten og uten abstraksjoner ingen hadde bedt om, og det gjorde koden lettere å lese enn jeg ventet. Unntaket viser hva som skjer når det ikke holdes igjen. `src/components/ReviewGroups.tsx` vokste story for story til 926 linjer, med én komponent på rundt 660 linjer og 25 hooks. Hver endring var rimelig, men ingen av dem tok ansvar for helheten. En KI som bygger én story om gangen, rydder ikke av seg selv.
+Er KI-skrevet kode like lett å forstå som menneskeskrevet? Her var det for det meste det. `ponytail` holdt hver endring liten og uten abstraksjoner ingen hadde bedt om, og det gjorde koden lettere å lese enn jeg ventet. Unntaket viser hva som skjer når det ikke holdes igjen. `src/components/ReviewGroups.tsx` vokste story for story til 926 linjer, med én komponent på rundt 660 linjer. Hver endring var rimelig, men ingen av dem tok ansvar for helheten. En KI som bygger én story om gangen, rydder ikke av seg selv.
 
 Jeg ville vært komfortabel med å vedlikeholde Toppsvar om ett år. Det som gjør det mulig, er sporet KI-en etterlot: spesifikasjonene sier hvorfor koden er som den er, `tests/TRACE.md` kobler hvert krav til testene, og testene feiler når noe brytes. Det som bekymrer meg, er last. Appen er aldri lasttestet utover grensene i PRD-en (50 lenker og 20 spørsmål), og jeg vet ikke hvordan databasen på gratisnivået oppfører seg med mange spill samtidig.
 
@@ -268,7 +266,7 @@ Jeg ville vært komfortabel med å vedlikeholde Toppsvar om ett år. Det som gj�
 
 **Følger KI alltid beste praksis?**
 
-Nei. En subagent foreslo å eksportere produksjonsdatabasens URL i skallet, slik at passordet havner i skallhistorikken (`spec-7-5-*.md`). KI-en visste heller ikke at Next 16 logger argumentene til Server Functions som standard (3.3). Allerede i starten var jeg uenig med KI-en om arkitekturen, fordi noen av forslagene virket utdaterte eller tyngre enn det et lite selskapsspill trenger.
+Nei. En subagent foreslo å eksportere produksjonsdatabasens URL i skallet, slik at passordet havner i skallhistorikken (`spec-7-5-*.md`). KI-en visste heller ikke at Next 16 logger argumentene til Server Functions som standard, så lenketokens havnet i terminalen til en test stoppet det (`reviews/epic-2-bmad-code-review.md`). Allerede i starten var jeg uenig med KI-en om arkitekturen, fordi noen av forslagene virket utdaterte eller tyngre enn det et lite selskapsspill trenger.
 
 **Hvorfor validering er viktig**
 
@@ -339,7 +337,7 @@ Daniel har ikke bidratt til prosjektet og har ikke skrevet en personlig refleksj
 
 | Hva | Tall |
 |---|---|
-| Commits | Over 500 fra gruppa (alle mine), 6 fra faglærer. Nesten 480 med KI som medforfatter |
+| Commits | Over 500 fra gruppa (alle mine), 6 fra faglærer. 482 med KI som medforfatter |
 | Pull requests | 20 merget |
 | Stories | 46 av 49 ferdige, epic 1–10. Story 8.2–8.4 ikke bygget |
 | Tester | 873 unit og integrasjon (pluss 1 hoppet over), 128 e2e |
@@ -353,6 +351,6 @@ Daniel har ikke bidratt til prosjektet og har ikke skrevet en personlig refleksj
 
 ---
 
-**Ordantall:** ca. 4 950 ord
+**Ordantall:** ca. 5 000 ord
 
 **Forventet lengde:** 3000-5000 ord (avhengig av gruppestørrelse og prosjektets kompleksitet)

@@ -2,7 +2,7 @@
 
 Et vurderingspanel gikk gjennom appen etter at trinn 1 ble fryst (taggen `trinn-1-frys`), og fant tre små feil. En ny anonymitetsrevisjon samme dag fant i tillegg ett hull. Etter frysen er bare feilrettinger, tester og dokumentasjon lov, og denne PR-en er bare det: tre feilrettinger, hver med en test som feiler uten rettingen, og PRD-en rettet der den ikke lenger stemte med koden. Ingen nye funksjoner.
 
-**SM-3 som kjent grense.** Revisjon 2 av anonymiteten (`tests/manual/anonymity-audit.md`) tok dumpen rett etter stenging og fant at antallet svar per spørsmål kan koble ett svarsett svakt på tvers av spørsmål fram til låsing. Det krever databasetilgang og vises ikke på vertens skjermer. Å fjerne det ville endret datamodellen for grupperingen etter frysen, så vinduet er skrevet inn i SM-3 som en kjent grense, slik README allerede hadde det (grense 4). KI-en valgte dette etter Sondres beskjed 1. desember om å gjennomføre alle anbefalte tiltak; beslutningen står i `wiki/prosjekt/beslutninger.md`.
+**SM-3 som kjent grense.** Revisjon 2 av anonymiteten (`tests/manual/anonymity-audit.md`) tok dumpen rett etter stenging og fant at antallet svar per spørsmål kan koble ett svarsett svakt på tvers av spørsmål fram til låsing. Det krever databasetilgang og vises ikke på vertens skjermer. Å fjerne det ville endret datamodellen for grupperingen etter frysen, så vinduet er skrevet inn i SM-3 som en kjent grense, slik README allerede hadde det (grense 4). KI-en valgte dette etter Sondres beskjed 1. desember om å gjennomføre alle anbefalte tiltak, og Sondre godkjente valget uttrykkelig etter mergen samme dag; beslutningen står i `wiki/prosjekt/beslutninger.md`.
 
 ## Endringer
 
