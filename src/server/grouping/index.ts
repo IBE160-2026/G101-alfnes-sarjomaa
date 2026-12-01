@@ -107,13 +107,21 @@ export async function mergeGroups(
 // nothing is written. Emptied sources are deleted only after the move (the delete cascades).
 // Story 8.10: a source keeps its extra while it keeps an Answer; an emptied source's extra
 // goes to the target with its last Answers, so moving a whole Group moves its whole Count.
+// FR-20: a move that empties a source freezes the target's label as given (targetLabel), as
+// a merge does, so the new Answers cannot change the target's default label.
 export async function moveAnswers(
   tx: Tx,
   {
     questionId,
     answerIds,
     targetId,
-  }: { questionId: string; answerIds: string[]; targetId?: string },
+    targetLabel,
+  }: {
+    questionId: string;
+    answerIds: string[];
+    targetId?: string;
+    targetLabel?: string;
+  },
 ): Promise<{ groupId: string; moved: number }> {
   const groupId = targetId ?? randomUUID();
   const moving = and(
@@ -155,7 +163,10 @@ export async function moveAnswers(
     await tx.delete(answerGroup).where(inArray(answerGroup.id, gone));
     await tx
       .update(answerGroup)
-      .set({ extra: sql`${answerGroup.extra} + ${extra}` })
+      .set({
+        extra: sql`${answerGroup.extra} + ${extra}`,
+        ...(targetLabel !== undefined && { customLabel: targetLabel }),
+      })
       .where(eq(answerGroup.id, groupId));
   }
   await tx

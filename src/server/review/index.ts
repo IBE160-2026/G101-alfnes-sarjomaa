@@ -292,7 +292,8 @@ export type MoveResult = MergeResult & { moved: number; created: boolean };
 // FR-20: moves Answers of one Question into another non-discarded Group of it, or into a
 // new Group (no groupId) with origin host and the FR-16 default label, in one transaction
 // (AD-15). Every ID must resolve inside the owned Game, else NOT_FOUND before any write.
-// A move never freezes the target's label; only merge does (AD-11).
+// A partial move leaves the target's label unfrozen; a move that empties a source Group
+// keeps the target's current label, like a merge (FR-20, Story 8.10).
 export function moveAnswers(
   hostId: string,
   input: unknown,
@@ -333,10 +334,16 @@ export function moveAnswers(
         throw new DomainError("NOT_FOUND");
 
       const created = groupId === undefined;
+      const targetLabel = created
+        ? undefined
+        : (await rankedGroups(tx, questionId)).find(
+            (g) => g.groupId === groupId,
+          )!.label;
       const { groupId: target, moved } = await grouping.moveAnswers(tx, {
         questionId,
         answerIds,
         targetId: groupId,
+        targetLabel,
       });
       if (moved > 0) {
         await games.bumpCounters(tx, gameId, {

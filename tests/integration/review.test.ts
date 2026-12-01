@@ -1861,7 +1861,26 @@ describe("Story 8.10: move a whole Group, add an answer, set a Count", () => {
       },
     });
     expect(await groupRow(C)).toBeUndefined();
-    expect((await groupRow(A)).customLabel).toBeNull();
+    expect((await groupRow(A)).customLabel).toBe("Ola");
+  });
+
+  it("Story 8.10 (AC1), FR-20: a whole Group moved into a Group whose default label it would outvote keeps the target's label, frozen as a merge freezes it", async () => {
+    const { gameId, B, C, anne, per } = await moveGame();
+    // B's "per" (keys 2, 3) would outvote C's "dina" (key 4) as C's default label.
+    const result = await moveAnswers({
+      gameId,
+      answerIds: [...anne, ...per],
+      groupId: C,
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      data: { groupId: C, label: "Dina", count: 3, moved: 3 },
+    });
+    expect(await groupRow(B)).toBeUndefined();
+    expect((await groupRow(C)).customLabel).toBe("Dina");
+    expect((await loadQ1(gameId)).board.find((g) => g.id === C)?.label).toBe(
+      "Dina",
+    );
   });
 
   it("Story 8.10 (AC2), FR-20, FR-18: an added answer is a Group with origin host, the trimmed label, the Count as extra and no Answers; it ranks by that Count, bumps groups_created and clears only its Question's mark", async () => {
