@@ -247,13 +247,13 @@ Den ferdigheten jeg er mest redd for å miste, er manuell feilsøking. Samtidig 
 
 ### 5.4 Arbeidsmarkedet
 
-Jeg tror KI gjør det viktigere at alle i IT kan bruke den. Det blir mer konkurranse og flere selskaper, og den som ikke henger med, blir tatt igjen. I prosjektet var det viktigste menneskelige bidraget å vite hva som trengs, se når KI-en tok feil om virkeligheten og ta ansvar for beslutningene. For min egen karriere betyr det at jeg må kunne både vanlig koding og agentisk koding. En junior med KI jobber kanskje dobbelt så raskt, men en senior med en god agentisk arbeidsflyt kan kanskje jobbe åtte ganger så raskt, fordi erfaringen avgjør hva man ber om og hva man godtar.
+Jeg tror KI gjør det viktigere at alle i IT kan bruke den. Det blir mer konkurranse og flere selskaper, og den som ikke henger med, blir tatt igjen. I prosjektet var det viktigste menneskelige bidraget å vite hva som trengs, se når KI-en tok feil om virkeligheten og ta ansvar for beslutningene. For min egen karriere betyr det at jeg må kunne både vanlig koding og agentisk koding. Jeg har hørt påstanden om at en junior med KI jobber dobbelt så raskt, mens en senior med god agentisk arbeidsflyt jobber åtte ganger så raskt, og den stemmer med følelsen min. Forskningen jeg fant, peker likevel delvis motsatt vei. I tre felteksperimenter med nesten 5 000 utviklere økte Copilot antall fullførte pull requests med 26 %, og de minst erfarne fikk mest ut av det (Cui mfl., 2025). I et kontrollert forsøk fra METR (2025) brukte erfarne utviklere i kodebaser de kjente godt 19 % *lengre* tid med KI, selv om de selv trodde de var raskere. Begge studiene brukte eldre verktøy enn agentene i dette prosjektet. De viser likevel at gevinsten avhenger av oppgaven og av hvor godt man kjenner koden, og at min egen opplevelse av fart ikke er et godt mål.
 
 ### 5.5 Datasikkerhet og personvern
 
 **Hvilke data delte dere med KI-verktøy?**
 
-Claude Code hadde tilgang til hele arbeidsmappa, også den gitignorerte `.idea/`, som inneholder kildemateriale som navngir privatpersoner. Oppstartsloggen viser at agenten leste oppgavefilene der (`wiki/logg/2026-09-13-oppstart-dokumentasjon.md`). Jeg ga også KI-en svarene fra husfesten, som er materiale med ekte navn. De som svarte, visste at svarene skulle brukes i prosjektet, men svarene ble ikke anonymisert først, og de ble sendt til Anthropic i USA. Dommeren har i utviklingen bare fått offentlige ProtoQA-data, det oppdiktede demospillet og syntetiske testspørsmål. I piloten sendes spørsmål og svartekster til modellen når en nøkkel er satt.
+Claude Code hadde tilgang til hele arbeidsmappa, også den gitignorerte `.idea/`, som inneholder kildemateriale som navngir privatpersoner. Oppstartsloggen viser at agenten leste oppgavefilene der (`wiki/logg/2026-09-13-oppstart-dokumentasjon.md`). Jeg ga også KI-en svarene fra husfesten, som er materiale med ekte navn. De som svarte, ga samtykke til at svarene ble brukt i prosjektet, men svarene ble ikke anonymisert først, og de ble sendt til Anthropic i USA. Neste gang ville jeg anonymisert dem før KI-en fikk dem. Dommeren har i utviklingen bare fått offentlige ProtoQA-data, det oppdiktede demospillet og syntetiske testspørsmål. I piloten sendes spørsmål og svartekster til modellen når en nøkkel er satt.
 
 **Risikoer, og hvordan de ble håndtert**
 
@@ -261,6 +261,10 @@ Claude Code hadde tilgang til hele arbeidsmappa, også den gitignorerte `.idea/`
 - Svarskjemaet varsler alltid at svar kan sendes til en ekstern KI-tjeneste. Kallene ber leverandøren om ikke å lagre dataene, og nøkkelen har en kredittgrense på USD 0,10.
 - Spill slettes etter 30 eller 90 dager, og pilotdatabasen slettes når emnet er over (README, «Anonymitet»).
 - **Hemmeligheter.** Ingen nøkler ligger i repoet, men skallnøkkelen og skjermbildeagenten (3.3) viser at hemmeligheter på utviklermaskinen er innen rekkevidde for en KI-agent.
+
+**Anonymitet i en liten vennegjeng.** Den tekniske anonymiteten hindrer at et svar kan kobles til en lenke eller en person, men den kan ikke skjule skrivestil. Blant ti venner kan et ordvalg eller en dialekt avsløre hvem som skrev hva, og svarene vises på TV-en. README sier dette rett ut (grense 1). Jeg mener det er akseptabelt for et vennlig selskapsspill, fordi verten går gjennom alle svar før spillet og kan forkaste et svar som ikke bør vises. Ansvaret for det sosiale ligger altså hos verten, ikke i koden.
+
+**Rettferdighet for dialekt og nynorsk.** Dommeren kan legge «ullsokkar» og «ullsokker» i hver sin gruppe. Da får den som svarer på dialekt eller nynorsk færre poeng for det samme svaret. Testen på ekte norske svar (SM-4) ble ikke kjørt, så jeg vet ikke hvor ofte det skjer. For meg er det viktigste at grupperingen blir riktig, og der har verten siste ord: gjennomgangen finnes nettopp for å rette det dommeren bommer på. En dommer som slår sammen for lite, er lettere å rette enn en som slår sammen feil, og målingen viser at den sjelden slår sammen feil (presisjon 0,98).
 
 Det jeg tar med meg, er at anonymisering må skje før data når KI-en, ikke etterpå. Alt Claude Code leser, sendes til Anthropic i USA. Med data om ekte personer ville jeg derfor holdt dem utenfor mappa KI-en jobber i, eller anonymisert dem først.
 
@@ -274,15 +278,21 @@ Mappestrukturen følger arkitekturen, og koden viser til nummererte arkitekturbe
 
 Med 48 spesifikasjoner, over 50 gjennomgangsfiler og nesten 1 000 tester er det mye å sette seg inn i. De vanskeligste feilene oppsto i grensen mot miljøet og ble ofte funnet først etter at CI eller et ekte kall hadde vist symptomet.
 
+Er KI-skrevet kode like lett å forstå som menneskeskrevet? Her var det for det meste det. `ponytail` holdt hver endring liten og uten abstraksjoner ingen hadde bedt om, og det gjorde koden lettere å lese enn jeg ventet. Unntaket viser hva som skjer når det ikke holdes igjen. `src/components/ReviewGroups.tsx` vokste story for story til 926 linjer, med én komponent på rundt 660 linjer og 25 hooks. Hver endring var rimelig, men ingen av dem tok ansvar for helheten. En KI som bygger én story om gangen, rydder ikke av seg selv.
+
+Jeg ville vært komfortabel med å vedlikeholde Toppsvar om ett år. Det som gjør det mulig, er sporet KI-en etterlot: spesifikasjonene sier hvorfor koden er som den er, `tests/TRACE.md` kobler hvert krav til testene, og testene feiler når noe brytes. Det som bekymrer meg, er last. Appen er aldri lasttestet utover grensene i PRD-en (50 lenker og 20 spørsmål), og jeg vet ikke hvordan databasen på gratisnivået oppfører seg med mange spill samtidig.
+
 ### 6.2 Standarder og beste praksis
 
 **Følger KI alltid beste praksis?**
 
-Nei. En subagent foreslo å eksportere produksjonsdatabasens URL i skallet, slik at passordet havner i skallhistorikken (`spec-7-5-*.md`).
+Nei. En subagent foreslo å eksportere produksjonsdatabasens URL i skallet, slik at passordet havner i skallhistorikken (`spec-7-5-*.md`). Next 16 logger argumentene til Server Functions som standard, og KI-en visste ikke det, så lenketokens havnet i terminalen (3.3). Allerede i starten var jeg uenig med KI-en om arkitekturen, fordi noen av forslagene virket utdaterte eller tyngre enn det et lite selskapsspill trenger. Det var en grunn til at jeg gikk flere runder før vi ble enige.
 
 **Hvorfor validering er viktig**
 
-Påstander må sjekkes mot en uavhengig kilde: en annen agent, CI på et annet operativsystem, et ekte API-kall eller filen selv.
+Påstander må sjekkes mot en kilde utenfor KI-en: CI på et annet operativsystem, et ekte API-kall, filen selv eller en test i piloten.
+
+Den største svakheten i kontrollen min er at KI sjekket KI. Alle tre gjennomgangene, `bmad-code-review`, `ponytail-review` og `impeccable`, ble kjørt av samme modellfamilie som skrev koden, og fra 30. november merget KI-en selv når gjennomgangen sa «Ship». Rapportens egne tall viser hva det betyr. I epic 1 ble 120 av 200 funn avvist som falske alarmer, tester som ikke kunne feile slapp gjennom to ganger, og én gang ble en rød kjøring rapportert som grønn. Gjennomgangene fant mange ekte feil, men de deler blindsonene til modellen som skrev koden. Jeg kompenserte på tre måter: jeg leste funnene selv før de ble godtatt, jeg testet i piloten, og CI kjørte på Linux og Postgres, som oppfører seg annerledes enn Mac-en min. `ponytail-review` hadde jeg også brukt i andre prosjekter og i deltidsjobben, så jeg visste hva den pleier å fange og hva den overser. Det er likevel ikke det samme som at et annet menneske har lest koden.
 
 **Eksempler på KI-forslag som ble avvist med begrunnelse**
 
@@ -317,7 +327,7 @@ Jeg står inne for alle fem. Til dem legger jeg én til: **gi KI-en kontekst.** 
 
 ### 7.3 Anbefalinger
 
-- **Effektiv bruk av KI:** en fast promptmal, avviste KI-forslag skrevet ned der de skjer, og flere uavhengige gjennomganger.
+- **Effektiv bruk av KI:** en fast promptmal, avviste KI-forslag skrevet ned der de skjer, og flere ulike gjennomganger, helst med minst én som ikke er KI.
 - **Fallgruver:** å stole på agentens oppsummering uten å kjøre sjekkene selv, og å glemme at miljøet er en del av programmet.
 - **Beste praksis:** testbare akseptkriterier, en demomodus uten nøkler og et promptarkiv som føres underveis.
 
@@ -332,6 +342,8 @@ Rollen min var en blanding av produkteier, orkestrator og kontrollør, og i plan
 Det viktigste jeg lærte om å styre KI, er at den trenger riktig kontekst. Når jeg ser tilbake på gangene jeg kranglet med den, var hovedgrunnen nesten alltid at den ikke visste nok om bildet jeg hadde i hodet. Jeg lærte også hvor mye en fast arbeidsflyt som BMAD betyr. Om koden kunne jeg litt fra før, men jeg lærte hvordan Next.js, databasen, testene og infrastrukturen henger sammen, og hvor viktig hvert ledd er.
 
 Det som endret synet mitt mest, var diskusjonene om struktur. Ofte endte KI-en med å forklare meg hva som er god praksis og hvorfor, og det var mer lærerikt enn jeg hadde ventet. Den andre siden er at når jeg ved et uhell lot KI-en ta over helt, mistet jeg kontrollen. Da måtte jeg bruke mye tid på å forstå hva som var gjort, og på å rette det.
+
+Hvor mye KI-en fikk gjøre selv, var et bevisst valg. Faglærer viste 17. november både `/goal`, der KI-en kjører helt til et mål er nådd, og én story om gangen med et menneske i løkka. Jeg lot KI-en kjøre selv innenfor en epic, men styrte selv mellom pilotrundene. Jeg ville lære, og testingen var der jeg kunne kontrollere resultatet. Erfaringen er at ting sjelden går galt på en synlig måte. Det vanligste var at noe virket, men ikke slik jeg hadde ment, som TV-visningen som viste altfor mye. Slike feil fanges bare når jeg tester selv.
 
 Skulle jeg startet på nytt, ville jeg først samlet mye mer informasjon om hva jeg faktisk vil ha, med detaljer og gjerne skisser og diagrammer, slik at KI-en forstår mer av det jeg tenker før den begynner.
 
@@ -357,6 +369,11 @@ Daniel har ikke bidratt til prosjektet og har ikke skrevet en personlig refleksj
 | Tester | 871 unit og integrasjon (pluss 1 hoppet over), 128 e2e |
 | Suksessmål | SM-1 bestått og SM-3 «pass» 30. november, SM-2 F1 0,6849 (mål 0,70), SM-4 ikke kjørt |
 
+
+**Kilder utenfor repoet:**
+
+- Cui, Z. K., Demirer, M., Jaffe, S., Musolff, L., Peng, S. og Salz, T. (2025). *The Effects of Generative AI on High-Skilled Work: Evidence from Three Field Experiments with Software Developers.* <https://economics.mit.edu/sites/default/files/inline-files/draft_copilot_experiments.pdf>
+- METR (2025). *Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity.* <https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/>
 ---
 
 **Ordantall:** ca. 5 000 ord
