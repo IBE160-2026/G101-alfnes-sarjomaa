@@ -25,3 +25,11 @@ Bli ferdig med alt før innleveringen samme kveld: frys trinn 1, sjekk Canvas, l
 - Ponytail-audit av sluttversjonen (`ponytail-audit-2026-12-01.md`) fant ingen kodefeil og ingenting som måtte rettes før innleveringen. To dokumentlinjer er rettet (`4004dc8`).
 - Sondre leste rapporten og ba om to rettinger. «Autopilot» om PRD-en stemte ikke helt, og et råsitat fra pilottestingen skulle bort. Begge er gjort (`efb9c54`). Sondre godkjente rapporten.
 - Zip-fila og Canvas-utgaven i `~/Desktop/G101-innlevering/` er bygget fra siste commit.
+
+## Tillegg: prøvesensur og forbedringer
+- Et KI-panel gjorde en prøvesensur lokalt i `~/Desktop/G101-vurdering/`. Metoden kom fra academic-research-skills (`academic-paper-reviewer`), men skillen ble ikke installert. Panelet vurderte mot sensorveiledningen, rapportmalen og forelesningen 17. nov. Resultatet var B, med del 1 på 84 og rapporten på 76.
+- Tiltak etter prøvesensuren:
+  - Rapporten er rettet med kildebelagt PRD-fase, ingen motsigelse mellom 4.3 og 4.4 og riktige tall.
+  - Rapporten er utvidet med en sjette intervjurunde: KI som sjekker KI, etikk, kapittel 6 og to studier som kilder.
+  - SM-3 revisjon 2 med dump etter stenging. Den fant en kjent grense fram til låsing, som er skrevet inn i PRD-en og beslutningsloggen.
+  - PR #29 retter FR-20, FR-27 og utviklingsmerket i demoen, og oppdaterer FR-24 i PRD-en.
