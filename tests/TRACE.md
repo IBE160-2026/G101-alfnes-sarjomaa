@@ -528,6 +528,7 @@ Accessibility (WCAG 2.1 AA).
 - `tests/e2e/play.spec.ts`: axe finds no serious or critical violations on Team setup, on the _playing_ Game page and on the TV page, where the Host chrome, links and buttons are gone (Story 6.1, AC2; Story 8.6). `tests/e2e/tv.spec.ts`: axe is clean on the waiting TV page, where `F` toggles fullscreen (Story 8.6, AC6). The two-window line and the `/lag` and `/skjerm` redirects are in `tests/integration/play.test.ts`.
 - `tests/e2e/no-key.spec.ts`: in one no-key round axe finds no serious or critical violations on the filled answer form before submit, on Review with the `NO_KEY` Notice, on the Host view and the TV page with scored and unscored tiles, and on the TV page's "Sluttstilling" (Story 6.5, AC2; Story 8.6).
 - `tests/manual/checklist.md`: A5, axe or Lighthouse over every page in each Game state, no serious or critical finding (Story 7.3).
+- `tests/unit/next-config.test.ts`: `next.config.ts` sets `devIndicators` to `false`, so the "N" badge of `next dev`, which `npm run demo` runs, no longer covers content at 375 px (bug fix after the Stage 1 freeze, from a grading-panel review).
 - `tests/e2e/question-sets.spec.ts` and `tests/e2e/review-counts.spec.ts`: axe finds no serious violation on `/spill/sett`, on Review with the "Legg til svar" form showing an error and after "Endre antall", on Team setup with "Poeng", and on the TV page in percent mode (Stories 8.9 to 8.11).
 
 ## NFR-7
