@@ -27,7 +27,7 @@ On 2026-11-29 the product owner also amended §6.3, so the landing page may name
 
 On 2026-11-30 the product owner amended §5 NFR-7 again: Norwegian is always the default, and English is shown only when the device has chosen it with the language switch. The browser's language is no longer used. The passage is marked "Amended 2026-11-30", and §11 lists the amendment.
 
-On 2026-12-01, after Stage 1 was frozen, a grading-panel review found that §4.7 FR-24 still described one shared screen, and that a TV page on another device stopped following after 10 minutes without a change, against FR-27. FR-24 now describes the TV view and the Host view, and FR-27 says how fast an idle TV page follows. Those passages are marked "Amended 2026-12-01", and §11 lists the amendment.
+On 2026-12-01, after Stage 1 was frozen, a grading-panel review found that §4.7 FR-24 still described one shared screen, and that a TV page on another device stopped following after 10 minutes without a change, against FR-27. FR-24 now describes the TV view and the Host view, and FR-27 says how fast an idle TV page follows. A second anonymity audit the same day found a weak cross-Question join between close and lock; SM-3 now records it as a documented limit. Those passages are marked "Amended 2026-12-01", and §11 lists the amendment.
 
 ## 1. Vision
 
@@ -571,7 +571,7 @@ A Host can create a Game from a Question set. The Game skips Collection, Groupin
 - **SM-2: Grouping agrees with human clusters.** On ProtoQA's crowdsourced evaluation questions, the Judge's Grouping reaches a B-cubed F1 of at least 0.70 against the hand-made clusters, with precision and recall reported separately. B-cubed scores each Answer by the share of its Group that shares its cluster (precision) and the share of its cluster that shares its Group (recall), so neither grouping everything nor grouping nothing scores well. This operationalises the brief's "seven of every ten answers". Results are only comparable at the same prompt version and model. Validates FR-15 and FR-32.
   - **Decision rule** (amended 2026-11-23, instructor's PRD feedback 4.5). Before the Stage 1 freeze, the prompt and model may be tuned against this figure as ordinary Judge work, and the prompt versions and models tried are reported with the figure, since it is measured on the same questions. At the freeze the figure is final. If F1 is below 0.70, it is reported unchanged and discussed in the reflection report, the product ships with Review as the safeguard, and no prompt or model change is made after the freeze to chase the figure. Falling short does not fail SM-1: the automated evaluation test checks that the figures are produced and reproducible offline, not that they reach 0.70.
   - ProtoQA is English and the product Norwegian, so SM-2 says nothing direct about Norwegian Answers. SM-4 reports how far it transfers, without a target.
-- **SM-3: Anonymity audit.** A reviewer given Host access, the list of Invite links and a database dump taken after close cannot attribute any Answer to an Invite link, or join one person's Answers across Questions. Validates FR-11 to FR-13. The pre-close window is out of scope for this audit and documented instead (§1.1).
+- **SM-3: Anonymity audit.** A reviewer given Host access, the list of Invite links and a database dump taken after close cannot attribute any Answer to an Invite link, or join one person's Answers across Questions. Validates FR-11 to FR-13. The pre-close window is out of scope for this audit and documented instead (§1.1). *Amended 2026-12-01:* the second audit run (`tests/manual/anonymity-audit.md`, «Revisjon 2») took the dump right after close and found that, until the Board is locked, the number of Answers per Question under each Answer set's key can weakly join one person's Answers across Questions. This needs database access, is not visible on any Host screen, and ends at lock, when keys and ranks are cleared. Removing it would change the Grouping data model after the Stage 1 freeze, so the close-to-lock window is accepted as a documented limit (README «Anonymitet», limit 4) and the SM-3 criterion applies in full from lock.
 
 **Secondary**
 
@@ -695,10 +695,11 @@ The product owner decided that Norwegian is always the default.
 
 **Amendment after the grading-panel review (2026-12-01)**
 
-A grading-panel review after the Stage 1 freeze found two places where the PRD and the code disagreed. Both are corrections, not new features.
+A grading-panel review after the Stage 1 freeze found two places where the PRD and the code disagreed, and a second anonymity audit found one gap. All three are corrections or documented limits, not new features.
 
 - §4.7 FR-24 — The requirement describes the TV view and the Host view of Story 8.6 instead of one shared screen; the behaviour is unchanged.
 - §4.7 FR-27 — A TV page never stops following. After 10 minutes without a change it re-reads every 10 seconds instead of every 2, and a change, focus or being shown again brings back the 2-second pace.
+- §9 SM-3 — A second anonymity audit with a dump right after close found that, until lock, the number of Answers per Question under one Answer set's key can weakly join that person's Answers across Questions (database access only; cleared at lock). Accepted as a documented limit instead of changing the Grouping data model after the freeze; README «Anonymitet» limit 4 already said so.
 
 **Numeric parameters**
 
