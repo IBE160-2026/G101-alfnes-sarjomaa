@@ -396,6 +396,8 @@ Undo.
 
 Turns and moving on.
 
+- `tests/e2e/tv.spec.ts`: the idle TV page slows to one refresh per 10 s instead of stopping, and returns to 2 s on a change or focus (listed under FR-24, 2026-12-01).
+
 - `tests/integration/play.test.ts`: a Reveal leaves `play_state` unchanged, so the turn does not pass (Story 6.2).
 - `tests/e2e/play.spec.ts`: a reload after four Reveals restores the Question, "Svarer nå" on Lag 1, the four revealed tiles (static, no animation) and the Score "6 poeng" from the server (Story 6.2, AC5).
 - `tests/integration/play.test.ts`: `passTurn` (through `play.nextTeam`) moves the turn Lag 1 → Lag 2 → Lag 3 → Lag 1, returns the new Team and revalidates the Game page and the Host view; `play.load` shows it current; bad input is `INVALID_INPUT` and _ready_ is `WRONG_STATE` (Story 6.3, AC3).

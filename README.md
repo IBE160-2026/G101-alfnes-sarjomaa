@@ -43,8 +43,8 @@ Lagene ser bare brett og poeng.
 
 TV-visningen kan også åpnes på en annen enhet, for eksempel en PC koblet til TV-en. Den må være
 logget inn som verten. Der vises aldri bom, fordi bom ikke lagres. TV-en følger trekkene innen
-et par sekunder, men hviler etter ti minutter uten trekk, til noen klikker i vinduet eller henter
-det fram igjen.
+et par sekunder. Etter ti minutter uten trekk sjekker den sjeldnere, hvert tiende sekund, og går
+tilbake til full fart ved neste trekk.
 
 </details>
 

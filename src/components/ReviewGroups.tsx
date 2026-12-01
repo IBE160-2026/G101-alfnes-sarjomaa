@@ -262,7 +262,7 @@ export function ReviewGroups({
     );
 
   // One selected Group moves whole: all its Answers go, and the emptied Group with them
-  // (Story 8.10). The target keeps its label, as for any move.
+  // (Story 8.10). The target keeps its label: the server freezes it when a move empties its source.
   const movingGroup =
     selected.length === 1
       ? [...board, ...below].find((g) => g.id === selected[0])
