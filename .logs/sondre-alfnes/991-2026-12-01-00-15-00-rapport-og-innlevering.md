@@ -33,3 +33,8 @@ Bli ferdig med alt før innleveringen samme kveld: frys trinn 1, sjekk Canvas, l
   - Rapporten er utvidet med en sjette intervjurunde: KI som sjekker KI, etikk, kapittel 6 og to studier som kilder.
   - SM-3 revisjon 2 med dump etter stenging. Den fant en kjent grense fram til låsing, som er skrevet inn i PRD-en og beslutningsloggen.
   - PR #29 retter FR-20, FR-27 og utviklingsmerket i demoen, og oppdaterer FR-24 i PRD-en.
+
+## Tillegg: prøvesensur runde 2
+- Panelet kjørte på nytt mot `207c425` og ga B (totalt ≈ 83, bokstavsnitt 4,04). Runde 1 ga ≈ 82 (3,67). Rapporten gikk fra C til B, README nådde A, og Docker ble kjørt og bekreftet.
+- Rapporten gjengir revisjon 2 slik den står («ikke bestått» fram til låsing, kjørt av KI). Tre faktafeil er rettet, og README «Status» er oppdatert.
+- Sondre godkjente 1. desember at vinduet mellom stenging og låsing er en kjent grense (SM-3). Det står i beslutningsloggen.
