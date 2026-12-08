@@ -38,3 +38,7 @@ Sondre hadde lagt WISEflow-flyten (tre skjermbilder), oppgavesettet «IBE160 ref
 - Gi faglærer beskjed i Teams om at Daniel ikke er med i innleveringen (tekst ligger i chatten 8. des.).
 - Avklar om zip-fila med repoet også skal lastes opp i WISEflow (oppgavesettet heter «refleksjonsnotat»), og sjekk hvilke filtyper og størrelser WISEflow tar imot.
 - Fyll ut omslaget og lever i WISEflow innen 15. des. kl. 15:00.
+
+## 2026-12-08 — Sondre Alfnes (levert)
+
+Sondre leverte i WISEflow 8. desember. Han lastet opp PDF-en av rapporten og zip-fila fra `~/Desktop/G101-innlevering/WISEflow/`, som er bygget fra `9bdddc0`, og fylte ut omslaget. Repoet skal ikke endres på GitHub etter dette.
