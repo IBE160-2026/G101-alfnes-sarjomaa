@@ -1,7 +1,7 @@
 # G101 — Claudeception
 
 Gruppeprosjekt i **IBE160 Programmering med KI**, Høgskolen i Molde, høsten 2026.
-Medlemmer: Sondre Alfnes, Daniel P Sarjomaa.
+Medlem: Sondre Alfnes. Daniel P Sarjomaa var registrert i gruppa, men bidro ikke og er tatt ut av innleveringen (2026-12-08).
 Produkt: **Toppsvar** — Family Feud-aktig festspill der verten lager sitt eget spørreskjema.
 
 Prosjektet følger **BMAD Method v6.12.0** fase for fase. Dokumentasjonen i `./wiki` er

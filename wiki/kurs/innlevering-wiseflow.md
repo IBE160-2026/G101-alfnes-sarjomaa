@@ -25,7 +25,8 @@ ble levert et annet sted 5. desember. Det er ikke avklart i wikien.
 ## Regler fra oppgavesettet
 
 - **Alle i gruppa må være knyttet til gruppa i WISEflow, men bare én leverer.** Gruppa har en
-  knapp for å invitere deltakere. Daniel er ikke med per 2026-12-08, se [[beslutninger]].
+  knapp for å invitere deltakere. Sondre er eneste medlem. Daniel er tatt ut som gruppemedlem og
+  inviteres ikke, se [[beslutninger]].
 - **KI-erklæringen i «Omslag» må fylles ut på vegne av gruppa før det går an å levere.** Den kan
   fylles ut med en gang.
 - Faglige spørsmål går til faglærer. Spørsmål om opplastingen går til Studiekontoret (kontaktinfo

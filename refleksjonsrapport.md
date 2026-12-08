@@ -8,7 +8,6 @@
 **Gruppemedlemmer:**
 
 - Sondre Alfnes - studentnummer og e-post står i utgaven som er levert i WISEflow
-- Daniel P Sarjomaa
 
 **Dato:** 01.12.2026
 
@@ -101,7 +100,7 @@ I piloten var ikke dette et stort problem. Dommeren tar de viktigste sammenslåi
 
 ### 3.2 Samarbeidsutfordringer
 
-Daniel P Sarjomaa har ikke bidratt til prosjektet. Han har ingen commits, PR-er, sesjonslogger eller beslutninger i repoet (`git shortlog -sne`). Jeg har gjort alt arbeidet, med KI, og alle de manuelle sjekkene alene, også dem som var ment for en annen person (`tests/manual/checklist.md`, runden 30. november).
+Gruppa ble registrert med to medlemmer, men Daniel P Sarjomaa har ikke bidratt til prosjektet og er ikke med i innleveringen. Han har ingen commits, PR-er, sesjonslogger eller beslutninger i repoet (`git shortlog -sne`). Jeg har gjort alt arbeidet, med KI, og alle de manuelle sjekkene alene, også dem som var ment for en annen person (`tests/manual/checklist.md`, runden 30. november).
 
 Følgene for prosessen:
 
@@ -322,10 +321,6 @@ Det som endret synet mitt mest, var diskusjonene om struktur. Ofte endte KI-en m
 Hvor mye KI-en fikk gjøre selv, var et bevisst valg. Faglærer viste 17. november både `/goal`, der KI-en kjører helt til et mål er nådd, og én story om gangen med et menneske i løkka. Jeg lot KI-en kjøre selv innenfor en epic, men styrte selv mellom pilotrundene. Jeg ville lære, og testingen var der jeg kunne kontrollere resultatet. Erfaringen er at ting sjelden går galt på en synlig måte. Det vanligste var at noe virket, men ikke slik jeg hadde ment, som TV-visningen som viste altfor mye. Slike feil fanges bare når jeg tester selv.
 
 Skulle jeg startet på nytt, ville jeg først samlet mye mer informasjon om hva jeg faktisk vil ha, med detaljer og gjerne skisser og diagrammer, slik at KI-en forstår mer av det jeg tenker før den begynner.
-
-**Daniel P Sarjomaa:**
-
-Daniel har ikke bidratt til prosjektet og har ikke skrevet en personlig refleksjon.
 
 ---
 

@@ -228,10 +228,9 @@ denne funksjonen kom, kan bare spilles med antall.
 ## Medlemmer
 
 - Sondre Alfnes
-- Daniel P Sarjomaa
 
-Arbeidet i repoet er gjort av Sondre, med KI. Daniel har ikke bidratt: ingen commits, PR-er,
-logger eller sjekker.
+Arbeidet i repoet er gjort av Sondre, med KI. Gruppa ble registrert med Daniel P Sarjomaa også,
+men han har ikke bidratt (ingen commits, PR-er, logger eller sjekker) og er ikke med i innleveringen.
 
 ## Leveranser
 
