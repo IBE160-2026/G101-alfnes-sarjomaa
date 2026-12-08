@@ -50,8 +50,8 @@
 - [x] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — lever zip og rapport i Canvas innen 5. des. (erstattet 2026-12-08: innleveringen skjer i WISEflow innen 15. des., se 990)
 
 - [x] 2026-12-01 [rapport-og-innlevering](991-2026-12-01-00-15-00-rapport-og-innlevering.md) — last opp zip og rapport fra `~/Desktop/G101-innlevering/` i Canvas når innleveringen er åpen (frist 5. des.) (erstattet 2026-12-08: innleveringen skjer i WISEflow innen 15. des., se 990)
-- [ ] 2026-12-08 [innlevering-wiseflow](990-2026-12-08-19-33-52-innlevering-wiseflow.md) — godkjenn teksten under «Bruk av KI-verktøy» i rapporten
+- [x] 2026-12-08 [innlevering-wiseflow](990-2026-12-08-19-33-52-innlevering-wiseflow.md) — godkjenn teksten under «Bruk av KI-verktøy» i rapporten (løst 2026-12-08: omskrevet etter Sondres beskrivelse)
 - [ ] 2026-12-08 [innlevering-wiseflow](990-2026-12-08-19-33-52-innlevering-wiseflow.md) — KI-erklæringen sier «uavhengig av KI-verktøy»: avgjør, og spør faglærer i Teams
-- [ ] 2026-12-08 [innlevering-wiseflow](990-2026-12-08-19-33-52-innlevering-wiseflow.md) — avgjør om Daniel skal inviteres til WISEflow-gruppa
+- [x] 2026-12-08 [innlevering-wiseflow](990-2026-12-08-19-33-52-innlevering-wiseflow.md) — avgjør om Daniel skal inviteres til WISEflow-gruppa (løst 2026-12-08: tatt ut som gruppemedlem; gi faglærer beskjed i Teams)
 - [ ] 2026-12-08 [innlevering-wiseflow](990-2026-12-08-19-33-52-innlevering-wiseflow.md) — avklar om zip-fila også skal i WISEflow, og hvilke filtyper og størrelser som er lov
 - [ ] 2026-12-08 [innlevering-wiseflow](990-2026-12-08-19-33-52-innlevering-wiseflow.md) — fyll ut omslaget og lever i WISEflow innen 15. des. kl. 15:00

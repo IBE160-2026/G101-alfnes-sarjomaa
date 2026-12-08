@@ -24,14 +24,17 @@ Sondre hadde lagt WISEflow-flyten (tre skjermbilder), oppgavesettet «IBE160 ref
   - zip med 1 608 filer, uten `.env`, `.data`, `.idea`, `raw` eller studentnummer;
   - `refleksjonsrapport.md` med studentnummer;
   - `refleksjonsrapport.pdf` (14 sider) som reserve.
+- Senere samme kveld:
+  - Rapporten 5.2 og «Bruk av KI-verktøy» beskriver nå skriveprosessen slik Sondre forklarte den: KI-utkast med intervjuspørsmål, så Sondres egen omskriving med utkastet som inspirasjon, så KI-hjelp med retting og språk (`611617b`).
+  - Daniel P Sarjomaa er tatt ut som gruppemedlem i rapporten, README, `CLAUDE.md` og wikien, etter Sondres beslutning (`5565d4b`, beslutningsloggen).
+  - Alt er pushet. `~/Desktop/G101-innlevering/WISEflow/` har PDF-en av rapporten, zip-fila og `omslag-KI-kopier-inn.txt` med tekst til omslaget.
 - Sjekk av zip-fila i en tom mappe uten nøkkel:
   - `npm ci` ok;
   - 872 tester bestått og 2 hoppet over;
   - `npm run demo` ga 200 på `/`, `/logg-inn` og `/api/health`.
 
 ### Åpne punkter
-- Sondre godkjenner eller retter teksten under «Bruk av KI-verktøy» i rapporten.
 - KI-erklæringen sier at teksten er «min egen, uavhengig av KI-verktøy», mens rapporten er skrevet med KI. Sondre avgjør og spør faglærer i Teams om hvordan skjemaet skal leses i dette emnet.
-- Avgjør om Daniel skal inviteres til WISEflow-gruppa. Oppgavesettet sier at alle i gruppa må være knyttet til den.
+- Gi faglærer beskjed i Teams om at Daniel ikke er med i innleveringen (tekst ligger i chatten 8. des.).
 - Avklar om zip-fila med repoet også skal lastes opp i WISEflow (oppgavesettet heter «refleksjonsnotat»), og sjekk hvilke filtyper og størrelser WISEflow tar imot.
 - Fyll ut omslaget og lever i WISEflow innen 15. des. kl. 15:00.
