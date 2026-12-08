@@ -244,11 +244,12 @@ Se [[sensorveiledning-del-1]] **før hver fase**. Tre konsekvenser som lett glem
 - [x] **Fase 2 — `PRD.md`** (skill: `bmad-prd`), `status: final` 2026-10-13. 33 FR-er merket Stage 1/2. Se [[beslutninger]]
 - [x] **Fase 3** 2026-11-21/22 på branchen `fase-3-planlegging`: UX, arkitektur, krysssjekk, impeccable-critique, 38 stories, sprintplan. Se [[plan-fase-3-og-4]]
 - [x] Fase 4 — implementering, én branch per epic. Epic 1–10 merget til `main` 2026-11-23 til 30 (PR #2–#28, CI grønn på Node 22/26 og Postgres). Story 8.2–8.4 er ikke bygget. SM-1-porten bestått 2026-11-30: de manuelle sjekkene og anonymitetsrevisjonen er gjort av Sondre alene. **Trinn 1 fryst 2026-11-30** (tag `trinn-1-frys`); etter det bare feilrettinger, tester og dokumentasjon. Pilot på https://toppsvar.vercel.app, med månedlig Vercel Cron
-- [x] Refleksjonsrapport ferdig 2026-12-01 (`refleksjonsrapport.md`, ca. 5 000 ord). Repoet som zip og rapporten leveres i Canvas innen 5. des.
+- [x] Refleksjonsrapport ferdig 2026-12-01 (`refleksjonsrapport.md`, ca. 5 000 ord)
+- [ ] **Innlevering i WISEflow innen 15. des. kl. 15:00**, ikke Canvas 5. des. som sto her før. Omslaget krever en KI-erklæring, og rapporten må ha overskriften «Bruk av KI-verktøy». Se [[innlevering-wiseflow]]
 
 Fase 1 er satt til `status: final`. Samme status brukes på `addendum.md`, og skal brukes
 på `PRD.md`, så vokabularet holdes konsistent (`draft` → `final`).
-Sluttinnlevering: **GitHub-repo som zip + refleksjonsrapport, 5. desember.**
+Sluttinnlevering: **i WISEflow, frist 15. desember kl. 15:00.** Se [[innlevering-wiseflow]].
 
 ## Sesjonslogg
 

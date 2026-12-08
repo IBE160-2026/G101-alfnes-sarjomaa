@@ -10,7 +10,8 @@
 > Årets mal ligger i Canvas under Moduler → Prosjektoppgaven → Refleksjonsrapport, som
 > `reflection-report-template.md` (6,1 kB). Fjorårets fil er 6 246 byte, så de er trolig
 > identiske. **Sjekket 2026-11-30:** årets mal ble lastet ned fra Canvas og er byte for byte lik fjorårets. `refleksjonsrapport.md` har nøyaktig de samme overskriftene.
-> Frist: **5. desember**, sammen med repoet som zip. Se [[tidsplan]].
+> Frist: **15. desember kl. 15:00 i WISEflow** (ikke 5. desember, som sto her før). Rapporten må ha
+> overskriften «Bruk av KI-verktøy», fordi KI-erklæringen i omslaget viser til den. Se [[innlevering-wiseflow]].
 
 ## Hvorfor promptarkivet fortsatt er viktig
 

@@ -15,7 +15,8 @@
 | 46 | **Fase 4: Implementering** (syklus) | Epic-basert utvikling – JIT |
 | 47 | **Fase 4: Implementering** (fortsetter) | FERDIG fungerende app |
 | 48 | Refleksjonsrapport | Mal ligger i Canvas |
-| 49 | Refleksjonsrapport | **Lever GitHub-repo som zip + rapport: 5. desember** |
+| 49 | Refleksjonsrapport | ~~Lever GitHub-repo som zip + rapport: 5. desember~~ |
+| 51 | **Innlevering i WISEflow** | **Frist tirsdag 15. desember kl. 15:00.** Se [[innlevering-wiseflow]] |
 
 ## Status for G101
 
@@ -26,7 +27,8 @@
 - [x] `PRD.md` — **ferdig 2026-10-13** (`status: final`), uke 42. Én uke foran sliden
 - [x] Uke 44–45 — UX og arkitektur, ferdig 2026-11-22 (BMAD v6 kaller dem `DESIGN.md`/`EXPERIENCE.md` og `ARCHITECTURE-SPINE.md`)
 - [x] Uke 46–47 — implementering (epic 1–10 merget 2026-11-23 til 30, PR #2–#27; SM-1 bestått 2026-11-30 etter manuelle sjekker gjort av Sondre alene; trinn 1 fryst 2026-11-30 med taggen `trinn-1-frys`)
-- [ ] Uke 48–49 — refleksjonsrapport + innlevering ← **nå**
+- [x] Uke 48–49 — refleksjonsrapport, ferdig 2026-12-01
+- [ ] Uke 50–51 — innlevering i WISEflow innen 15. des. kl. 15:00 ← **nå**. Se [[innlevering-wiseflow]]
 
 ## Kullets faktiske tempo — vi ligger etter (per 2026-11-21)
 
@@ -97,5 +99,5 @@ risikovurdering, som briefen bevisst utelater. Briefen erstattet den altså aldr
 
 ## Merk
 
-- Endelig innlevering er **GitHub-repo som zip + rapport**, frist **5. desember**.
+- Endelig innlevering skjer i **WISEflow**, frist **15. desember kl. 15:00**. Sliden sa 5. desember. Se [[innlevering-wiseflow]].
 - Alle fase-dokumenter skal ligge i repoet, ikke bare sluttproduktet — prosessen er en del av vurderingen.

@@ -7,7 +7,8 @@ Obsidian-stil: notater lenkes med `[[wikilenker]]`.
 
 - [[ibe160]] — hva emnet krever, og vektingen: **kode 70 %, rapport 30 %, ingen muntlig**
 - [[sensorveiledning-del-1]] — de sju kriteriene, hvordan sensor går fram, og varseltegnene (hele dokumentet fra Canvas). **Les før hver fase**
-- [[tidsplan]] — ukeplan, faser og frister **(nå: refleksjonsrapport og innlevering 5. des.; trinn 1 fryst 30. nov.)**
+- [[tidsplan]] — ukeplan, faser og frister **(nå: innlevering i WISEflow innen 15. des. kl. 15:00; trinn 1 fryst 30. nov.)**
+- [[innlevering-wiseflow]] — **hvor og hvordan det leveres**: WISEflow, frist 15. des. kl. 15:00, KI-erklæring i omslaget
 - [[kunngjoringer]] — hva Canvas-kunngjøringene betyr for oss: publisering er ikke krav, Vercel, kullets tempo
 - [[produktide]] — hva vi bygger: **Toppsvar**
 - [[plan-fase-3-og-4]] — **planen fra PRD til innlevert app**: fase 3, epics, frysen av trinn 1

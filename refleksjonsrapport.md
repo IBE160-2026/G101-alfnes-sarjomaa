@@ -7,7 +7,7 @@
 
 **Gruppemedlemmer:**
 
-- Sondre Alfnes - studentnummer og e-post står i utgaven som er levert i Canvas
+- Sondre Alfnes - studentnummer og e-post står i utgaven som er levert i WISEflow
 - Daniel P Sarjomaa
 
 **Dato:** 01.12.2026
@@ -349,8 +349,17 @@ Daniel har ikke bidratt til prosjektet og har ikke skrevet en personlig refleksj
 - Cui, Z. K., Demirer, M., Jaffe, S., Musolff, L., Peng, S. og Salz, T. (2025). *The Effects of Generative AI on High-Skilled Work: Evidence from Three Field Experiments with Software Developers.* <https://economics.mit.edu/sites/default/files/inline-files/draft_copilot_experiments.pdf>
 - METR (2025). *Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity.* <https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/>
 
+### Bruk av KI-verktøy
+
+Denne overskriften er den KI-erklæringen i WISEflow viser til.
+
+- **Applikasjonen:** Nesten all kode, alle tester og planleggingsdokumentene (brief, PRD, UX, arkitektur, epics og stories) ble skrevet av Claude Code (Opus 5.5) med BMAD-skills, styrt og kontrollert av meg. Kapittel 2.2, 2.4 og 3.3 beskriver hvordan, og `prompting/` og `Co-Authored-By`-linjene viser det per økt og per commit. Dommeren i appen kaller en språkmodell gjennom OpenRouter. Den er en del av produktet, ikke et skriveverktøy.
+- **Rapporten:** Claude Code skrev utkastet ut fra repoet. De personlige og vurderende delene bygger på intervjurunder der KI-en spurte og jeg svarte med stikkord, og KI-en formulerte teksten (se 5.2). Den gjorde også språkvasken og kortet teksten ned til under 5 000 ord. Endringer i jeg-form ble lagt fram for meg før jeg godkjente dem.
+- **Kvalitetssikring av rapporten:** Et panel av KI-agenter vurderte innleveringen mot sensorveiledningen i to runder og faktasjekket påstander og kildetall. Funnene førte til rettinger i 3.1, 5.4, 5.5 og 6. Resultatene ligger ikke i repoet.
+- Jeg har lest og godkjent alt, og vurderingene og meningene i rapporten er mine.
+
 ---
 
-**Ordantall:** ca. 5 000 ord
+**Ordantall:** ca. 4 800 ord i kapittel 1–7, ca. 5 200 med vedlegget
 
 **Forventet lengde:** 3000-5000 ord (avhengig av gruppestørrelse og prosjektets kompleksitet)

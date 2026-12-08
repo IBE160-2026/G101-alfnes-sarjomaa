@@ -68,7 +68,7 @@ frysen 1. des. kjøres `ponytail-debt`, og før innlevering `ponytail-audit`.
 | 1. des. | **Trinn 1 fryses.** Etter dette kommer bare feilrettinger, tester og README. *Gjort kvelden 30. nov., tag `trinn-1-frys`* |
 | 2.–3. des. | Kjøre fra en ny klon etter README, slik sensor gjør (15–20 min). Manuell sjekkliste for FR-24 og NFR-6 |
 | 2.–4. des. | Refleksjonsrapporten, se [[refleksjonsrapport]] |
-| 5. des. | Innlevering: repoet som zip + rapporten |
+| 5. des. | Innlevering: repoet som zip + rapporten. *Endret 2026-12-08: innleveringen skjer i WISEflow innen 15. des. kl. 15:00, se [[innlevering-wiseflow]]* |
 
 Trinn 2 (FR-33 først) tas bare hvis det er tid etter 1. des., og ikke på bekostning av
 rapporten. *Endret 2026-11-23: gruppa startet story 8.1 før SM-1 var bestått, se [[beslutninger]].*
