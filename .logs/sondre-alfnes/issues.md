@@ -47,6 +47,11 @@
 - [ ] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — ny runde med manuelle sjekker før innleveringen 5. des., med enhet, maskin og tider notert
 - [x] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — skriv de 23 stedene merket `[Gruppa skriver]` i refleksjonsrapporten, og fyll inn studentnummer og dato (løst 2026-12-01: fylt ut i intervju)
 - [x] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — 4. des.: siste ponytail-debt, zip med `scripts/make-zip.sh`, og en sjekk av at den kjører uten nøkkel (løst 2026-12-01: zip bygget og sjekket; ponytail-debt fra 30. nov. gjelder, ingen kode endret siden utenom Docker)
-- [ ] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — lever zip og rapport i Canvas innen 5. des.
+- [x] 2026-11-30 [sm-1-bestatt](992-2026-11-30-01-49-36-sm-1-bestatt.md) — lever zip og rapport i Canvas innen 5. des. (erstattet 2026-12-08: innleveringen skjer i WISEflow innen 15. des., se 990)
 
-- [ ] 2026-12-01 [rapport-og-innlevering](991-2026-12-01-00-15-00-rapport-og-innlevering.md) — last opp zip og rapport fra `~/Desktop/G101-innlevering/` i Canvas når innleveringen er åpen (frist 5. des.)
+- [x] 2026-12-01 [rapport-og-innlevering](991-2026-12-01-00-15-00-rapport-og-innlevering.md) — last opp zip og rapport fra `~/Desktop/G101-innlevering/` i Canvas når innleveringen er åpen (frist 5. des.) (erstattet 2026-12-08: innleveringen skjer i WISEflow innen 15. des., se 990)
+- [ ] 2026-12-08 [innlevering-wiseflow](990-2026-12-08-19-33-52-innlevering-wiseflow.md) — godkjenn teksten under «Bruk av KI-verktøy» i rapporten
+- [ ] 2026-12-08 [innlevering-wiseflow](990-2026-12-08-19-33-52-innlevering-wiseflow.md) — KI-erklæringen sier «uavhengig av KI-verktøy»: avgjør, og spør faglærer i Teams
+- [ ] 2026-12-08 [innlevering-wiseflow](990-2026-12-08-19-33-52-innlevering-wiseflow.md) — avgjør om Daniel skal inviteres til WISEflow-gruppa
+- [ ] 2026-12-08 [innlevering-wiseflow](990-2026-12-08-19-33-52-innlevering-wiseflow.md) — avklar om zip-fila også skal i WISEflow, og hvilke filtyper og størrelser som er lov
+- [ ] 2026-12-08 [innlevering-wiseflow](990-2026-12-08-19-33-52-innlevering-wiseflow.md) — fyll ut omslaget og lever i WISEflow innen 15. des. kl. 15:00
