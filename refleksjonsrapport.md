@@ -216,7 +216,7 @@ Jeg mener at jeg eier koden, fordi jeg har styrt den, forstått det meste av den
 
 ### 5.2 Transparens
 
-Denne rapporten ble først skrevet som et utkast med KI (Claude Code) ut fra promptarkivet, spesifikasjonene, gjennomgangene, beslutningsloggen, sesjonsloggene og `git log`. De personlige og vurderende delene bygger på mine egne svar i et intervju med KI-en: den stilte spørsmål, jeg svarte med stikkord, og den formulerte teksten. Jeg har lest, rettet og godkjent alt, og meningene er mine.
+Rapporten ble til i tre steg. Først laget KI-en (Claude Code) et utkast ut fra promptarkivet, spesifikasjonene, gjennomgangene, beslutningsloggen, sesjonsloggene og `git log`, og stilte meg intervjuspørsmål om det personlige og vurderende. Så skrev jeg teksten om selv og brukte utkastet som inspirasjon. Til slutt hjalp KI-en meg med å rette, stramme inn og formulere teksten mer profesjonelt. Meningene og vurderingene er mine.
 
 Ellers synes KI-bruken i `Co-Authored-By`-linjene, i `prompting/` og i hver spesifikasjon. Promptene fra fase 1 er ikke arkivert, og arkivet for fase 4 er oppsummeringer fra orkestratoren.
 
@@ -354,7 +354,10 @@ Daniel har ikke bidratt til prosjektet og har ikke skrevet en personlig refleksj
 Denne overskriften er den KI-erklæringen i WISEflow viser til.
 
 - **Applikasjonen:** Nesten all kode, alle tester og planleggingsdokumentene (brief, PRD, UX, arkitektur, epics og stories) ble skrevet av Claude Code (Opus 5.5) med BMAD-skills, styrt og kontrollert av meg. Kapittel 2.2, 2.4 og 3.3 beskriver hvordan, og `prompting/` og `Co-Authored-By`-linjene viser det per økt og per commit. Dommeren i appen kaller en språkmodell gjennom OpenRouter. Den er en del av produktet, ikke et skriveverktøy.
-- **Rapporten:** Claude Code skrev utkastet ut fra repoet. De personlige og vurderende delene bygger på intervjurunder der KI-en spurte og jeg svarte med stikkord, og KI-en formulerte teksten (se 5.2). Den gjorde også språkvasken og kortet teksten ned til under 5 000 ord. Endringer i jeg-form ble lagt fram for meg før jeg godkjente dem.
+- **Rapporten (se 5.2):**
+  - Claude Code laget et første utkast ut fra repoet, med intervjuspørsmål til meg om det personlige og vurderende.
+  - Jeg skrev teksten om selv og brukte utkastet som inspirasjon.
+  - Deretter hjalp KI-en meg med retting, språkvask og omskriving til et mer profesjonelt språk, og med å korte teksten ned.
 - **Kvalitetssikring av rapporten:** Et panel av KI-agenter vurderte innleveringen mot sensorveiledningen i to runder og faktasjekket påstander og kildetall. Funnene førte til rettinger i 3.1, 5.4, 5.5 og 6. Resultatene ligger ikke i repoet.
 - Jeg har lest og godkjent alt, og vurderingene og meningene i rapporten er mine.
 
