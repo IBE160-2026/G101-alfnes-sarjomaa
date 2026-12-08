@@ -42,3 +42,5 @@ Sondre hadde lagt WISEflow-flyten (tre skjermbilder), oppgavesettet «IBE160 ref
 ## 2026-12-08 — Sondre Alfnes (levert)
 
 Sondre leverte i WISEflow 8. desember. Han lastet opp PDF-en av rapporten og zip-fila fra `~/Desktop/G101-innlevering/WISEflow/`, som er bygget fra `9bdddc0`, og fylte ut omslaget. Repoet skal ikke endres på GitHub etter dette.
+
+Etter leveringen har Sondre slettet pilotdatabasen på Neon. Pilotadressen https://toppsvar.vercel.app svarte fortsatt 200 på `/` og `/api/health` rett etterpå, men sider som trenger databasen, virker ikke lenger. Ingen åpne punkter gjenstår.

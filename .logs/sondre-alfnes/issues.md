@@ -31,7 +31,7 @@
 - [x] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): ponytail-debt før frysen 1. des. (løst 2026-11-30: `ponytail-debt-2026-11-30.md`, 23 snarveier, alle med utløser)
 - [x] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): ponytail-audit og endelig zip før innleveringen 5. des. (løst 2026-11-30/12-01: ponytail-audit og endelig zip)
 - [x] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): oppdater status-seksjonen i README ved frysen (løst 2026-11-30: README-status per 30. november)
-- [ ] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): slett pilotdatabasen på Neon etter emnet
+- [x] 2026-11-24 [epic-6-til-8](995-2026-11-24-00-56-47-epic-6-til-8.md): slett pilotdatabasen på Neon etter emnet (løst 2026-12-08: slettet av Sondre)
 - [x] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — story 8.7: kjør `npm run db:migrate` mot Neon (migrering 0016) og merge PR-en rett etter, når ingen svarer. Tilbakerulling må rettes framover (løst 2026-11-29: migrert og merget som PR #22)
 - [x] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — `wiki/prosjekt/beslutninger.md` mangler oppføring for felles lenke (story 8.7) (løst 2026-11-30: sju nye rader, fra story 8.7 til auto-merge-regelen)
 - [x] 2026-11-29 [felles-lenke](994-2026-11-29-04-38-58-felles-lenke.md) — diagrammet `deltakerflyt.png` viser bare personlige lenker (løst 2026-11-30: diagrammene oppdatert med skjermbildene)
